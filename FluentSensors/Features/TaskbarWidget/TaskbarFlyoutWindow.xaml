@@ -9,6 +9,7 @@
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhGraph="using:FluentSensors.Controls.SensorGraph"
+    xmlns:fhSensorOrder="using:FluentSensors.Controls.SensorOrder"
     xmlns:fhInfoPopup="using:FluentSensors.Controls.InfoPopup"
     xmlns:fhTimeRange="using:FluentSensors.Controls.TimeRange"
     xmlns:fhUi="using:FluentSensors.Common.UI"
@@ -105,7 +106,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!--  title row: title, shortcut hint and snapshot button  -->
+                    <!--  title row: title, shortcut hint, sort and snapshot button  -->
                     <!--  (the button height of the bottom bar, a padding of its own)  -->
                     <Grid
                         x:Name="TitleRowGrid"
@@ -114,6 +115,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
@@ -166,11 +168,32 @@
                             </StackPanel.Resources>
                         </StackPanel>
 
+                        <!--  sort button: the order of the taskbar and flyout graphs, saved and shown on every move  -->
+                        <!--  (the list is filled when the flyout opens, see SortFlyout_Opening)  -->
+                        <Button
+                            x:Name="SortButton"
+                            x:Uid="TaskbarFlyout_SortButton"
+                            Grid.Column="2"
+                            Width="38"
+                            Height="{StaticResource FlyoutBarButtonHeight}"
+                            Padding="0"
+                            Style="{StaticResource SubtleBarButtonStyle}">
+                            <Button.Flyout>
+                                <Flyout
+                                    Opening="SortFlyout_Opening"
+                                    Placement="BottomEdgeAlignedRight"
+                                    ShouldConstrainToRootBounds="False">
+                                    <fhSensorOrder:SensorOrderControl x:Name="SensorOrderList" OrderChanged="SensorOrderList_OrderChanged" />
+                                </Flyout>
+                            </Button.Flyout>
+                            <FontIcon FontSize="14" Glyph="&#xE8CB;" />
+                        </Button>
+
                         <!--  snapshot button  -->
                         <!--  (pauses and resumes the flyout graphs; name, tooltip and glyph set in ApplyPauseState)  -->
                         <Button
                             x:Name="PauseButton"
-                            Grid.Column="2"
+                            Grid.Column="3"
                             Width="38"
                             Height="{StaticResource FlyoutBarButtonHeight}"
                             Padding="0"

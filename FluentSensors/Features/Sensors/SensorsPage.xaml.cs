@@ -130,10 +130,7 @@ namespace FluentSensors.Features.Sensors
         private async void PinToWidget_Click(object sender, RoutedEventArgs e)
         {
             // opens or reconfigures the widget with the checked sensors; (persisted on every toggle already)
-            var selectedSensors = ViewModel.HardwareGroups
-                .SelectMany(group => group.Sensors)
-                .Where(sensor => sensor.IsSelected)
-                .ToList();
+            var selectedSensors = ViewModel.CheckedSensorsInSavedOrder();
 
             // nothing selected: the info bar
             if (selectedSensors.Count == 0)
@@ -217,10 +214,7 @@ namespace FluentSensors.Features.Sensors
         private async void PinToTaskbar_Click(object sender, RoutedEventArgs e)
         {
             // opens or reconfigures the taskbar widget with the checked sensors
-            var selectedSensors = ViewModel.HardwareGroups
-                .SelectMany(group => group.Sensors)
-                .Where(sensor => sensor.IsSelected)
-                .ToList();
+            var selectedSensors = ViewModel.CheckedSensorsInSavedOrder();
 
             // nothing selected: the info bar
             if (selectedSensors.Count == 0)

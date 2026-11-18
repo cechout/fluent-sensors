@@ -1817,6 +1817,36 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   <data name="TaskbarFlyout_TaskbarSettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Nastavení widgetu na hlavním panelu</value>
   </data>
+  <data name="SensorOrder_TitleText.Text" xml:space="preserve">
+    <value>Seřadit senzory</value>
+  </data>
+  <data name="SensorOrder_ListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pořadí senzorů</value>
+  </data>
+  <data name="SensorOrder_MoveUpButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Posunout nahoru</value>
+  </data>
+  <data name="SensorOrder_MoveUpButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Posunout nahoru</value>
+  </data>
+  <data name="SensorOrder_MoveDownButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Posunout dolů</value>
+  </data>
+  <data name="SensorOrder_MoveDownButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Posunout dolů</value>
+  </data>
+  <data name="TaskbarFlyout_SortButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Seřadit senzory</value>
+  </data>
+  <data name="TaskbarFlyout_SortButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Seřadit senzory</value>
+  </data>
+  <data name="Widget_SortButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Seřadit senzory</value>
+  </data>
+  <data name="Widget_SortButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Seřadit senzory</value>
+  </data>
   <data name="Widget_BackToDashboardButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Zpět do hlavní aplikace</value>
   </data>

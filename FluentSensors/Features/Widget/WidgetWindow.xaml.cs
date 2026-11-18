@@ -389,18 +389,7 @@ namespace FluentSensors.Features.Widget
 
         private static List<SensorRowViewModel> ResolveSensors(IReadOnlyList<string> sensorIds)
         {
-            if (sensorIds == null || sensorIds.Count == 0 || SensorsViewModel.Instance == null)
-            {
-                return new List<SensorRowViewModel>();
-            }
-
-            // walks the groups, not the id list, so the order matches a live pin; (the saved list is in toggle order)
-            var wantedIds = new HashSet<string>(sensorIds);
-
-            return SensorsViewModel.Instance.HardwareGroups
-                .SelectMany(g => g.Sensors.Concat(g.HiddenSensors))
-                .Where(sensor => wantedIds.Contains(sensor.Id))
-                .ToList();
+            return SensorsViewModel.Instance.ResolveInOrder(sensorIds);
         }
 
 
@@ -472,7 +461,16 @@ namespace FluentSensors.Features.Widget
         private void UpdateTitleBarPassthroughRegions()
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-                () => TitleBarPassthrough.Apply(this, CustomTitleBar, MoreButton));
+                () => TitleBarPassthrough.Apply(this, CustomTitleBar, SortButton, MoreButton));
+        }
+
+        private void SortFlyout_Opening(object sender, object e) => SensorOrderList.Load(ViewModel.PinnedSensors);
+
+        // saved first, so the widget shows the saved list
+        private void SensorOrderList_OrderChanged(IReadOnlyList<string> order)
+        {
+            SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.WidgetWindow, order, Index);
+            ViewModel.Reconfigure(ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, Index)));
         }
 
         // both queued, so the menu has closed before its window goes

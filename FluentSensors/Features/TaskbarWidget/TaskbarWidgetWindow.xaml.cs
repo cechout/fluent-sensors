@@ -1215,18 +1215,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private static List<SensorRowViewModel> ResolveSensors(IReadOnlyList<string> sensorIds)
         {
-            if (sensorIds == null || sensorIds.Count == 0 || SensorsViewModel.Instance == null)
-            {
-                return new List<SensorRowViewModel>();
-            }
-
-            // walks the groups, not the id list, so the order matches a live pin; (the saved list is in toggle order)
-            var wantedIds = new HashSet<string>(sensorIds);
-
-            return SensorsViewModel.Instance.HardwareGroups
-                .SelectMany(g => g.Sensors.Concat(g.HiddenSensors))
-                .Where(sensor => wantedIds.Contains(sensor.Id))
-                .ToList();
+            return SensorsViewModel.Instance.ResolveInOrder(sensorIds);
         }
 
         private void SetGraphsRenderingActive(bool active)

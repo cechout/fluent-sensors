@@ -1339,6 +1339,15 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
+        private void SortFlyout_Opening(object sender, object e) => SensorOrderList.Load(ViewModel.FlyoutSensors);
+
+        // saved first, so the taskbar widget and this flyout show the saved list
+        private void SensorOrderList_OrderChanged(IReadOnlyList<string> order)
+        {
+            SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.Taskbar, order);
+            TaskbarWidgetWindow.RefreshAvailability();
+        }
+
         // opens the sensor list on the taskbar profile, the one thing the flyout cannot do itself
         private void BackToDashboard_Click(object sender, RoutedEventArgs e)
         {

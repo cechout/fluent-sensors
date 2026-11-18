@@ -486,6 +486,55 @@ namespace FluentSensors.Features.Sensors
         // selection that exists right now
         public event Action? SensorAvailabilityChanged;
 
+        // the live rows (visible or hidden) for saved ids, in the order of the ids; one that does not exist right now
+        // is left out
+        public List<SensorRowViewModel> ResolveInOrder(IReadOnlyList<string> sensorIds)
+        {
+            if (sensorIds == null || sensorIds.Count == 0) return new List<SensorRowViewModel>();
+
+            var rows = new Dictionary<string, SensorRowViewModel>();
+            foreach (var row in AllRows())
+            {
+                if (row.Id != null) rows.TryAdd(row.Id, row);
+            }
+
+            var resolved = new List<SensorRowViewModel>();
+            foreach (var id in sensorIds)
+            {
+                if (rows.TryGetValue(id, out var row)) resolved.Add(row);
+            }
+            return resolved;
+        }
+
+        // every sensor id in discovery order, visible or hidden; the order a widget showed before it could be sorted
+        public List<string> DiscoveryOrder() => AllRows().Select(row => row.Id).Where(id => id != null).ToList();
+
+        private IEnumerable<SensorRowViewModel> AllRows() => HardwareGroups.SelectMany(g => g.Sensors.Concat(g.HiddenSensors));
+
+        // the checked visible sensors in the saved order of the active profile, for a widget or the taskbar widget
+        public List<SensorRowViewModel> CheckedSensorsInSavedOrder()
+        {
+            var saved = SensorSelectionService.Instance.GetSelection(ActiveProfile, ActiveWidgetIndex);
+            var rank = new Dictionary<string, int>();
+            for (int i = 0; i < saved.Count; i++)
+            {
+                rank.TryAdd(saved[i], i);
+            }
+
+            return HardwareGroups
+                .SelectMany(group => group.Sensors)
+                .Where(sensor => sensor.IsSelected)
+                .OrderBy(sensor => rank.TryGetValue(sensor.Id, out int index) ? index : int.MaxValue)
+                .ToList();
+        }
+
+        // the name of the hardware a sensor belongs to, empty when it is not found
+        public string HardwareNameOf(string sensorId)
+        {
+            var group = HardwareGroups.FirstOrDefault(g => g.Sensors.Concat(g.HiddenSensors).Any(row => row.Id == sensorId));
+            return group?.HardwareName ?? string.Empty;
+        }
+
         // every selected sensor, across all groups
         public void HideSelectedSensors()
         {

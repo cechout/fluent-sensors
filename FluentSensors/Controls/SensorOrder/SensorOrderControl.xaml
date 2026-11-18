@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FluentSensors.Controls.SensorOrder.SensorOrderControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:FluentSensors.Controls.SensorOrder"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Width="300"
+    mc:Ignorable="d">
+
+    <Grid RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  title  -->
+        <TextBlock x:Uid="SensorOrder_TitleText" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+        <!--  the sensors: drag a row, use its arrows, or Alt plus the arrow keys on the selected one  -->
+        <ListView
+            x:Name="OrderListView"
+            x:Uid="SensorOrder_ListView"
+            Grid.Row="1"
+            MaxHeight="360"
+            Margin="-12,0,-12,0"
+            AllowDrop="True"
+            CanDragItems="True"
+            CanReorderItems="True"
+            DragItemsCompleted="OrderListView_DragItemsCompleted"
+            ItemsSource="{x:Bind Items}"
+            PreviewKeyDown="OrderListView_PreviewKeyDown"
+            SelectionMode="Single">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:SensorOrderItem">
+                    <Grid Padding="0,4,0,4" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  grab handle  -->
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Glyph="&#xE76F;" />
+
+                        <!--  sensor name over its hardware  -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock
+                                Text="{x:Bind Name}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind HardwareName}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                        </StackPanel>
+
+                        <!--  one step up or down  -->
+                        <Button
+                            x:Uid="SensorOrder_MoveUpButton"
+                            Grid.Column="2"
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Click="MoveUpButton_Click"
+                            IsEnabled="{x:Bind CanMoveUp, Mode=OneWay}"
+                            IsTabStop="False"
+                            Style="{StaticResource SubtleButtonStyle}">
+                            <FontIcon FontSize="12" Glyph="&#xE70E;" />
+                        </Button>
+                        <Button
+                            x:Uid="SensorOrder_MoveDownButton"
+                            Grid.Column="3"
+                            Width="28"
+                            Height="28"
+                            Padding="0"
+                            Click="MoveDownButton_Click"
+                            IsEnabled="{x:Bind CanMoveDown, Mode=OneWay}"
+                            IsTabStop="False"
+                            Style="{StaticResource SubtleButtonStyle}">
+                            <FontIcon FontSize="12" Glyph="&#xE70D;" />
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

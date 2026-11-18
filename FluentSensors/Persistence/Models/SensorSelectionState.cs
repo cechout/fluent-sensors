@@ -8,7 +8,8 @@ namespace FluentSensors.Persistence.Models
     // - csv
     // - taskbar
     // - widgets board
-    // membership only, a consumer orders them by discovery
+    // the widget windows and the taskbar keep their display order (sorted by the user, a new one at the end); csv and the
+    // widgets board are membership only, their consumers order them by discovery
     public class SensorSelectionState
     {
         public List<string> WidgetWindow { get; set; } = new();
@@ -21,5 +22,9 @@ namespace FluentSensors.Persistence.Models
         // guards the one-time migration from WindowState "Widget" PinnedSensorIds; stays true, even
         // for an emptied WidgetWindow
         public bool HasMigratedLegacyWidgetSelection { get; set; }
+
+        // guards the one-time sort of the widget and taskbar lists into discovery order; before it they were in toggle
+        // order, which nothing showed
+        public bool HasOrderedSelections { get; set; }
     }
 }

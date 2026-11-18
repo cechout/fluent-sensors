@@ -8,6 +8,7 @@
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhGraph="using:FluentSensors.Controls.SensorGraph"
+    xmlns:fhSensorOrder="using:FluentSensors.Controls.SensorOrder"
     xmlns:fhTimeRange="using:FluentSensors.Controls.TimeRange"
     xmlns:fhUi="using:FluentSensors.Common.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -34,7 +35,7 @@
             <Rectangle x:Name="NoiseOverlay" />
         </Canvas>
 
-        <!--  custom title bar: title and more button  -->
+        <!--  custom title bar: title, sort and more button  -->
         <!--  (26 tall; part of ChromeHeight in code; the text is the window name, set in the constructor)  -->
         <Grid
             x:Name="CustomTitleBar"
@@ -49,6 +50,33 @@
                 VerticalAlignment="Center"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}" />
+
+            <!--  sort button: the order of the graphs, saved and shown on every move  -->
+            <!--  (the list is filled when the flyout opens, see SortFlyout_Opening)  -->
+            <Button
+                x:Name="SortButton"
+                x:Uid="Widget_SortButton"
+                Width="32"
+                Height="22"
+                Margin="0,4,40,0"
+                Padding="0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Style="{StaticResource SubtleButtonStyle}">
+                <Button.Flyout>
+                    <Flyout
+                        Opening="SortFlyout_Opening"
+                        Placement="BottomEdgeAlignedRight"
+                        ShouldConstrainToRootBounds="False">
+                        <fhSensorOrder:SensorOrderControl x:Name="SensorOrderList" OrderChanged="SensorOrderList_OrderChanged" />
+                    </Flyout>
+                </Button.Flyout>
+                <FontIcon
+                    FontSize="14"
+                    FontWeight="SemiLight"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE8CB;" />
+            </Button>
 
             <!--  more button: minimize and close  -->
             <!--  (stands in for the caption buttons; item texts set in the constructor, minimize goes while pinned)  -->
