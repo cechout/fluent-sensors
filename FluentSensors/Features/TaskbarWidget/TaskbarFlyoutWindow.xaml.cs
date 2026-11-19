@@ -24,6 +24,7 @@ using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
+using FluentSensors.Controls.SensorOrder;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Controls.TimeRange;
 using FluentSensors.Core.Taskbar;
@@ -263,6 +264,9 @@ namespace FluentSensors.Features.TaskbarWidget
         private bool _isResourcesGrowingUp; // away from a horizontal taskbar; beside a vertical one, away from the anchor
         private RectInt32 _openCardRectPx; // in window px
 
+        // the sort mode of the graphs, switched by SortToggleButton
+        private ReorderDragController _graphReorder = null!;
+
         public TaskbarWidgetViewModel ViewModel { get; private set; } // the one of the widget it opens from, see BindViewModel
         public FlyoutAppResourcesViewModel ResourcesViewModel { get; } = new();
         public static TaskbarFlyoutWindow? CurrentInstance { get; private set; }
@@ -301,6 +305,9 @@ namespace FluentSensors.Features.TaskbarWidget
 
             // a click on empty space hides the keyboard focus rectangle again
             PointerFocusReset.Attach(Content);
+
+            _graphReorder = new ReorderDragController(GraphsItemsControl);
+            _graphReorder.Reordered += GraphReorder_Reordered;
 
             // the Button marks its own press and keys handled
             TaskbarSettingsButton.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(TaskbarSettingsButton_PointerPressed), true);
@@ -715,6 +722,7 @@ namespace FluentSensors.Features.TaskbarWidget
         {
             if (_isHiding || !_appWindow.IsVisible) return;
             _isHiding = true;
+            SortToggleButton.IsChecked = false;
 
             SlideOut(() =>
             {
@@ -1339,11 +1347,18 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        private void SortFlyout_Opening(object sender, object e) => SensorOrderList.Load(ViewModel.FlyoutSensors);
+        private void SortToggleButton_Toggled(object sender, RoutedEventArgs e) =>
+            _graphReorder.IsEnabled = SortToggleButton.IsChecked == true;
 
-        // saved first, so the taskbar widget and this flyout show the saved list
-        private void SensorOrderList_OrderChanged(IReadOnlyList<string> order)
+        // saved first, so the taskbar widget and this flyout show the saved list; the flyout graphs move at once,
+        // which the drag needs before it drops its offsets
+        private void GraphReorder_Reordered(int from, int to)
         {
+            var order = ViewModel.FlyoutSensors.Select(graph => graph.SensorId).ToList();
+            string moved = order[from];
+            order.RemoveAt(from);
+            order.Insert(to, moved);
+
             SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.Taskbar, order);
             TaskbarWidgetWindow.RefreshAvailability();
         }

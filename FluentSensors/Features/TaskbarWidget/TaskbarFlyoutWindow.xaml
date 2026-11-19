@@ -67,6 +67,96 @@
 
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
                 <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
+
+                <!--  the sort toggle of the title row: subtle like the snapshot button, filled while the sort mode is on  -->
+                <Style x:Key="SubtleBarToggleButtonStyle" TargetType="ToggleButton">
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+                    <Setter Property="FocusVisualMargin" Value="-3" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border
+                                    x:Name="RootBorder"
+                                    Background="{ThemeResource SubtleFillColorTransparentBrush}"
+                                    CornerRadius="{ThemeResource ControlCornerRadius}">
+                                    <ContentPresenter
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Content="{TemplateBinding Content}"
+                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="PointerOver">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState x:Name="Pressed">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState x:Name="Checked">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState x:Name="CheckedPointerOver">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState x:Name="CheckedPressed">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+
+                <!--  the surface over a whole graph in the sort mode: an outline, hover and press, no selected state  -->
+                <Style x:Key="GraphReorderHandleStyle" TargetType="fhSensorOrder:ReorderHandle">
+                    <Setter Property="HorizontalAlignment" Value="Stretch" />
+                    <Setter Property="VerticalAlignment" Value="Stretch" />
+                    <Setter Property="Margin" Value="-2" />
+                    <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="fhSensorOrder:ReorderHandle">
+                                <Border
+                                    x:Name="RootBorder"
+                                    Background="{ThemeResource SubtleFillColorTransparentBrush}"
+                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{ThemeResource ControlCornerRadius}">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup x:Name="CommonStates">
+                                            <VisualState x:Name="Normal" />
+                                            <VisualState x:Name="PointerOver">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState x:Name="Pressed">
+                                                <VisualState.Setters>
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
             </Border.Resources>
 
             <Grid x:Name="RootGrid" Background="Transparent">
@@ -168,26 +258,18 @@
                             </StackPanel.Resources>
                         </StackPanel>
 
-                        <!--  sort button: the order of the taskbar and flyout graphs, saved and shown on every move  -->
-                        <!--  (the list is filled when the flyout opens, see SortFlyout_Opening)  -->
-                        <Button
-                            x:Name="SortButton"
+                        <!--  sort toggle: while on, every graph is dragged as a whole; off again when the flyout hides  -->
+                        <ToggleButton
+                            x:Name="SortToggleButton"
                             x:Uid="TaskbarFlyout_SortButton"
                             Grid.Column="2"
                             Width="38"
                             Height="{StaticResource FlyoutBarButtonHeight}"
-                            Padding="0"
-                            Style="{StaticResource SubtleBarButtonStyle}">
-                            <Button.Flyout>
-                                <Flyout
-                                    Opening="SortFlyout_Opening"
-                                    Placement="BottomEdgeAlignedRight"
-                                    ShouldConstrainToRootBounds="False">
-                                    <fhSensorOrder:SensorOrderControl x:Name="SensorOrderList" OrderChanged="SensorOrderList_OrderChanged" />
-                                </Flyout>
-                            </Button.Flyout>
+                            Checked="SortToggleButton_Toggled"
+                            Style="{StaticResource SubtleBarToggleButtonStyle}"
+                            Unchecked="SortToggleButton_Toggled">
                             <FontIcon FontSize="14" Glyph="&#xE8CB;" />
-                        </Button>
+                        </ToggleButton>
 
                         <!--  snapshot button  -->
                         <!--  (pauses and resumes the flyout graphs; name, tooltip and glyph set in ApplyPauseState)  -->
@@ -226,11 +308,18 @@
 
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="fhGraph:SensorGraphViewModel">
-                                    <fhGraph:SensorPanelControl
-                                        ShowStatusRow="True"
-                                        ShowThresholdControls="True"
-                                        ShowYAxisControls="True"
-                                        ViewModel="{x:Bind}" />
+                                    <!--  the graph, and the sort surface over all of it (shown by the sort toggle, see _graphReorder)  -->
+                                    <Grid>
+                                        <fhGraph:SensorPanelControl
+                                            ShowStatusRow="True"
+                                            ShowThresholdControls="True"
+                                            ShowYAxisControls="True"
+                                            ViewModel="{x:Bind}" />
+                                        <fhSensorOrder:ReorderHandle
+                                            AutomationProperties.Name="{x:Bind SensorName, Mode=OneWay}"
+                                            Style="{StaticResource GraphReorderHandleStyle}"
+                                            Visibility="Collapsed" />
+                                    </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
