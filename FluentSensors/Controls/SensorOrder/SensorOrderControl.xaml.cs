@@ -199,14 +199,9 @@ namespace FluentSensors.Controls.SensorOrder
             _isDragging = true;
             OrderListView.CapturePointer(pointer);
 
-            foreach (var container in RealizedContainers())
-            {
-                ElementCompositionPreview.SetIsTranslationEnabled(container, true);
-            }
-
             // lifted above the others
             Canvas.SetZIndex(dragged, 1);
-            var visual = ElementCompositionPreview.GetElementVisual(dragged);
+            var visual = RowVisual(dragged);
             visual.CenterPoint = new Vector3((float)(dragged.ActualWidth / 2), (float)(dragged.ActualHeight / 2), 0);
             AnimateVector(visual, "Scale", new Vector3(LiftScale, LiftScale, 1), ShiftDurationMs);
             return true;
@@ -217,7 +212,7 @@ namespace FluentSensors.Controls.SensorOrder
         {
             if (ContainerAt(_dragFrom) is not ListViewItem dragged) return;
 
-            var visual = ElementCompositionPreview.GetElementVisual(dragged);
+            var visual = RowVisual(dragged);
             visual.StopAnimation("Translation");
             visual.Properties.InsertVector3("Translation", new Vector3(0, (float)offset, 0));
 
@@ -248,7 +243,7 @@ namespace FluentSensors.Controls.SensorOrder
                 if (_dragFrom < i && i <= _dragTo) shift = -room;
                 else if (_dragTo <= i && i < _dragFrom) shift = room;
 
-                AnimateVector(ElementCompositionPreview.GetElementVisual(container), "Translation", new Vector3(0, (float)shift, 0), ShiftDurationMs);
+                AnimateVector(RowVisual(container), "Translation", new Vector3(0, (float)shift, 0), ShiftDurationMs);
             }
         }
 
@@ -276,7 +271,7 @@ namespace FluentSensors.Controls.SensorOrder
                 : _slotTops[_dragTo] - _slotTops[_dragFrom];
 
             _isDropping = true;
-            var visual = ElementCompositionPreview.GetElementVisual(dragged);
+            var visual = RowVisual(dragged);
             var batch = visual.Compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
             AnimateVector(visual, "Translation", new Vector3(0, (float)target, 0), DropDurationMs);
             AnimateVector(visual, "Scale", Vector3.One, DropDurationMs);
@@ -325,7 +320,7 @@ namespace FluentSensors.Controls.SensorOrder
         {
             foreach (var container in RealizedContainers())
             {
-                var visual = ElementCompositionPreview.GetElementVisual(container);
+                var visual = RowVisual(container);
                 visual.StopAnimation("Translation");
                 visual.StopAnimation("Scale");
                 visual.Properties.InsertVector3("Translation", Vector3.Zero);
@@ -413,6 +408,14 @@ namespace FluentSensors.Controls.SensorOrder
                 if (FindScrollViewer(child) is ScrollViewer found) return found;
             }
             return null;
+        }
+
+        // the row visual with Translation switched on; every time, since the list hands out new containers after a move
+        // or while scrolling, and a visual without it has no Translation to set or stop
+        private static Visual RowVisual(UIElement container)
+        {
+            ElementCompositionPreview.SetIsTranslationEnabled(container, true);
+            return ElementCompositionPreview.GetElementVisual(container);
         }
 
         // Fluent 2 decelerate, from wherever the property stands now
