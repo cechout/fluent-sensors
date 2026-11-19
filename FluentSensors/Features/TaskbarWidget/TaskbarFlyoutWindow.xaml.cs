@@ -212,14 +212,12 @@ namespace FluentSensors.Features.TaskbarWidget
         private double FlyoutBottomBarSeparatorDip => LayoutResource<Thickness>("FlyoutBottomBarSeparatorThickness").Top;
         private Thickness FlyoutTimeRangeRowPadding => LayoutResource<Thickness>("FlyoutTimeRangeRowPadding");
         private double FlyoutTimeRangePickerHeightDip => LayoutResource<double>("FlyoutTimeRangePickerHeight");
-        private Thickness FlyoutTimeRangeSeparatorMargin => LayoutResource<Thickness>("FlyoutTimeRangeSeparatorMargin");
 
         // the rows in the height math; (the time range row with the 1 px separator above it)
         private double FlyoutTitleRowHeightDip =>
             FlyoutTitleRowPadding.Top + FlyoutBarButtonHeightDip + FlyoutTitleRowPadding.Bottom;
         private double FlyoutTimeRangeRowHeightDip =>
-            FlyoutTimeRangeSeparatorMargin.Top + 1 + FlyoutTimeRangeSeparatorMargin.Bottom
-            + FlyoutTimeRangeRowPadding.Top + FlyoutTimeRangePickerHeightDip + FlyoutTimeRangeRowPadding.Bottom;
+            1 + FlyoutTimeRangeRowPadding.Top + FlyoutTimeRangePickerHeightDip + FlyoutTimeRangeRowPadding.Bottom;
         private double FlyoutBottomBarHeightDip =>
             FlyoutBottomBarSeparatorDip + FlyoutBottomBarPadding.Top + FlyoutBarButtonHeightDip + FlyoutBottomBarPadding.Bottom;
 
@@ -1299,6 +1297,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 GraphsScrollViewer.VerticalScrollBarVisibility = isScrolling
                     ? ScrollBarVisibility.Auto
                     : ScrollBarVisibility.Disabled;
+                GraphsTopSeparator.Visibility = isScrolling ? Visibility.Visible : Visibility.Collapsed;
             }
 
             if (_graphsPanel != null)
@@ -1347,12 +1346,14 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        // off the subtle bar button, on the native toggle style (no style of its own, an accent button), not only
-        // another fill
+        // off the subtle bar button, on the native toggle style (an accent button), not only another fill; named
+        // explicitly, since a null style does not bring back the default corner radius
         private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
         {
             bool isOn = SortToggleButton.IsChecked == true;
-            SortToggleButton.Style = isOn ? null : (Style)FlyoutRootBorder.Resources["SubtleBarToggleButtonStyle"];
+            SortToggleButton.Style = isOn
+                ? (Style)Application.Current.Resources["DefaultToggleButtonStyle"]
+                : (Style)FlyoutRootBorder.Resources["SubtleBarToggleButtonStyle"];
             _graphReorder.IsEnabled = isOn;
         }
 

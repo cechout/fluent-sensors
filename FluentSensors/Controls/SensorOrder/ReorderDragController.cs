@@ -20,7 +20,7 @@ namespace FluentSensors.Controls.SensorOrder
     // plus up or down on its handle; Reordered tells the host to move its source, which it does at once
     // our own on pointer events: the system drag and drop does nothing in an elevated process
     // - the items move by their composition Translation only, so the layout stays as it is until the drop
-    // - the held item lifts, the others make room, the drop glides into the slot, then the source moves and every
+    // - the pressed item lifts, the others make room once it is dragged, the drop glides into the slot, then the source moves and every
     //   item drops its offset in the same frame
     // - Escape or a lost capture glides everything back
     public sealed class ReorderDragController
@@ -90,7 +90,7 @@ namespace FluentSensors.Controls.SensorOrder
 
         // === user interaction ===
 
-        // a press on a handle; it becomes a drag once the pointer travels
+        // a press on a handle lifts its item; it becomes a drag once the pointer travels
         private void Items_PointerPressed(object sender, PointerRoutedEventArgs e)
         {
             if (!_isEnabled || _isDragging || _isDropping || Panel == null) return;
@@ -104,6 +104,7 @@ namespace FluentSensors.Controls.SensorOrder
             _pressedIndex = index;
             _pressedPointerId = e.Pointer.PointerId;
             _pressPoint = point.Position;
+            Lift(ContainerAt(index));
         }
 
         private void Items_PointerMoved(object sender, PointerRoutedEventArgs e)
@@ -115,7 +116,7 @@ namespace FluentSensors.Controls.SensorOrder
             {
                 if (!point.IsInContact)
                 {
-                    _pressedIndex = -1;
+                    CancelPress();
                     return;
                 }
                 if (Math.Abs(point.Position.Y - _pressPoint.Y) < DragThresholdDip) return;
@@ -136,14 +137,21 @@ namespace FluentSensors.Controls.SensorOrder
                 EndDrag(commit: true);
                 e.Handled = true;
             }
-            _pressedIndex = -1;
+            CancelPress();
         }
 
         // the list lost its own capture (another window, a dismiss); the capture the handle gives up when the list
-        // takes it over also bubbles here and is left alone
+        // takes it over also bubbles here and is left alone; a press that never became a drag just settles
         private void Items_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
         {
-            if (_isDragging && ReferenceEquals(e.OriginalSource, _items)) EndDrag(commit: false);
+            if (_isDragging)
+            {
+                if (ReferenceEquals(e.OriginalSource, _items)) EndDrag(commit: false);
+            }
+            else
+            {
+                CancelPress();
+            }
         }
 
         // Alt plus up or down on a focused handle moves its item a step; Escape drops a running drag where it started
@@ -203,13 +211,31 @@ namespace FluentSensors.Controls.SensorOrder
             _dragTo = _dragFrom;
             _isDragging = true;
             _items.CapturePointer(pointer);
-
-            // lifted above the others
-            Canvas.SetZIndex(held, 1);
-            var visual = ItemVisual(held);
-            visual.CenterPoint = new Vector3((float)(held.ActualWidth / 2), (float)(held.ActualHeight / 2), 0);
-            AnimateVector(visual, "Scale", new Vector3(LiftScale, LiftScale, 1), ShiftDurationMs);
             return true;
+        }
+
+        // the pressed item grows above the others
+        private void Lift(FrameworkElement? container)
+        {
+            if (container == null) return;
+
+            Canvas.SetZIndex(container, 1);
+            var visual = ItemVisual(container);
+            visual.CenterPoint = new Vector3((float)(container.ActualWidth / 2), (float)(container.ActualHeight / 2), 0);
+            AnimateVector(visual, "Scale", new Vector3(LiftScale, LiftScale, 1), ShiftDurationMs);
+        }
+
+        // a press released without a drag; the item shrinks back into its slot
+        private void CancelPress()
+        {
+            if (_pressedIndex < 0) return;
+
+            if (!_isDragging && !_isDropping && ContainerAt(_pressedIndex) is FrameworkElement container)
+            {
+                AnimateVector(ItemVisual(container), "Scale", Vector3.One, ShiftDurationMs);
+                Canvas.SetZIndex(container, 0);
+            }
+            _pressedIndex = -1;
         }
 
         // the held item follows the pointer; the items between its slot and the target slot make room

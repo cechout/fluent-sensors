@@ -49,13 +49,17 @@
                 always fits its rows
             -->
             <Border.Resources>
-                <!--  graph list; (a margin, not padding on the surface, so the scrollbar rides the window edge)  -->
-                <Thickness x:Key="FlyoutGraphsMargin">4,2,4,0</Thickness>
+                <!--
+                    graph list; (a margin, not padding on the surface, so the scrollbar rides the window edge; the scroll
+                    region runs from the title row down to the time range separator, and the margin keeps room in it for
+                    the sort surface, which reaches 4 px past the first and last graph)
+                -->
+                <Thickness x:Key="FlyoutGraphsMargin">4,5,4,8</Thickness>
                 <x:Double x:Key="FlyoutGraphSpacing">8</x:Double>
 
                 <!--  title row and bottom bar; (one button height, a padding each; the bar runs down to the card border)  -->
                 <x:Double x:Key="FlyoutBarButtonHeight">36</x:Double>
-                <Thickness x:Key="FlyoutTitleRowPadding">4,4,4,4</Thickness>
+                <Thickness x:Key="FlyoutTitleRowPadding">4,4,4,1</Thickness>
                 <Thickness x:Key="FlyoutBottomBarPadding">6,5,6,6</Thickness>
                 <Thickness x:Key="FlyoutBottomBarSeparatorThickness">0,1,0,0</Thickness>
 
@@ -63,13 +67,11 @@
                 <Thickness x:Key="FlyoutTimeRangeRowPadding">4,7,4,7</Thickness>
                 <x:Double x:Key="FlyoutTimeRangePickerHeight">22</x:Double>
 
-                <Thickness x:Key="FlyoutTimeRangeSeparatorMargin">0,8,0,0</Thickness>
-
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
                 <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
 
                 <!--  the sort toggle of the title row while off: subtle like the snapshot button  -->
-                <!--  (while on it wears the native toggle style, an accent button; swapped in SortToggleButton_Toggled)  -->
+                <!--  (while on it wears DefaultToggleButtonStyle, the native accent toggle; swapped in SortToggleButton_Toggled)  -->
                 <Style x:Key="SubtleBarToggleButtonStyle" TargetType="ToggleButton">
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
@@ -113,7 +115,7 @@
                 <Style x:Key="GraphReorderHandleStyle" TargetType="fhSensorOrder:ReorderHandle">
                     <Setter Property="HorizontalAlignment" Value="Stretch" />
                     <Setter Property="VerticalAlignment" Value="Stretch" />
-                    <Setter Property="Margin" Value="-2,-4,-2,-4" />
+                    <Setter Property="Margin" Value="0,-4,0,-4" />
                     <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
                     <Setter Property="Template">
                         <Setter.Value>
@@ -310,11 +312,20 @@
                         </ItemsControl>
                     </ScrollViewer>
 
+                    <!--  separator under the title row, edge to edge; over the graphs, and only while they scroll  -->
+                    <Border
+                        x:Name="GraphsTopSeparator"
+                        Grid.Row="1"
+                        Height="1"
+                        VerticalAlignment="Top"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        IsHitTestVisible="False"
+                        Visibility="Collapsed" />
+
                     <!--  separator above the time range row, edge to edge  -->
                     <Border
                         Grid.Row="2"
                         Height="1"
-                        Margin="{StaticResource FlyoutTimeRangeSeparatorMargin}"
                         Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                     <!--  time range row: flyout graphs first, then the taskbar graphs; the drawer arrow at the end  -->
