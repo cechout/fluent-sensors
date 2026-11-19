@@ -1347,8 +1347,14 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        private void SortToggleButton_Toggled(object sender, RoutedEventArgs e) =>
-            _graphReorder.IsEnabled = SortToggleButton.IsChecked == true;
+        // off the subtle bar button, on the native toggle style (no style of its own, an accent button), not only
+        // another fill
+        private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
+        {
+            bool isOn = SortToggleButton.IsChecked == true;
+            SortToggleButton.Style = isOn ? null : (Style)FlyoutRootBorder.Resources["SubtleBarToggleButtonStyle"];
+            _graphReorder.IsEnabled = isOn;
+        }
 
         // saved first, so the taskbar widget and this flyout show the saved list; the flyout graphs move at once,
         // which the drag needs before it drops its offsets
