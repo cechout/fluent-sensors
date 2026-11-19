@@ -19,19 +19,22 @@
         <TextBlock x:Uid="SensorOrder_TitleText" Style="{StaticResource BodyStrongTextBlockStyle}" />
 
         <!--  the sensors: drag a row, use its arrows, or Alt plus the arrow keys on the selected one  -->
+        <!--
+            (the drag is our own on pointer events, see the drag section in code; the system drag and drop behind
+            CanReorderItems does nothing in an elevated process; no container transitions, the drag animates itself)
+        -->
         <ListView
             x:Name="OrderListView"
             x:Uid="SensorOrder_ListView"
             Grid.Row="1"
             MaxHeight="360"
             Margin="-12,0,-12,0"
-            AllowDrop="True"
-            CanDragItems="True"
-            CanReorderItems="True"
-            DragItemsCompleted="OrderListView_DragItemsCompleted"
             ItemsSource="{x:Bind Items}"
             PreviewKeyDown="OrderListView_PreviewKeyDown"
             SelectionMode="Single">
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="local:SensorOrderItem">
                     <Grid Padding="0,4,0,4" ColumnSpacing="8">
