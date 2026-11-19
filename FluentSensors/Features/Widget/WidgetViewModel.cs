@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 
+using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core;
 using FluentSensors.Controls.SensorGraph;
@@ -79,26 +80,9 @@ namespace FluentSensors.Features.Widget
                 }
             }
 
-            // the order of selectedSensors, by moving, not recreating
-            for (int targetIndex = 0; targetIndex < selectedSensors.Count; targetIndex++)
-            {
-                string id = selectedSensors[targetIndex].Id;
-
-                int currentIndex = -1;
-                for (int j = targetIndex; j < PinnedSensors.Count; j++)
-                {
-                    if (PinnedSensors[j].SensorId == id)
-                    {
-                        currentIndex = j;
-                        break;
-                    }
-                }
-
-                if (currentIndex != -1 && currentIndex != targetIndex)
-                {
-                    PinnedSensors.Move(currentIndex, targetIndex);
-                }
-            }
+            // the order of selectedSensors, by moving, not recreating; as few moves as possible, the list rebuilds every
+            // item it moves
+            CollectionOrder.Match(PinnedSensors, selectedSensors.Select(s => s.Id).ToList(), graph => graph.SensorId);
         }
 
 

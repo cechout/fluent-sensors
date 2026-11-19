@@ -68,7 +68,7 @@
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
                 <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
 
-                <!--  the sort toggle of the title row: subtle like the snapshot button, filled while the sort mode is on  -->
+                <!--  the sort toggle of the title row: subtle like the snapshot button, accent filled while the sort mode is on  -->
                 <Style x:Key="SubtleBarToggleButtonStyle" TargetType="ToggleButton">
                     <Setter Property="Padding" Value="0" />
                     <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
@@ -81,6 +81,7 @@
                                     Background="{ThemeResource SubtleFillColorTransparentBrush}"
                                     CornerRadius="{ThemeResource ControlCornerRadius}">
                                     <ContentPresenter
+                                        x:Name="ContentPresenter"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         Content="{TemplateBinding Content}"
@@ -101,17 +102,20 @@
                                             </VisualState>
                                             <VisualState x:Name="Checked">
                                                 <VisualState.Setters>
-                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                                                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                                                 </VisualState.Setters>
                                             </VisualState>
                                             <VisualState x:Name="CheckedPointerOver">
                                                 <VisualState.Setters>
-                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource ControlFillColorSecondaryBrush}" />
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource AccentFillColorSecondaryBrush}" />
+                                                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                                                 </VisualState.Setters>
                                             </VisualState>
                                             <VisualState x:Name="CheckedPressed">
                                                 <VisualState.Setters>
-                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource ControlFillColorTertiaryBrush}" />
+                                                    <Setter Target="RootBorder.Background" Value="{ThemeResource AccentFillColorTertiaryBrush}" />
+                                                    <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextOnAccentFillColorSecondaryBrush}" />
                                                 </VisualState.Setters>
                                             </VisualState>
                                         </VisualStateGroup>
@@ -122,7 +126,7 @@
                     </Setter>
                 </Style>
 
-                <!--  the surface over a whole graph in the sort mode: an outline, hover and press, no selected state  -->
+                <!--  the surface over a whole graph in the sort mode: hover and press only, no outline, no selected state  -->
                 <Style x:Key="GraphReorderHandleStyle" TargetType="fhSensorOrder:ReorderHandle">
                     <Setter Property="HorizontalAlignment" Value="Stretch" />
                     <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -134,8 +138,6 @@
                                 <Border
                                     x:Name="RootBorder"
                                     Background="{ThemeResource SubtleFillColorTransparentBrush}"
-                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
                                     CornerRadius="{ThemeResource ControlCornerRadius}">
                                     <VisualStateManager.VisualStateGroups>
                                         <VisualStateGroup x:Name="CommonStates">

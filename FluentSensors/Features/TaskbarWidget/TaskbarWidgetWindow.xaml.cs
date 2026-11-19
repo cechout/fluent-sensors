@@ -18,6 +18,7 @@ using WinUIEx.Messaging;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
+using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core.Taskbar;
@@ -89,6 +90,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private const int TrayFollowDurationMs = 260; // a move after the tray or the task buttons, same size only
         private const int TaskbarExitDurationMs = 200; // on close
         private const int RoomFadeDurationMs = 120; // out when the task buttons leave no room, in once they do again
+        private const int ReorderSlideDurationMs = 260; // the slots into their new places after a sort, same curve
 
         // --- drag-to-reposition settings ---
         private const string WindowKey = "TaskbarWidget";
@@ -382,9 +384,23 @@ namespace FluentSensors.Features.TaskbarWidget
             ShowWithSensors(sensors);
         }
 
-        // rebuilds the content and resizes the widget on the taskbar
+        // rebuilds the content and resizes the widget on the taskbar; a pure reorder (the same sensors) slides the slots
+        // into their new places, here and on every follower
         public void ReconfigureFor(List<SensorRowViewModel> selectedSensors)
         {
+            var newIds = selectedSensors.Select(s => s.Id).ToList();
+            var oldIds = ViewModel.PinnedSensors.Select(p => p.SensorId).ToList();
+            bool isReorder = newIds.Count == oldIds.Count && !newIds.SequenceEqual(oldIds) && newIds.ToHashSet().SetEquals(oldIds);
+
+            var slidePlaces = new List<(ItemsControl Slots, Dictionary<object, Windows.Foundation.Point> Places)>();
+            if (isReorder)
+            {
+                foreach (var window in _followers.Prepend(this))
+                {
+                    if (window._isEmbedded) slidePlaces.Add((window.SlotsItemsControl, ItemsMoveAnimation.Capture(window.SlotsItemsControl)));
+                }
+            }
+
             ViewModel.Reconfigure(selectedSensors);
 
             if (_isEmbedded && _taskbarHwnd != IntPtr.Zero)
@@ -396,6 +412,11 @@ namespace FluentSensors.Features.TaskbarWidget
             foreach (var follower in _followers)
             {
                 if (follower._isEmbedded) follower.PositionOnTaskbar();
+            }
+
+            foreach (var (slots, places) in slidePlaces)
+            {
+                ItemsMoveAnimation.Play(slots, places, ReorderSlideDurationMs);
             }
 
             // the flyout follows the new sensor count

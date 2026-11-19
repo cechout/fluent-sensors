@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 
 using FluentSensors.Common.Sensors;
+using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core;
@@ -179,26 +180,8 @@ namespace FluentSensors.Features.TaskbarWidget
                 }
             }
 
-            // moved into place, not recreated
-            for (int targetIndex = 0; targetIndex < selectedSensors.Count; targetIndex++)
-            {
-                string id = selectedSensors[targetIndex].Id;
-
-                int currentIndex = -1;
-                for (int j = targetIndex; j < graphs.Count; j++)
-                {
-                    if (graphs[j].SensorId == id)
-                    {
-                        currentIndex = j;
-                        break;
-                    }
-                }
-
-                if (currentIndex != -1 && currentIndex != targetIndex)
-                {
-                    graphs.Move(currentIndex, targetIndex);
-                }
-            }
+            // moved into place, not recreated; as few moves as possible, the list rebuilds every item it moves
+            CollectionOrder.Match(graphs, selectedSensors.Select(s => s.Id).ToList(), graph => graph.SensorId);
         }
     }
 }
