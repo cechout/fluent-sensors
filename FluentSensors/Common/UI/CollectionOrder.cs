@@ -9,6 +9,8 @@ namespace FluentSensors.Common.UI
     // the longest run already in the right relative order stays, every other item moves once, right behind the item
     // before it in the new order; a list shows each move by rebuilding that item, so one dragged item is one move
     // and not one per item it passed
+    // a move is a remove and an insert: an ItemsControl takes a Move of the collection as a Reset and rebuilds every
+    // item, so every graph in it went blank for a frame
     public static class CollectionOrder
     {
         // items holds exactly the keys in order, nothing more and nothing less
@@ -36,7 +38,11 @@ namespace FluentSensors.Common.UI
                     int previous = IndexOf(items, order[t - 1], keyOf);
                     to = from < previous ? previous : previous + 1;
                 }
-                if (from != to) items.Move(from, to);
+                if (from == to) continue;
+
+                var item = items[from];
+                items.RemoveAt(from);
+                items.Insert(to, item);
             }
 
             HashSet<string> LongestIncreasingRun(ObservableCollection<T> list, Func<T, int> rankOf)
