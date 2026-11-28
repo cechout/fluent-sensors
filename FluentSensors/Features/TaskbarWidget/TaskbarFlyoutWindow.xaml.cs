@@ -1298,6 +1298,8 @@ namespace FluentSensors.Features.TaskbarWidget
                     ? ScrollBarVisibility.Auto
                     : ScrollBarVisibility.Disabled;
                 GraphsTopSeparator.Visibility = isScrolling ? Visibility.Visible : Visibility.Collapsed;
+                TitleRowGrid.Padding = LayoutResource<Thickness>(isScrolling ? "FlyoutTitleRowScrollingPadding" : "FlyoutTitleRowPadding");
+                GraphsItemsControl.Margin = LayoutResource<Thickness>(isScrolling ? "FlyoutGraphsScrollingMargin" : "FlyoutGraphsMargin");
             }
 
             if (_graphsPanel != null)
