@@ -186,6 +186,7 @@
                             Width="38"
                             Height="{StaticResource FlyoutBarButtonHeight}"
                             Margin="0,0,4,0"
+                            Padding="0"
                             Checked="SortToggleButton_Toggled"
                             Style="{StaticResource SubtleBarToggleButtonStyle}"
                             Unchecked="SortToggleButton_Toggled">

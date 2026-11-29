@@ -379,7 +379,7 @@
             <Style x:Key="GraphReorderHandleStyle" TargetType="fhSensorOrder:ReorderHandle">
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="VerticalAlignment" Value="Stretch" />
-                <Setter Property="Margin" Value="-2,-4,-2,-4" />
+                <Setter Property="Margin" Value="-4" />
                 <Setter Property="UseSystemFocusVisuals" Value="{StaticResource UseSystemFocusVisuals}" />
                 <Setter Property="Template">
                     <Setter.Value>

@@ -35,7 +35,7 @@
             <Rectangle x:Name="NoiseOverlay" />
         </Canvas>
 
-        <!--  custom title bar: title, sort toggle and more button  -->
+        <!--  custom title bar: title, z-order and more button  -->
         <!--  (26 tall; part of ChromeHeight in code; the text is the window name, set in the constructor)  -->
         <Grid
             x:Name="CustomTitleBar"
@@ -51,24 +51,39 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}" />
 
-            <!--  sort toggle: while on, every graph is dragged as a whole, saved on the drop; off again when the widget closes  -->
-            <ToggleButton
-                x:Name="SortToggleButton"
-                x:Uid="Widget_SortButton"
+            <!--  z-order  -->
+            <!--
+                (on top, normal, pinned to desktop: a fixed arrow up with a bar over it, through its middle or
+                under it, on a 15 px grid at half pixels; arrow and bar are one geometry from ApplyZOrder, so the
+                crossing is not drawn twice; a click flashes the accent bar)
+            -->
+            <Button
+                x:Name="ZOrderButton"
                 Width="32"
                 Height="22"
                 Margin="0,4,40,0"
+                Padding="0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
-                Checked="SortToggleButton_Toggled"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{StaticResource SubtleBarToggleButtonStyle}"
-                Unchecked="SortToggleButton_Toggled">
-                <FontIcon
-                    FontSize="14"
-                    FontWeight="SemiLight"
-                    Glyph="&#xE8CB;" />
-            </ToggleButton>
+                Click="ZOrderButton_Click"
+                Style="{StaticResource SubtleButtonStyle}">
+                <Canvas Width="15" Height="15">
+                    <Path
+                        x:Name="ZOrderIcon"
+                        Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                        StrokeEndLineCap="Round"
+                        StrokeLineJoin="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="1" />
+                    <Line
+                        x:Name="ZOrderBarAccent"
+                        Opacity="0"
+                        Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                        StrokeEndLineCap="Round"
+                        StrokeStartLineCap="Round"
+                        StrokeThickness="1" />
+                </Canvas>
+            </Button>
 
             <!--  more button: minimize and close  -->
             <!--  (stands in for the caption buttons; item texts set in the constructor, minimize goes while pinned)  -->
@@ -127,7 +142,7 @@
         </Grid>
 
 
-        <!--  bottom bar: back to the main window and time range on the left, z-order and pause on the right  -->
+        <!--  bottom bar: back to the main window and time range on the left, sort and pause on the right  -->
         <!--  (flat 22 px buttons, a plain divider above; part of ChromeHeight in code)  -->
         <Border
             Grid.Row="2"
@@ -170,36 +185,22 @@
                     Orientation="Horizontal"
                     Spacing="4">
 
-                    <!--  z-order  -->
-                    <!--
-                        (on top, normal, pinned to desktop: a fixed arrow up with a bar over it, through its middle or
-                        under it, on a 15 px grid at half pixels; arrow and bar are one geometry from ApplyZOrder, so the
-                        crossing is not drawn twice; a click flashes the accent bar)
-                    -->
-                    <Button
-                        x:Name="ZOrderButton"
+                    <!--  sort toggle: while on, every graph is dragged as a whole, saved on the drop; off when the widget closes  -->
+                    <ToggleButton
+                        x:Name="SortToggleButton"
+                        x:Uid="Widget_SortButton"
                         Width="32"
                         Height="22"
                         Padding="0"
-                        Click="ZOrderButton_Click"
-                        Style="{StaticResource SubtleButtonStyle}">
-                        <Canvas Width="15" Height="15">
-                            <Path
-                                x:Name="ZOrderIcon"
-                                Stroke="{ThemeResource TextFillColorSecondaryBrush}"
-                                StrokeEndLineCap="Round"
-                                StrokeLineJoin="Round"
-                                StrokeStartLineCap="Round"
-                                StrokeThickness="1" />
-                            <Line
-                                x:Name="ZOrderBarAccent"
-                                Opacity="0"
-                                Stroke="{ThemeResource AccentFillColorDefaultBrush}"
-                                StrokeEndLineCap="Round"
-                                StrokeStartLineCap="Round"
-                                StrokeThickness="1" />
-                        </Canvas>
-                    </Button>
+                        Checked="SortToggleButton_Toggled"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource SubtleBarToggleButtonStyle}"
+                        Unchecked="SortToggleButton_Toggled">
+                        <FontIcon
+                            FontSize="14"
+                            FontWeight="SemiLight"
+                            Glyph="&#xE8CB;" />
+                    </ToggleButton>
 
                     <!--  pause  -->
                     <!--  (freezes and resumes every graph; name, tooltip and glyph set in ApplyPauseState)  -->

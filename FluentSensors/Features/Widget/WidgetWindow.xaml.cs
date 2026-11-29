@@ -112,7 +112,7 @@ namespace FluentSensors.Features.Widget
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(CustomTitleBar);
 
-            // the more button sits in the drag region and needs its own passthrough rect
+            // the z-order and more buttons sit in the drag region and need their own passthrough rects
             CustomTitleBar.Loaded += (s, e) => UpdateTitleBarPassthroughRegions();
             CustomTitleBar.SizeChanged += (s, e) => UpdateTitleBarPassthroughRegions();
             MinimizeItem.Text = AppStrings.Get("Common_Minimize");
@@ -469,7 +469,7 @@ namespace FluentSensors.Features.Widget
         private void UpdateTitleBarPassthroughRegions()
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-                () => TitleBarPassthrough.Apply(this, CustomTitleBar, SortToggleButton, MoreButton));
+                () => TitleBarPassthrough.Apply(this, CustomTitleBar, ZOrderButton, MoreButton));
         }
 
         // off the subtle bar button, on the native toggle style (an accent button), like the taskbar flyout
