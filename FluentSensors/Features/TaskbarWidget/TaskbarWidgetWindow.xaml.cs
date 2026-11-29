@@ -371,7 +371,8 @@ namespace FluentSensors.Features.TaskbarWidget
 
             var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.Taskbar));
             if (sensors.Count == 0) return;
-            if (sensors.Select(s => s.Id).SequenceEqual(window.ViewModel.PinnedSensors.Select(p => p.SensorId))) return;
+            var shownIds = TaskbarWidgetViewModel.InDisplayOrder(window.ViewModel.PinnedSensors).Select(p => p.SensorId);
+            if (sensors.Select(s => s.Id).SequenceEqual(shownIds)) return;
 
             window.ReconfigureFor(sensors);
         }
@@ -386,11 +387,11 @@ namespace FluentSensors.Features.TaskbarWidget
 
         // rebuilds the content and resizes the widget on the taskbar; a pure reorder (the same sensors) only slides the
         // slots into their new places, here and on every follower: length and flyout height stay, and placing the flyout
-        // again redraws every graph in it
+        // again redraws every graph in it; no graph is rebuilt for it, see IDisplayOrdered
         public void ReconfigureFor(List<SensorRowViewModel> selectedSensors)
         {
             var newIds = selectedSensors.Select(s => s.Id).ToList();
-            var oldIds = ViewModel.PinnedSensors.Select(p => p.SensorId).ToList();
+            var oldIds = TaskbarWidgetViewModel.InDisplayOrder(ViewModel.PinnedSensors).Select(p => p.SensorId).ToList();
             bool isReorder = newIds.Count == oldIds.Count && !newIds.SequenceEqual(oldIds) && newIds.ToHashSet().SetEquals(oldIds);
 
             var slidePlaces = new List<(ItemsControl Slots, Dictionary<object, Windows.Foundation.Point> Places)>();
@@ -403,6 +404,13 @@ namespace FluentSensors.Features.TaskbarWidget
             }
 
             ViewModel.Reconfigure(selectedSensors);
+
+            // the graphs keep their containers and only take new places
+            foreach (var window in _followers.Prepend(this))
+            {
+                window.SlotsItemsControl.ItemsPanelRoot?.InvalidateArrange();
+            }
+            TaskbarFlyoutWindow.CurrentInstance?.InvalidateGraphOrder();
 
             if (isReorder)
             {

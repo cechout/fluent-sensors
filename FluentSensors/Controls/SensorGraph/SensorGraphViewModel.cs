@@ -18,7 +18,7 @@ using FluentSensors.Controls.Threshold;
 
 namespace FluentSensors.Controls.SensorGraph
 {
-    public class SensorGraphViewModel : INotifyPropertyChanged
+    public class SensorGraphViewModel : INotifyPropertyChanged, IDisplayOrdered
     {
         // === fields ===
 
@@ -161,6 +161,10 @@ namespace FluentSensors.Controls.SensorGraph
 
         public ObservableCollection<double?> SensorData { get; private set; }
         public string SensorId { get; }
+
+        // the place in a list that never reorders its graphs (the taskbar widget and its flyout); 0 everywhere else,
+        // where the list order is the shown order
+        public int DisplayIndex { get; set; }
         public string SensorType { get; }
         private string _sensorName = "not provided";
         public string SensorName

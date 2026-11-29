@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.Linq;
 
 using FluentSensors.Common.Sensors;
-using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core;
@@ -35,19 +34,24 @@ namespace FluentSensors.Features.TaskbarWidget
 
             HardwareMonitorService.Instance.HardwareDataUpdated += OnHardwareDataUpdated;
 
-            foreach (var sensor in selectedSensors)
+            for (int i = 0; i < selectedSensors.Count; i++)
             {
-                PinnedSensors.Add(CreateGraph(sensor, SensorGraphScope.Taskbar));
-                FlyoutSensors.Add(CreateGraph(sensor, SensorGraphScope.TaskbarFlyout));
+                var pinned = CreateGraph(selectedSensors[i], SensorGraphScope.Taskbar);
+                var flyout = CreateGraph(selectedSensors[i], SensorGraphScope.TaskbarFlyout);
+                pinned.DisplayIndex = i;
+                flyout.DisplayIndex = i;
+                PinnedSensors.Add(pinned);
+                FlyoutSensors.Add(flyout);
             }
         }
 
 
         // === bindable properties ===
 
+        // in the order the graphs joined; the shown order is their DisplayIndex (see InDisplayOrder)
         public ObservableCollection<SensorGraphViewModel> PinnedSensors { get; set; }
 
-        // the same sensors in the same order, on the flyout time range
+        // the same sensors at the same places, on the flyout time range
         public ObservableCollection<SensorGraphViewModel> FlyoutSensors { get; }
 
         // the snapshot of the flyout button, holding the flyout and the taskbar graphs; not persisted, a closed widget
@@ -58,6 +62,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // === public methods ===
 
         // removes, adds and reorders both sets to match selectedSensors; a kept sensor keeps its history
+        // (the panels show a new order only after an arrange pass; the windows ask for one)
         public void Reconfigure(List<SensorRowViewModel> selectedSensors)
         {
             Reconcile(PinnedSensors, selectedSensors, SensorGraphScope.Taskbar);
@@ -151,10 +156,14 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private IEnumerable<SensorGraphViewModel> AllGraphs() => PinnedSensors.Concat(FlyoutSensors);
 
+        // a set as shown
+        public static List<SensorGraphViewModel> InDisplayOrder(IEnumerable<SensorGraphViewModel> graphs) =>
+            graphs.OrderBy(graph => graph.DisplayIndex).ToList();
+
         // matches graphs to the selection:
         // - unselected ones go
         // - new ones join
-        // - the order follows selectedSensors
+        // - the places follow selectedSensors; the list itself is never reordered, see IDisplayOrdered
         // a new graph joins a running snapshot frozen
         private void Reconcile(ObservableCollection<SensorGraphViewModel> graphs, List<SensorRowViewModel> selectedSensors, SensorGraphScope scope)
         {
@@ -169,19 +178,17 @@ namespace FluentSensors.Features.TaskbarWidget
                 }
             }
 
-            var existingIds = new HashSet<string>(graphs.Select(s => s.SensorId));
-            foreach (var sensor in selectedSensors)
+            var existing = graphs.ToDictionary(graph => graph.SensorId);
+            for (int i = 0; i < selectedSensors.Count; i++)
             {
-                if (!existingIds.Contains(sensor.Id))
+                if (!existing.TryGetValue(selectedSensors[i].Id, out var graph))
                 {
-                    var graph = CreateGraph(sensor, scope);
+                    graph = CreateGraph(selectedSensors[i], scope);
                     graph.SetFrozen(IsFlyoutPaused);
                     graphs.Add(graph);
                 }
+                graph.DisplayIndex = i;
             }
-
-            // moved into place, not recreated; as few moves as possible, the list rebuilds every item it moves
-            CollectionOrder.Match(graphs, selectedSensors.Select(s => s.Id).ToList(), graph => graph.SensorId);
         }
     }
 }

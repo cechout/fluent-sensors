@@ -18,6 +18,8 @@ namespace FluentSensors.Controls.SensorOrder
     // the drag sort of an ItemsControl:
     // while IsEnabled, the ReorderHandle in each item template shows, and an item is sorted by dragging it or with Alt
     // plus up or down on its handle; Reordered tells the host to move its source, which it does at once
+    // an index is a place as shown: the items of an IDisplayOrdered source keep their order in the list and are
+    // shown by their DisplayIndex, so the host only changes the places and no item is rebuilt
     // our own on pointer events: the system drag and drop does nothing in an elevated process
     // - the items move by their composition Translation only, so the layout stays as it is until the drop
     // - the pressed item lifts, the others make room once it is dragged, the drop glides into the slot, then the source moves and every
@@ -175,6 +177,7 @@ namespace FluentSensors.Controls.SensorOrder
             if (from < 0 || to < 0 || to >= _items.Items.Count) return;
 
             Reordered?.Invoke(from, to);
+            Panel?.InvalidateArrange();
             _items.UpdateLayout();
             ApplyHandles();
             e.Handled = true;
@@ -331,6 +334,7 @@ namespace FluentSensors.Controls.SensorOrder
             if (_dragFrom != _dragTo)
             {
                 Reordered?.Invoke(_dragFrom, _dragTo);
+                Panel?.InvalidateArrange();
                 _items.UpdateLayout();
             }
 
@@ -391,19 +395,24 @@ namespace FluentSensors.Controls.SensorOrder
             }
         }
 
-        private FrameworkElement? ContainerAt(int index) => _items.ContainerFromIndex(index) as FrameworkElement;
+        // the container shown at index
+        private FrameworkElement? ContainerAt(int index)
+        {
+            var items = DisplayOrder.OfItems(_items.Items);
+            return index >= 0 && index < items.Count ? _items.ContainerFromItem(items[index]) as FrameworkElement : null;
+        }
 
-        // the index of the item whose handle holds element; -1 off a handle
+        // the place of the item whose handle holds element; -1 off a handle
         private int IndexOfHandleItem(DependencyObject? element)
         {
             bool isOnHandle = false;
             while (element != null && !ReferenceEquals(element, _items))
             {
                 if (element is ReorderHandle) isOnHandle = true;
-                if (isOnHandle && element is FrameworkElement candidate)
+                if (isOnHandle && element is FrameworkElement candidate && _items.ItemFromContainer(candidate) is object item
+                    && _items.IndexFromContainer(candidate) >= 0)
                 {
-                    int index = _items.IndexFromContainer(candidate);
-                    if (index >= 0) return index;
+                    return DisplayOrder.OfItems(_items.Items).IndexOf(item);
                 }
                 element = VisualTreeHelper.GetParent(element);
             }

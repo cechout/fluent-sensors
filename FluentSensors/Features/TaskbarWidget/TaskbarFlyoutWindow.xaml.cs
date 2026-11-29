@@ -1348,6 +1348,9 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
+        // the graphs at their new places, after the view model reordered them
+        public void InvalidateGraphOrder() => GraphsItemsControl.ItemsPanelRoot?.InvalidateArrange();
+
         // off the subtle bar button, on the native toggle style (an accent button), not only another fill; named
         // explicitly, since a null style does not bring back the default corner radius
         private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
@@ -1363,7 +1366,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // which the drag needs before it drops its offsets
         private void GraphReorder_Reordered(int from, int to)
         {
-            var order = ViewModel.FlyoutSensors.Select(graph => graph.SensorId).ToList();
+            var order = TaskbarWidgetViewModel.InDisplayOrder(ViewModel.FlyoutSensors).Select(graph => graph.SensorId).ToList();
             string moved = order[from];
             order.RemoveAt(from);
             order.Insert(to, moved);
