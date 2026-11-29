@@ -101,6 +101,7 @@ namespace FluentSensors.Features.Settings
             RestoreTaskbarFlyoutGraphSelection();
             ApplyFlyoutShortcutButton();
             RestoreLockWidgetPositionSelection();
+            RestoreSensorOrderSelection();
 
             ShowAppDataFolderPath();
 
@@ -1499,6 +1500,28 @@ namespace FluentSensors.Features.Settings
             var settings = SettingsService.Instance;
             SelectByTag(TaskbarFlyoutYMaxPositionComboBox, settings.TaskbarFlyoutYMaxBesideValue ? "Value" : "Title");
             SelectByTag(WidgetYMaxPositionComboBox, settings.WidgetYMaxBesideValue ? "Value" : "Title");
+        }
+
+        // --- sensor order per surface ---
+        // the hardware order (Default) or the sorted order (Custom) of the desktop widgets and of the taskbar widget
+
+        private void SensorOrderComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoading) return;
+
+            if (sender is not ComboBox comboBox || comboBox.SelectedItem is not ComboBoxItem item || item.Tag is not string tag) return;
+            bool isCustom = tag == "Custom";
+
+            var settings = SettingsService.Instance;
+            if (comboBox == WidgetSensorOrderComboBox) settings.WidgetCustomSensorOrder = isCustom;
+            else if (comboBox == TaskbarSensorOrderComboBox) settings.TaskbarCustomSensorOrder = isCustom;
+        }
+
+        private void RestoreSensorOrderSelection()
+        {
+            var settings = SettingsService.Instance;
+            SelectByTag(WidgetSensorOrderComboBox, settings.WidgetCustomSensorOrder ? "Custom" : "Default");
+            SelectByTag(TaskbarSensorOrderComboBox, settings.TaskbarCustomSensorOrder ? "Custom" : "Default");
         }
 
         // --- slot layout on a side taskbar ---

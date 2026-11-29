@@ -506,14 +506,39 @@ namespace FluentSensors.Features.Sensors
             return resolved;
         }
 
+        // the live rows for the saved selection of a surface, as that surface shows them: in the saved order, or in
+        // hardware order while the widgets or the taskbar widget keep the default sensor order
+        public List<SensorRowViewModel> ResolveForDisplay(SensorSelectionProfile profile, IReadOnlyList<string> sensorIds)
+        {
+            if (ShowsSavedOrder(profile)) return ResolveInOrder(sensorIds);
+
+            var wanted = new HashSet<string>(sensorIds);
+            return AllRows().Where(row => row.Id != null && wanted.Contains(row.Id)).ToList();
+        }
+
+        // false for the widgets and the taskbar widget on the default sensor order setting; the others keep the
+        // saved order
+        public static bool ShowsSavedOrder(SensorSelectionProfile profile) => profile switch
+        {
+            SensorSelectionProfile.WidgetWindow => SettingsService.Instance.WidgetCustomSensorOrder,
+            SensorSelectionProfile.Taskbar => SettingsService.Instance.TaskbarCustomSensorOrder,
+            _ => true
+        };
+
         // every sensor id in discovery order, visible or hidden; the order a widget showed before it could be sorted
         public List<string> DiscoveryOrder() => AllRows().Select(row => row.Id).Where(id => id != null).ToList();
 
         private IEnumerable<SensorRowViewModel> AllRows() => HardwareGroups.SelectMany(g => g.Sensors.Concat(g.HiddenSensors));
 
-        // the checked visible sensors in the saved order of the active profile, for a widget or the taskbar widget
+        // the checked visible sensors in the saved order of the active profile, for a widget or the taskbar widget; in
+        // hardware order where that surface keeps the default sensor order
         public List<SensorRowViewModel> CheckedSensorsInSavedOrder()
         {
+            if (!ShowsSavedOrder(ActiveProfile))
+            {
+                return HardwareGroups.SelectMany(group => group.Sensors).Where(sensor => sensor.IsSelected).ToList();
+            }
+
             var saved = SensorSelectionService.Instance.GetSelection(ActiveProfile, ActiveWidgetIndex);
             var rank = new Dictionary<string, int>();
             for (int i = 0; i < saved.Count; i++)

@@ -438,7 +438,7 @@ namespace FluentSensors
                 var pinnedSensorIds = SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, index);
                 if (pinnedSensorIds.Count == 0) continue;
 
-                var pinnedSensors = SensorsViewModel.Instance.ResolveInOrder(pinnedSensorIds);
+                var pinnedSensors = SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.WidgetWindow, pinnedSensorIds);
                 if (pinnedSensors.Count == 0) continue; // none exist on this system any more
 
                 WidgetWindow.ShowWithSensors(index, pinnedSensors);
@@ -454,7 +454,7 @@ namespace FluentSensors
             var pinnedSensorIds = SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.Taskbar);
             if (pinnedSensorIds.Count == 0) return;
 
-            var pinnedSensors = SensorsViewModel.Instance.ResolveInOrder(pinnedSensorIds);
+            var pinnedSensors = SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.Taskbar, pinnedSensorIds);
             if (pinnedSensors.Count == 0) return;
 
             FluentSensors.Features.TaskbarWidget.TaskbarWidgetWindow.ShowWithSensors(pinnedSensors);

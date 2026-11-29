@@ -257,6 +257,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 SettingsService.Instance.TaskbarSideTitleLinesChanged += OnTaskbarSideTitleLinesChanged;
                 SettingsService.Instance.TaskbarWidgetBeforeTrayChanged += OnTaskbarWidgetBeforeTrayChanged;
                 if (!_isFollower) SettingsService.Instance.TaskbarWidgetMonitorsChanged += OnTaskbarWidgetMonitorsChanged;
+                if (!_isFollower) SettingsService.Instance.TaskbarCustomSensorOrderChanged += OnTaskbarCustomSensorOrderChanged;
                 ApplyWindowsTheme();
 
                 // with handledEventsToo, the Button handles the pointer events itself
@@ -458,6 +459,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 SettingsService.Instance.TaskbarSideTitleLinesChanged -= OnTaskbarSideTitleLinesChanged;
                 SettingsService.Instance.TaskbarWidgetBeforeTrayChanged -= OnTaskbarWidgetBeforeTrayChanged;
                 SettingsService.Instance.TaskbarWidgetMonitorsChanged -= OnTaskbarWidgetMonitorsChanged;
+                SettingsService.Instance.TaskbarCustomSensorOrderChanged -= OnTaskbarCustomSensorOrderChanged;
                 StopTrackingTaskbar();
             }
             catch { }
@@ -948,6 +950,16 @@ namespace FluentSensors.Features.TaskbarWidget
             visual.Opacity = 1.0f;
         }
 
+        // the saved order or the hardware order, slid into place like a sort; the flyout picks up its sort toggle when it
+        // opens next
+        private void OnTaskbarCustomSensorOrderChanged(bool isCustom)
+        {
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (!_isClosed) RefreshAvailability();
+            });
+        }
+
         // on: no dragging, the widget moves to the tray; off: back to the saved drag offset
         private void OnTaskbarWidgetBeforeTrayChanged(bool isBeforeTray)
         {
@@ -1249,7 +1261,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private static List<SensorRowViewModel> ResolveSensors(IReadOnlyList<string> sensorIds)
         {
-            return SensorsViewModel.Instance.ResolveInOrder(sensorIds);
+            return SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.Taskbar, sensorIds);
         }
 
         private void SetGraphsRenderingActive(bool active)

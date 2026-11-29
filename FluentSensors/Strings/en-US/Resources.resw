@@ -703,6 +703,29 @@ Settings &gt; Privacy &amp; security &gt; Location: Location services and Let de
   <data name="Settings_TaskbarSideTitleLinesComboBox_2.Content" xml:space="preserve">
     <value>Two Lines</value>
   </data>
+  <data name="Settings_WidgetSensorOrderCard.Description" xml:space="preserve">
+    <value>Custom adds a sort button to every widget</value>
+    <comment>desktop widget settings; Default is the hardware order, Custom the order sorted in each widget</comment>
+  </data>
+  <data name="Settings_WidgetSensorOrderCard.Header" xml:space="preserve">
+    <value>Sensor Order</value>
+  </data>
+  <data name="Settings_TaskbarSensorOrderCard.Description" xml:space="preserve">
+    <value>Custom adds a sort button to the flyout</value>
+    <comment>taskbar widget settings; Custom sorts the taskbar and flyout graphs together</comment>
+  </data>
+  <data name="Settings_TaskbarSensorOrderCard.Header" xml:space="preserve">
+    <value>Sensor Order</value>
+  </data>
+  <data name="Settings_SensorOrderComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Sensor Order</value>
+  </data>
+  <data name="Settings_SensorOrderComboBox_Default.Content" xml:space="preserve">
+    <value>Default Order</value>
+  </data>
+  <data name="Settings_SensorOrderComboBox_Custom.Content" xml:space="preserve">
+    <value>Custom Order</value>
+  </data>
   <data name="Settings_FlyoutAlignmentCard.Description" xml:space="preserve">
     <value>Where the flyout lines up relative to the widget</value>
   </data>

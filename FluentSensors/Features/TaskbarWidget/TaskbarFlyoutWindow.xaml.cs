@@ -924,6 +924,9 @@ namespace FluentSensors.Features.TaskbarWidget
         private void PrepareSlideIn()
         {
             CancelSlideOut();
+
+            // the sort toggle only with the custom sensor order; the setting changes while the flyout is hidden
+            SortToggleButton.Visibility = SettingsService.Instance.TaskbarCustomSensorOrder ? Visibility.Visible : Visibility.Collapsed;
             _isSlideTurningAround = _appWindow.IsVisible;
 
             if (_isCardWindow && !_isSlideTurningAround)

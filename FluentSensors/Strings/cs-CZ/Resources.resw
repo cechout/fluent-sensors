@@ -638,6 +638,27 @@ Nastavení &gt; Soukromí a zabezpečení &gt; Poloha: Služby zjišťování po
   <data name="Settings_TaskbarSideTitleLinesComboBox_2.Content" xml:space="preserve">
     <value>Dva řádky</value>
   </data>
+  <data name="Settings_WidgetSensorOrderCard.Description" xml:space="preserve">
+    <value>Vlastní přidá do každého widgetu tlačítko řazení</value>
+  </data>
+  <data name="Settings_WidgetSensorOrderCard.Header" xml:space="preserve">
+    <value>Pořadí senzorů</value>
+  </data>
+  <data name="Settings_TaskbarSensorOrderCard.Description" xml:space="preserve">
+    <value>Vlastní přidá do vysouvacího panelu tlačítko řazení</value>
+  </data>
+  <data name="Settings_TaskbarSensorOrderCard.Header" xml:space="preserve">
+    <value>Pořadí senzorů</value>
+  </data>
+  <data name="Settings_SensorOrderComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pořadí senzorů</value>
+  </data>
+  <data name="Settings_SensorOrderComboBox_Default.Content" xml:space="preserve">
+    <value>Výchozí pořadí</value>
+  </data>
+  <data name="Settings_SensorOrderComboBox_Custom.Content" xml:space="preserve">
+    <value>Vlastní pořadí</value>
+  </data>
   <data name="Settings_FlyoutAlignmentCard.Description" xml:space="preserve">
     <value>Kde se vysouvací panel zarovná vůči widgetu</value>
   </data>

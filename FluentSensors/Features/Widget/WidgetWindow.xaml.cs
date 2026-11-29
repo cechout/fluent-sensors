@@ -165,6 +165,8 @@ namespace FluentSensors.Features.Widget
             SettingsService.Instance.BackgroundMaterialChanged += OnBackgroundMaterialChanged;
             SettingsService.Instance.OpacityChanged += OnOpacityChanged;
             SettingsService.Instance.TintColorChanged += OnTintColorChanged;
+            SettingsService.Instance.WidgetCustomSensorOrderChanged += OnWidgetCustomSensorOrderChanged;
+            ApplySortAvailability();
 
             // the time range of this window
             TimeRangePicker.SelectedSeconds = ViewModel.TimeSpanSeconds;
@@ -239,17 +241,20 @@ namespace FluentSensors.Features.Widget
         // so a graph goes with its device and returns with it; a widget whose sensors are all gone keeps what it has
         public static void RefreshAvailability()
         {
-            for (int index = 0; index < MaxWidgetWindows; index++)
+            foreach (var window in _openInstances)
             {
-                var window = _openInstances[index];
-                if (window == null) continue;
-
-                var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, index));
-                if (sensors.Count == 0) continue;
-                if (sensors.Select(s => s.Id).SequenceEqual(window.ViewModel.InDisplayOrder().Select(p => p.SensorId))) continue;
-
-                window.ReconfigureFor(sensors);
+                window?.ShowAvailableSensors();
             }
+        }
+
+        // the saved selection that exists right now, in the order the sensor order setting picks
+        private void ShowAvailableSensors()
+        {
+            var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, Index));
+            if (sensors.Count == 0) return;
+            if (sensors.Select(s => s.Id).SequenceEqual(ViewModel.InDisplayOrder().Select(p => p.SensorId))) return;
+
+            ReconfigureFor(sensors);
         }
 
         // brings the widget back without touching its content, for the tray; a no-op unless it is open
@@ -297,6 +302,7 @@ namespace FluentSensors.Features.Widget
                 SettingsService.Instance.BackgroundMaterialChanged -= OnBackgroundMaterialChanged;
                 SettingsService.Instance.OpacityChanged -= OnOpacityChanged;
                 SettingsService.Instance.TintColorChanged -= OnTintColorChanged;
+                SettingsService.Instance.WidgetCustomSensorOrderChanged -= OnWidgetCustomSensorOrderChanged;
             }
             catch { }
 
@@ -396,7 +402,7 @@ namespace FluentSensors.Features.Widget
 
         private static List<SensorRowViewModel> ResolveSensors(IReadOnlyList<string> sensorIds)
         {
-            return SensorsViewModel.Instance.ResolveInOrder(sensorIds);
+            return SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.WidgetWindow, sensorIds);
         }
 
 
@@ -413,6 +419,7 @@ namespace FluentSensors.Features.Widget
             SettingsService.Instance.OpacityChanged -= OnOpacityChanged;
             SettingsService.Instance.TintColorChanged -= OnTintColorChanged;
             SettingsService.Instance.ThemeChanged -= OnThemeChanged;
+            SettingsService.Instance.WidgetCustomSensorOrderChanged -= OnWidgetCustomSensorOrderChanged;
 
             // the HardwareMonitorService subscription
             ViewModel.Cleanup();
@@ -470,6 +477,24 @@ namespace FluentSensors.Features.Widget
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
                 () => TitleBarPassthrough.Apply(this, CustomTitleBar, ZOrderButton, MoreButton));
+        }
+
+        // the sort toggle only with the custom sensor order; off, the graphs go back to the hardware order at once and
+        // the saved order stays for the next time it is on
+        private void OnWidgetCustomSensorOrderChanged(bool isCustom)
+        {
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                ApplySortAvailability();
+                if (_openInstances[Index] == this) ShowAvailableSensors();
+            });
+        }
+
+        private void ApplySortAvailability()
+        {
+            bool isCustom = SettingsService.Instance.WidgetCustomSensorOrder;
+            if (!isCustom) SortToggleButton.IsChecked = false;
+            SortToggleButton.Visibility = isCustom ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // off the subtle bar button, on the native toggle style (an accent button), like the taskbar flyout
