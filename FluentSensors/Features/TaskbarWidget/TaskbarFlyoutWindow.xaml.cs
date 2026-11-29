@@ -1358,7 +1358,7 @@ namespace FluentSensors.Features.TaskbarWidget
             bool isOn = SortToggleButton.IsChecked == true;
             SortToggleButton.Style = isOn
                 ? (Style)Application.Current.Resources["DefaultToggleButtonStyle"]
-                : (Style)FlyoutRootBorder.Resources["SubtleBarToggleButtonStyle"];
+                : (Style)Application.Current.Resources["SubtleBarToggleButtonStyle"];
             _graphReorder.IsEnabled = isOn;
         }
 

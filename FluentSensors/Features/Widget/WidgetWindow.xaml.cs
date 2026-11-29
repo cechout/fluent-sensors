@@ -17,6 +17,7 @@ using FluentSensors.Persistence.Services;
 using FluentSensors.Persistence.Models;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Controls.SensorGraph;
+using FluentSensors.Controls.SensorOrder;
 using FluentSensors.Controls.TimeRange;
 using FluentSensors.Features.Sensors;
 using FluentSensors.Common.Sensors;
@@ -80,6 +81,9 @@ namespace FluentSensors.Features.Widget
         private const int ZOrderFlashFadeMs = 500;
         private Storyboard? _zOrderFlash;
 
+        // the sort mode of the graphs, switched by SortToggleButton
+        private readonly ReorderDragController _graphReorder;
+
 
         // === constructor ===
 
@@ -99,6 +103,9 @@ namespace FluentSensors.Features.Widget
 
             // a click on empty space hides the keyboard focus rectangle again
             PointerFocusReset.Attach(Content);
+
+            _graphReorder = new ReorderDragController(GraphsItemsControl);
+            _graphReorder.Reordered += GraphReorder_Reordered;
 
             // window configuration
             _appWindow = this.AppWindow;
@@ -239,7 +246,7 @@ namespace FluentSensors.Features.Widget
 
                 var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, index));
                 if (sensors.Count == 0) continue;
-                if (sensors.Select(s => s.Id).SequenceEqual(window.ViewModel.PinnedSensors.Select(p => p.SensorId))) continue;
+                if (sensors.Select(s => s.Id).SequenceEqual(window.ViewModel.InDisplayOrder().Select(p => p.SensorId))) continue;
 
                 window.ReconfigureFor(sensors);
             }
@@ -442,6 +449,7 @@ namespace FluentSensors.Features.Widget
         private void HideAndRetain()
         {
             SaveWindowState(wasOpen: false);
+            SortToggleButton.IsChecked = false;
             _openInstances[Index] = null;
             _retainedInstances[Index] = this;
             WidgetStateChanged?.Invoke();
@@ -461,16 +469,29 @@ namespace FluentSensors.Features.Widget
         private void UpdateTitleBarPassthroughRegions()
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-                () => TitleBarPassthrough.Apply(this, CustomTitleBar, SortButton, MoreButton));
+                () => TitleBarPassthrough.Apply(this, CustomTitleBar, SortToggleButton, MoreButton));
         }
 
-        private void SortFlyout_Opening(object sender, object e) => SensorOrderList.Load(ViewModel.PinnedSensors);
-
-        // saved first, so the widget shows the saved list
-        private void SensorOrderList_OrderChanged(IReadOnlyList<string> order)
+        // off the subtle bar button, on the native toggle style (an accent button), like the taskbar flyout
+        private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
         {
+            bool isOn = SortToggleButton.IsChecked == true;
+            SortToggleButton.Style = (Style)Application.Current.Resources[isOn ? "DefaultToggleButtonStyle" : "SubtleBarToggleButtonStyle"];
+            _graphReorder.IsEnabled = isOn;
+        }
+
+        // saved first, so the widget shows the saved list; the graphs take their new places at once, which the drag
+        // needs before it drops its offsets
+        private void GraphReorder_Reordered(int from, int to)
+        {
+            var order = ViewModel.InDisplayOrder().Select(graph => graph.SensorId).ToList();
+            string moved = order[from];
+            order.RemoveAt(from);
+            order.Insert(to, moved);
+
             SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.WidgetWindow, order, Index);
             ViewModel.Reconfigure(ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, Index)));
+            GraphsItemsControl.RefreshDisplayOrder();
         }
 
         // both queued, so the menu has closed before its window goes
@@ -813,6 +834,7 @@ namespace FluentSensors.Features.Widget
         private void ReconfigureFor(List<SensorRowViewModel> selectedSensors)
         {
             ViewModel.Reconfigure(selectedSensors);
+            GraphsItemsControl.RefreshDisplayOrder();
             ApplyMinimumWindowSize(selectedSensors.Count);
 
             double scaleFactor = GetScaleFactor();

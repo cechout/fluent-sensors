@@ -35,7 +35,7 @@
             <Rectangle x:Name="NoiseOverlay" />
         </Canvas>
 
-        <!--  custom title bar: title, sort and more button  -->
+        <!--  custom title bar: title, sort toggle and more button  -->
         <!--  (26 tall; part of ChromeHeight in code; the text is the window name, set in the constructor)  -->
         <Grid
             x:Name="CustomTitleBar"
@@ -51,32 +51,24 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}" />
 
-            <!--  sort button: the order of the graphs, saved and shown on every move  -->
-            <!--  (the list is filled when the flyout opens, see SortFlyout_Opening)  -->
-            <Button
-                x:Name="SortButton"
+            <!--  sort toggle: while on, every graph is dragged as a whole, saved on the drop; off again when the widget closes  -->
+            <ToggleButton
+                x:Name="SortToggleButton"
                 x:Uid="Widget_SortButton"
                 Width="32"
                 Height="22"
                 Margin="0,4,40,0"
-                Padding="0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
-                Style="{StaticResource SubtleButtonStyle}">
-                <Button.Flyout>
-                    <Flyout
-                        Opening="SortFlyout_Opening"
-                        Placement="BottomEdgeAlignedRight"
-                        ShouldConstrainToRootBounds="False">
-                        <fhSensorOrder:SensorOrderControl x:Name="SensorOrderList" OrderChanged="SensorOrderList_OrderChanged" />
-                    </Flyout>
-                </Button.Flyout>
+                Checked="SortToggleButton_Toggled"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource SubtleBarToggleButtonStyle}"
+                Unchecked="SortToggleButton_Toggled">
                 <FontIcon
                     FontSize="14"
                     FontWeight="SemiLight"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Glyph="&#xE8CB;" />
-            </Button>
+            </ToggleButton>
 
             <!--  more button: minimize and close  -->
             <!--  (stands in for the caption buttons; item texts set in the constructor, minimize goes while pinned)  -->
@@ -108,23 +100,30 @@
         <!--  the graphs  -->
         <!--  (stretched to fill the height together)  -->
         <Grid Grid.Row="1" Padding="4,8,4,8">
-            <ItemsControl ItemsSource="{x:Bind ViewModel.PinnedSensors, Mode=OneWay}">
-                <ItemsControl.ItemsPanel>
+            <fhControls:DisplayOrderedItemsControl x:Name="GraphsItemsControl" ItemsSource="{x:Bind ViewModel.PinnedSensors, Mode=OneWay}">
+                <fhControls:DisplayOrderedItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <fhControls:VerticalStretchPanel Spacing="8" />
                     </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+                </fhControls:DisplayOrderedItemsControl.ItemsPanel>
 
-                <ItemsControl.ItemTemplate>
+                <fhControls:DisplayOrderedItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="fhGraph:SensorGraphViewModel">
-                        <fhGraph:SensorPanelControl
-                            ShowStatusRow="True"
-                            ShowThresholdControls="True"
-                            ShowYAxisControls="True"
-                            ViewModel="{x:Bind}" />
+                        <!--  the graph, and the sort surface over all of it (shown by the sort toggle, see _graphReorder)  -->
+                        <Grid>
+                            <fhGraph:SensorPanelControl
+                                ShowStatusRow="True"
+                                ShowThresholdControls="True"
+                                ShowYAxisControls="True"
+                                ViewModel="{x:Bind}" />
+                            <fhSensorOrder:ReorderHandle
+                                AutomationProperties.Name="{x:Bind SensorName, Mode=OneWay}"
+                                Style="{StaticResource GraphReorderHandleStyle}"
+                                Visibility="Collapsed" />
+                        </Grid>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </fhControls:DisplayOrderedItemsControl.ItemTemplate>
+            </fhControls:DisplayOrderedItemsControl>
         </Grid>
 
 
