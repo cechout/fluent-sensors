@@ -1,4 +1,7 @@
+using FluentSensors.Controls;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -76,7 +79,8 @@ namespace FluentSensors.Common.UI
         // === tab order ===
 
         // the next (or previous) stop outside region in visual tree order (no TabIndex anywhere), wrapping like tab
-        // a skipped region is passed over, a group entered at its first element
+        // a skipped region is passed over, a group entered at its first element; the items of a
+        // DisplayOrderedItemsControl in their shown order
         internal static DependencyObject? FindStopBeyond(DependencyObject region, bool forward)
         {
             DependencyObject from = region;
@@ -102,6 +106,20 @@ namespace FluentSensors.Common.UI
             return null;
         }
 
+        // the first (or last) stop within scopes, taken in that order; a group entered at its first element
+        internal static DependencyObject? FindEntryStop(IReadOnlyList<UIElement> scopes, bool forward)
+        {
+            for (int i = forward ? 0 : scopes.Count - 1; i >= 0 && i < scopes.Count; i += forward ? 1 : -1)
+            {
+                var stop = FindStopWithin(scopes[i], forward);
+                if (stop == null || FindAncestor(stop, FocusSkip.GetIsEnabled) != null) continue;
+
+                var group = FindAncestor(stop, GetIsEnabled);
+                return group != null ? FocusManager.FindFirstFocusableElement(group) ?? stop : stop;
+            }
+            return null;
+        }
+
         private static DependencyObject? FindNextInTree(DependencyObject from, bool forward)
         {
             var root = (from as UIElement)?.XamlRoot?.Content;
@@ -112,10 +130,11 @@ namespace FluentSensors.Common.UI
                 var parent = VisualTreeHelper.GetParent(current);
                 if (parent == null) break;
 
-                int count = VisualTreeHelper.GetChildrenCount(parent);
-                for (int i = IndexOfChild(parent, current, count) + step; i >= 0 && i < count; i += step)
+                var siblings = ChildrenInOrder(parent);
+                int index = siblings.IndexOf(current);
+                for (int i = (index < 0 ? siblings.Count : index) + step; i >= 0 && i < siblings.Count; i += step)
                 {
-                    var stop = FindStopWithin(VisualTreeHelper.GetChild(parent, i), forward);
+                    var stop = FindStopWithin(siblings[i], forward);
                     if (stop != null) return stop;
                 }
                 current = parent;
@@ -141,13 +160,18 @@ namespace FluentSensors.Common.UI
         private static bool IsStop(DependencyObject element) =>
             element is Control { IsTabStop: true, IsEnabled: true, Visibility: Visibility.Visible };
 
-        private static int IndexOfChild(DependencyObject parent, DependencyObject child, int count)
+        // the visual children, the item containers of a DisplayOrderedItemsControl by their place
+        private static List<DependencyObject> ChildrenInOrder(DependencyObject parent)
         {
-            for (int i = 0; i < count; i++)
+            if (parent is Panel panel && ItemsControl.GetItemsOwner(panel) is DisplayOrderedItemsControl)
             {
-                if (ReferenceEquals(VisualTreeHelper.GetChild(parent, i), child)) return i;
+                return DisplayOrder.OfChildren(panel.Children).Cast<DependencyObject>().ToList();
             }
-            return count;
+
+            int count = VisualTreeHelper.GetChildrenCount(parent);
+            var children = new List<DependencyObject>(count);
+            for (int i = 0; i < count; i++) children.Add(VisualTreeHelper.GetChild(parent, i));
+            return children;
         }
 
         internal static bool IsInside(DependencyObject? element, DependencyObject region) =>

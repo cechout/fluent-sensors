@@ -1349,7 +1349,7 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         // the graphs at their new places, after the view model reordered them
-        public void InvalidateGraphOrder() => GraphsItemsControl.ItemsPanelRoot?.InvalidateArrange();
+        public void InvalidateGraphOrder() => GraphsItemsControl.RefreshDisplayOrder();
 
         // off the subtle bar button, on the native toggle style (an accent button), not only another fill; named
         // explicitly, since a null style does not bring back the default corner radius

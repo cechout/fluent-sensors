@@ -292,17 +292,17 @@
                         VerticalScrollBarVisibility="Disabled"
                         VerticalScrollMode="Disabled"
                         ZoomMode="Disabled">
-                        <ItemsControl
+                        <fhControls:DisplayOrderedItemsControl
                             x:Name="GraphsItemsControl"
                             Margin="{StaticResource FlyoutGraphsMargin}"
                             ItemsSource="{x:Bind ViewModel.FlyoutSensors, Mode=OneWay}">
-                            <ItemsControl.ItemsPanel>
+                            <fhControls:DisplayOrderedItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <fhControls:VerticalStretchPanel Spacing="{StaticResource FlyoutGraphSpacing}" />
                                 </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
+                            </fhControls:DisplayOrderedItemsControl.ItemsPanel>
 
-                            <ItemsControl.ItemTemplate>
+                            <fhControls:DisplayOrderedItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="fhGraph:SensorGraphViewModel">
                                     <!--  the graph, and the sort surface over all of it (shown by the sort toggle, see _graphReorder)  -->
                                     <Grid>
@@ -317,8 +317,8 @@
                                             Visibility="Collapsed" />
                                     </Grid>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </fhControls:DisplayOrderedItemsControl.ItemTemplate>
+                        </fhControls:DisplayOrderedItemsControl>
                     </ScrollViewer>
 
                     <!--  separator under the title row, edge to edge; over the graphs, and only while they scroll  -->

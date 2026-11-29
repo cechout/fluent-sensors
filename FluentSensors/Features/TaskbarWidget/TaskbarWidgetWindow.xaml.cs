@@ -408,7 +408,7 @@ namespace FluentSensors.Features.TaskbarWidget
             // the graphs keep their containers and only take new places
             foreach (var window in _followers.Prepend(this))
             {
-                window.SlotsItemsControl.ItemsPanelRoot?.InvalidateArrange();
+                window.SlotsItemsControl.RefreshDisplayOrder();
             }
             TaskbarFlyoutWindow.CurrentInstance?.InvalidateGraphOrder();
 
