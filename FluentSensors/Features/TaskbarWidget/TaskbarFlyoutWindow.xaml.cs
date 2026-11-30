@@ -1351,11 +1351,13 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        // the graphs at their new places, after the view model reordered them
+        // call after the view model gave the graphs new places: they are arranged anew and screen readers hear it
         public void InvalidateGraphOrder() => GraphsItemsControl.RefreshDisplayOrder();
 
-        // off the subtle bar button, on the native toggle style (an accent button), not only another fill; named
-        // explicitly, since a null style does not bring back the default corner radius
+        // the style follows the toggle state:
+        // - off: SubtleBarToggleButtonStyle, like the snapshot button
+        // - on: DefaultToggleButtonStyle, the native accent toggle; named explicitly, since a null style does not bring
+        //   back the default corner radius
         private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
         {
             bool isOn = SortToggleButton.IsChecked == true;
@@ -1365,8 +1367,9 @@ namespace FluentSensors.Features.TaskbarWidget
             _graphReorder.IsEnabled = isOn;
         }
 
-        // saved first, so the taskbar widget and this flyout show the saved list; the flyout graphs move at once,
-        // which the drag needs before it drops its offsets
+        // a graph was sorted: the new order is saved first, since the taskbar widget and this flyout show the saved list;
+        // RefreshAvailability then gives the graphs their new places at once, which the drag needs before it drops its
+        // offsets
         private void GraphReorder_Reordered(int from, int to)
         {
             var order = TaskbarWidgetViewModel.InDisplayOrder(ViewModel.FlyoutSensors).Select(graph => graph.SensorId).ToList();

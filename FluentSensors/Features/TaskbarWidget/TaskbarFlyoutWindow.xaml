@@ -178,7 +178,7 @@
                         </StackPanel>
 
                         <!--  sort toggle: while on, every graph is dragged as a whole; off again when the flyout hides  -->
-                        <!--  (4 apart from the snapshot button, like the sort and more buttons of the desktop widget)  -->
+                        <!--  (4 apart from the snapshot button, like the z-order and more buttons of the desktop widget)  -->
                         <ToggleButton
                             x:Name="SortToggleButton"
                             x:Uid="TaskbarFlyout_SortButton"

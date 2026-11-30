@@ -607,7 +607,10 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
-        // the sensor order: the saved sorted order of a surface, or the hardware order; the saved order stays either way
+        // the sensor order per surface:
+        // - true: for the saved sorted order
+        // - false: for the hardware order
+        // the saved order stays either way
         private bool _widgetCustomSensorOrder = Defaults.WidgetCustomSensorOrder;
         public bool WidgetCustomSensorOrder
         {

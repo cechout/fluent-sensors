@@ -90,7 +90,7 @@ namespace FluentSensors.Controls
                 : Math.Max(0, (finalSize.Height - totalSpacing) / count);
 
             double y = 0;
-            foreach (var child in DisplayOrder.OfChildren(Children)) // an IDisplayOrdered item sits at its place
+            foreach (var child in DisplayOrder.OfChildren(Children)) // in shown order; IDisplayOrdered items by their place
             {
                 child.Arrange(new Rect(0, y, finalSize.Width, cellHeight));
                 y += cellHeight + Spacing;

@@ -58,7 +58,7 @@ namespace FluentSensors.Controls
             double cellWidth = Math.Max(0, (finalSize.Width - totalSpacing) / count);
 
             double x = 0;
-            foreach (var child in DisplayOrder.OfChildren(Children)) // an IDisplayOrdered item sits at its place
+            foreach (var child in DisplayOrder.OfChildren(Children)) // in shown order; IDisplayOrdered items by their place
             {
                 child.Arrange(new Rect(x, 0, cellWidth, finalSize.Height));
                 x += cellWidth + Spacing;

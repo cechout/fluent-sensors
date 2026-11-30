@@ -9,9 +9,16 @@ using Windows.Foundation;
 
 namespace FluentSensors.Common.UI
 {
-    // the items of an ItemsControl slide from their old place into the new one after a reorder:
-    // Capture before the source moves, Play once it is laid out again; each item starts at its old place by its
-    // composition Translation and glides to zero, keyed by the item, so a container the list rebuilt slides too
+    // the slide of reordered items:
+    // after the items of an ItemsControl changed places (the taskbar graphs after a sort), each one glides from its
+    // old place into the new one instead of jumping there
+    //
+    // two calls around the change:
+    // - Capture, before it; where every realized item stands, relative to the list
+    // - Play, after it; lays the list out, then starts every item that moved at its old place and glides it to the new one
+    // how:
+    // - the layout is final at once; only the composition Translation of the container runs, from old minus new to zero
+    // - the places are keyed by the item, not the container, so an item whose container the list rebuilt slides too
     public static class ItemsMoveAnimation
     {
         // Fluent 2 decelerate, the curve of the taskbar widget startup
@@ -32,7 +39,7 @@ namespace FluentSensors.Common.UI
             return places;
         }
 
-        // lays the list out and slides every item that moved from its captured place
+        // lays the list out and slides every item that moved from its captured place; durationMs per slide
         public static void Play(ItemsControl items, Dictionary<object, Point> places, int durationMs)
         {
             items.UpdateLayout();

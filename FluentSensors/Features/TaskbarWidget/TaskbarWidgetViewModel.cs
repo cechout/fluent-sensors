@@ -61,8 +61,8 @@ namespace FluentSensors.Features.TaskbarWidget
 
         // === public methods ===
 
-        // removes, adds and reorders both sets to match selectedSensors; a kept sensor keeps its history
-        // (the panels show a new order only after an arrange pass; the windows ask for one)
+        // removes and adds graphs in both sets to match selectedSensors and gives every graph its place in it; a kept
+        // sensor keeps its history (the panels show new places only after an arrange pass; the windows ask for one)
         public void Reconfigure(List<SensorRowViewModel> selectedSensors)
         {
             Reconcile(PinnedSensors, selectedSensors, SensorGraphScope.Taskbar);
@@ -156,7 +156,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private IEnumerable<SensorGraphViewModel> AllGraphs() => PinnedSensors.Concat(FlyoutSensors);
 
-        // a set as shown
+        // the graphs of a set in their shown order
         public static List<SensorGraphViewModel> InDisplayOrder(IEnumerable<SensorGraphViewModel> graphs) =>
             graphs.OrderBy(graph => graph.DisplayIndex).ToList();
 
