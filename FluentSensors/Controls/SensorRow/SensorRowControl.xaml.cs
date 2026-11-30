@@ -92,12 +92,13 @@ namespace FluentSensors.Controls.SensorRow
             {
                 UpdateDisplayState();
             }
-            // selection changes from outside (SelectPinnedSensors, DeselectAllSensors) bypass RootGrid_Tapped
+            // selection changes from outside (SelectPinnedSensors, DeselectAllSensors) bypass RootGrid_Tapped, so the
+            // visual state and the screen reader follow here
             else if (e.PropertyName == nameof(SensorRowViewModel.IsSelected))
             {
                 UpdateVisualState();
 
-                // null unless an automation client asked for this row
+                // the peer is null unless an automation client asked for this row
                 if (FrameworkElementAutomationPeer.FromElement(this) is SensorRowAutomationPeer peer)
                 {
                     peer.RaiseToggleStateChanged(ViewModel?.IsSelected == true);
@@ -159,8 +160,8 @@ namespace FluentSensors.Controls.SensorRow
             _isHovered = false;
             _isPressed = false;
 
-            // the ViewModel belongs to the SensorsViewModel singleton; our handler and the x:Bind bindings on its
-            // PropertyChanged would keep every control ever created alive, native tree included
+            // detached here: the ViewModel belongs to the SensorsViewModel singleton, and our handler and the x:Bind
+            // bindings on its PropertyChanged would keep every control ever created alive, native tree included
             if (ViewModel != null && _isSubscribed)
             {
                 ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
@@ -226,7 +227,7 @@ namespace FluentSensors.Controls.SensorRow
             {
                 if (e.Key == VirtualKey.Space || e.Key == VirtualKey.Enter)
                 {
-                    // once per press, a held key repeats KeyDown
+                    // toggles once per press; a held key repeats KeyDown
                     if (!e.KeyStatus.WasKeyDown) ToggleSelection();
                     e.Handled = true;
                     return;
@@ -273,7 +274,7 @@ namespace FluentSensors.Controls.SensorRow
         // no badge in compact mode
         private bool IsBadgeReachable => ThresholdIndicator.Visibility == Visibility.Visible && ThresholdIndicator.IsTabStop;
 
-        // click, keyboard and screen reader
+        // the one toggle for click, keyboard and screen reader
         internal void ToggleSelection()
         {
             if (ViewModel == null || ViewModel.IsDisabled) return;

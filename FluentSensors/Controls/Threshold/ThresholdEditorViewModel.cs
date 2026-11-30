@@ -111,7 +111,7 @@ namespace FluentSensors.Controls.Threshold
             {
                 if (!value)
                 {
-                    // back to checked; the direction is a radio choice, there is no off
+                    // an uncheck is turned back to checked: the direction is a radio choice, there is no off
                     OnPropertyChanged(nameof(IsAboveDirection));
                     return;
                 }
@@ -135,7 +135,7 @@ namespace FluentSensors.Controls.Threshold
                     return;
                 }
 
-                // guard
+                // a resync that re-confirms the direction must not re-enable the threshold, like IsAboveDirection
                 if (Direction == ThresholdDirection.Below) return;
 
                 IsEnabled = true;
@@ -235,7 +235,8 @@ namespace FluentSensors.Controls.Threshold
             SensorStateService.Instance.SetState(SensorId, state);
         }
 
-        // a change made elsewhere, into the backing fields, so PushStateToService does not echo it
+        // a change made elsewhere goes into the backing fields, so PushStateToService does not echo it;
+        //
         // a null value is the per-type default, which is how a data unit switch
         // (SensorStateService.ResetUnitDependentValues) lands on a round number
         private void OnStateChanged(string sensorId, SensorState state)

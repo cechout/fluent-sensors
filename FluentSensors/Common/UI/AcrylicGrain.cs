@@ -21,8 +21,10 @@ namespace FluentSensors.Common.UI
 
         private const int NoiseSeed = 0x5EED;
 
-        // the opacity stays the recipe constant, the strength is the standard deviation around 128 in screen levels,
-        // so tuning the grain never moves the calibrated colors; (the native grain measures about 1 on dark surfaces)
+        // the opacity stays the recipe constant;
+        // the strength is the standard deviation around 128 in screen levels, so tuning the grain never moves the
+        // calibrated colors
+        // (the native grain measures about 1 on dark surfaces)
         private const double NoiseLayerOpacity = 0.02;
         private const double NoiseDeviationLevels = 1.0;
 

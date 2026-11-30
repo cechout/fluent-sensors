@@ -15,8 +15,7 @@ namespace FluentSensors.Common.UI
     // fix: force that pass right away instead of waiting for a scroll or resize
     public static class SettingsExpanderRepaintFix
     {
-        // once, from the Loaded of the expander
-        public static void Attach(SettingsExpander expander)
+        public static void Attach(SettingsExpander expander) // once, from the Loaded of the expander
         {
             // named, so Unloaded can remove it
             EventHandler expandedHandler = (s, e) => Refresh(expander);
@@ -28,7 +27,8 @@ namespace FluentSensors.Common.UI
                 if (expander.Visibility == Visibility.Visible) Refresh(expander);
             });
 
-            // both live on the expander and capture it; kept, every Loaded adds one that holds the whole tree alive
+            // both handlers go again on Unloaded: they live on the expander and capture it, and every Loaded adds a
+            // new pair, so kept ones would hold the whole tree alive
             expander.Unloaded += (s, e) =>
             {
                 expander.Expanded -= expandedHandler;

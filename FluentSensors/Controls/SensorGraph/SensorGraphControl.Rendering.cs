@@ -73,11 +73,11 @@ namespace FluentSensors.Controls.SensorGraph
 
 
         // the y range of the axis; 0 is the base line the fill runs to
-        // positive values: 0 at the bottom, the limit or the highest point at the top
-        // a series below zero (a signal in dBm): 0 at the top, the negative limit or the lowest point at the bottom, so
-        // it hangs from the base line
-        // every value 0 while auto scaled: an open range has no extent to scale to and the line leaves the bottom edge,
-        // so the top is fixed until the first value above 0 opens the range again
+        // - positive values: 0 at the bottom, the limit or the highest point at the top
+        // - a series below zero (eg. a signal in dBm): 0 at the top, the negative limit or the lowest point at the bottom,
+        //   so it hangs from the base line
+        // - every value 0 while auto scaled: an open range has no extent to scale to and the line leaves the bottom
+        //   edge, so the top is fixed until the first value above 0 opens the range again
         private void ApplyYRange()
         {
             double? bottom = 0;
@@ -116,7 +116,7 @@ namespace FluentSensors.Controls.SensorGraph
 
             _isHangingRange = top == 0;
 
-            // only on a change; a set limit makes the chart measure again
+            // each limit is set only on a change, since a set limit makes the chart measure again
             if (_yAxis.MinLimit != bottom) _yAxis.MinLimit = bottom;
             if (_yAxis.MaxLimit != top) _yAxis.MaxLimit = top;
         }
@@ -196,9 +196,10 @@ namespace FluentSensors.Controls.SensorGraph
 
             var accent = new SKColor(AccentColor.R, AccentColor.G, AccentColor.B);
 
-            // a gradient has one axis: the fade runs top to bottom and cannot cut alarm holes (RebuildSections draws
-            // the boxes on top), the flat fill runs left to right and cuts itself away over the zones
-            // (the fade thins out towards the base line, which a hanging range has at the top)
+            // a gradient has one axis:
+            // - the fade runs top to bottom and cannot cut alarm holes (RebuildSections draws the boxes on top); it thins
+            //   out towards the base line, which a hanging range has at the top
+            // - the flat fill runs left to right and cuts itself away over the zones
             line.Fill = FillFade
                 ? _isHangingRange
                     ? BuildVerticalFill(accent, NormalFillAlphaFadeBottom, NormalFillAlphaFadeTop)

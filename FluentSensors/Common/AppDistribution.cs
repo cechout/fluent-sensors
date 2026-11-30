@@ -9,10 +9,10 @@ using Windows.System;
 namespace FluentSensors.Common
 {
     // the distribution channel:
-    // installer, portable or store, the one place to ask; installer and portable are the GitHub downloads and
-    // differ only in where state lives
-    // a packaged store build never runs its own updater: the store forbids it, the install folder is read only and
-    // signed, and the inno installer would leave a second copy
+    // installer, portable or store:
+    // - installer and portable are the GitHub downloads and differ only in where state lives
+    // - a packaged store build never runs its own updater: the store forbids it, the install folder is read only
+    //   and signed, and the inno installer would leave a second copy
     public static class AppDistribution
     {
         // === fields ===

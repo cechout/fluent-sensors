@@ -140,8 +140,8 @@ namespace FluentSensors.Controls.TimeRange
             SyncSelection();
         }
 
-        // the closing combobox takes the focus, invisible but still under the arrow keys; queued after that, the focus
-        // goes back to the button
+        // the closing combobox takes the focus, invisible but still under the arrow keys;
+        // queued after that, the focus goes back to the button
         private void OptionsComboBox_DropDownClosed(object sender, object e)
         {
             DispatcherQueue.TryEnqueue(() =>

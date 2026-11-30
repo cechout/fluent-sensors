@@ -16,8 +16,8 @@ namespace FluentSensors.Common.UI
     // press only drags the window
     public static class TitleBarPassthrough
     {
-        // absolute window coordinates, so again on every layout of the bar and every element
-        // that moves, appears or goes
+        // the rects are in absolute window coordinates, so this runs again on every layout of the bar and whenever an
+        // element moves, appears or goes
         public static void Apply(Window window, FrameworkElement titleBar, params FrameworkElement[] elements)
         {
             if (window == null || titleBar == null || !titleBar.IsLoaded) return;

@@ -6,6 +6,7 @@ using Windows.Foundation;
 
 namespace FluentSensors.Controls
 {
+    // the trailing content panel:
     // two children in one row: the first takes what it needs and is cut when the row gets too narrow, the second keeps
     // its size and sits right behind it (a title that trims, with an icon that stays)
     // a Grid cannot do both: an Auto column never trims, a star column pushes the second child to the far end
@@ -41,7 +42,7 @@ namespace FluentSensors.Controls
             double trailingWidth = 0;
             double height = 0;
 
-            // the trailing child first, the rest of the width is what the first one may use
+            // the trailing child is measured first; the rest of the width is what the first one may use
             if (Children.Count > 1)
             {
                 var trailing = Children[1];

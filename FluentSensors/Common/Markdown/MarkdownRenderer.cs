@@ -15,10 +15,10 @@ using Windows.UI.Text;
 namespace FluentSensors.Common.Markdown
 {
     // the markdown renderer:
-    // renders the body of a GitHub release; not a general implementation, a release body is headings, lists, bold,
-    // inline code, links and callouts (the one library is a 0.1.x preview)
-    // anything unrecognised falls through as plain text instead of disappearing
-    // renders into a Panel, since RichTextBlock.Blocks only takes Paragraph and a callout needs a Border for its rule
+    // renders the body of a GitHub release; not a general implementation (the one library is a 0.1.x preview)
+    // - a release body is headings, lists, bold, inline code, links and callouts
+    // - anything unrecognised falls through as plain text instead of disappearing
+    // - renders into a Panel, since RichTextBlock.Blocks only takes Paragraph and a callout needs a Border for its rule
     public static class MarkdownRenderer
     {
         // === layout constants ===
@@ -125,7 +125,7 @@ namespace FluentSensors.Common.Markdown
             imageUrl = match.Groups["imageUrl"].Value;
             string rest = markdown.Remove(match.Index, match.Length);
 
-            // leftover html images would show as raw tags
+            // leftover html images go too, they would show as raw tags
             return HtmlImagePattern.Replace(rest, "");
         }
 
@@ -199,13 +199,13 @@ namespace FluentSensors.Common.Markdown
             target.Children.Clear();
             if (string.IsNullOrWhiteSpace(markdown)) return;
 
-            // ActualTheme, the app sets its theme per element
+            // the theme comes from ActualTheme, since the app sets its theme per element
             bool isDark = target.ActualTheme == ElementTheme.Dark;
 
             var lines = markdown.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
             var writer = new BlockWriter(target);
 
-            // consecutive plain lines, so a soft-wrapped paragraph stays one
+            // collects consecutive plain lines, so a soft-wrapped paragraph stays one
             var pending = new List<string>();
 
             void FlushPending()
@@ -368,7 +368,7 @@ namespace FluentSensors.Common.Markdown
                 return block;
             }
 
-            // MaxHeight, so the line height is a floor; text loosens up and a heading still gets its room
+            // the MaxHeight stacking makes the line height a floor: text loosens up, and a heading still gets its room
             private static RichTextBlock NewTextBlock() => new RichTextBlock
             {
                 IsTextSelectionEnabled = true,

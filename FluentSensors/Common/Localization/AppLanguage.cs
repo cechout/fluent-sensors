@@ -36,8 +36,9 @@ namespace FluentSensors.Common.Localization
         // an unknown tag counts as Default, the same way Apply treats it
         public static string Normalize(string? tag) => IsSupported(tag) ? tag! : SystemDefault;
 
-        // whether a setting ends up in english on the next start; Default walks the Windows language list the way the
-        // resource lookup does, the first language with a Strings folder wins, and none of them means english
+        // whether a setting ends up in english on the next start;
+        // Default walks the Windows language list the way the resource lookup does: the first language with a Strings
+        // folder wins, and none of them means english
         public static bool ResolvesToEnglish(string? setting)
         {
             if (IsSupported(setting)) return IsEnglish(setting!);

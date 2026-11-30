@@ -24,8 +24,9 @@ namespace FluentSensors.Common.Sensors
         // the LHM sensor that says how full a drive is; LHM files it under Load
         private const string UsedSpaceName = "Used Space";
 
-        // the raw SensorType.ToString() ("Clock", "Load"); the sensor name only matters for the one sensor whose type
-        // says something else than its value
+        // the group of a sensor:
+        // - sensorType is the raw SensorType.ToString() ("Clock", "Load")
+        // - sensorName only matters for the one sensor whose type says something else than its value (Used Space)
         // Load is how busy something is, Level how full or how far up: a charge, a capacity, a signal, a brightness
         public static SensorTypeGroupKind GetKind(string sensorType, string sensorName = null)
         {
@@ -44,9 +45,10 @@ namespace FluentSensors.Common.Sensors
             };
         }
 
-        // false for the neutral group, which resolves like sensor type colours off
-        // close in perceived lightness, so no group stands out; both themes carry the same value
-        // amber, green, violet and blue sit a step lighter, so the groups on one hardware view tell apart
+        // the colours of the group of a sensor; false for the neutral group, which resolves like sensor type colours off
+        // the palette:
+        // - close in perceived lightness, so no group stands out; both themes carry the same value
+        // - amber, green, violet and blue sit a step lighter, so the groups on one hardware view tell apart
         public static bool TryGetColors(string sensorType, string sensorName, out ThemeColorPair colors)
         {
             switch (GetKind(sensorType, sensorName))

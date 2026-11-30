@@ -53,7 +53,7 @@ namespace FluentSensors.Controls
                 typeof(SquareGridPanel),
                 new PropertyMetadata(0.0, OnLayoutAffectingPropertyChanged));
 
-        // a new layout pass on any of them
+        // a change of any of the three properties asks for a new layout pass
         private static void OnLayoutAffectingPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is SquareGridPanel panel) panel.InvalidateMeasure();

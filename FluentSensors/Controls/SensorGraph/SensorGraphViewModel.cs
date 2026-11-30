@@ -36,7 +36,7 @@ namespace FluentSensors.Controls.SensorGraph
         // the UI thread of this graph, for a y-axis change from another window (see OnSensorStateChanged)
         private readonly DispatcherQueue _dispatcherQueue;
 
-        // snapshot (see SetFrozen); the values that arrive meanwhile, at most one graph full
+        // the snapshot (see SetFrozen): whether it holds, and the values that arrive meanwhile, at most one graph full
         private bool _isFrozen;
         private readonly Queue<double> _pendingValues = new();
 
@@ -152,9 +152,9 @@ namespace FluentSensors.Controls.SensorGraph
         // only for the graph colour (see ResolveGraphColor); Other resolves like hardware colours off
         public HardwareGroupKind HardwareKind { get; }
 
-        // CurrentValueColor carries a threshold color, not the default; for consumers resolving the default against
-        // their own theme (see SensorPanelControl.GetCurrentValueColorOrDefault)
-        // no notification of its own, the CurrentValueColor one carries it
+        // true while CurrentValueColor carries a threshold color, not the default; for consumers resolving the default
+        // against their own theme (see SensorPanelControl.GetCurrentValueColorOrDefault);
+        // it raises no notification of its own, the one of CurrentValueColor carries it
         public bool IsThresholdColorActive { get; private set; }
 
         // --- general ---
@@ -427,13 +427,14 @@ namespace FluentSensors.Controls.SensorGraph
             GraphFillFade = fillFade;
         }
 
-        // only the title unit follows right away, the next data point rebuilds the rest
-        // ManualYMax goes back to its round default in the new unit (the sensors row resets the persisted copy for
-        // every scope); a view override is a real value like the total memory and stays
+        // a data unit switch:
+        // - only the title unit follows at once, the next data point rebuilds the rest
+        // - ManualYMax goes back to its round default in the new unit (the sensors row resets the persisted copy for
+        //   every scope); a view override is a real value like the total memory and stays
         private void OnDataUnitBasisChanged()
         {
             string unit = SensorUnitFormatter.GetUnit(SensorType);
-            if (unit == Unit) return; // the other data unit setting
+            if (unit == Unit) return; // a switch of the other data unit setting
 
             Unit = unit;
 
@@ -610,8 +611,9 @@ namespace FluentSensors.Controls.SensorGraph
             CurrentValueText = "-";
         }
 
-        // snapshot: frozen, line, value and y-axis stay where they are while the values that arrive are collected;
-        // thawed, the graph takes them over and jumps to now with the history of the pause
+        // the snapshot:
+        // - frozen: line, value and y-axis stay where they are while the values that arrive are collected
+        // - thawed: the graph takes them over and jumps to now with the history of the pause
         public void SetFrozen(bool frozen)
         {
             if (_isFrozen == frozen) return;
@@ -729,7 +731,7 @@ namespace FluentSensors.Controls.SensorGraph
 
             if (newCount > currentCount)
             {
-                // bigger: zero points on the left
+                // growing: zero points come in on the left
                 int pointsToAdd = newCount - currentCount;
                 for (int i = 0; i < pointsToAdd; i++)
                 {
@@ -738,7 +740,7 @@ namespace FluentSensors.Controls.SensorGraph
             }
             else if (newCount < currentCount)
             {
-                // smaller: the oldest points go
+                // shrinking: the oldest points go
                 int pointsToRemove = currentCount - newCount;
                 for (int i = 0; i < pointsToRemove; i++)
                 {
@@ -779,8 +781,8 @@ namespace FluentSensors.Controls.SensorGraph
             }
             else
             {
-                // manual; the decimals of the scope, or automatic: one decimal once scaled to a larger unit (GHz,
-                // GB), whole in the base unit or a smaller one
+                // a manual limit, in the decimals of the scope; on automatic decimals with one decimal once scaled to
+                // a larger unit (GHz, GB), and whole in the base unit or a smaller one
                 var (scaledValue, unit) = SensorUnitFormatter.Scale(ManualYMax, SensorType);
                 double baseValue = SensorUnitFormatter.ScaleToUnit(ManualYMax, SensorType, SensorUnitFormatter.GetUnit(SensorType));
                 ActualYMaxText = Decimals.HasValue ? SensorUnitFormatter.FormatNumber(scaledValue, Decimals)

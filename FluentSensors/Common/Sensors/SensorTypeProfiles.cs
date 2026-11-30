@@ -1,9 +1,10 @@
 ﻿namespace FluentSensors.Common.Sensors
 {
     // the sensor type profiles:
-    // defaults and steps of the threshold and y-axis controls per LHM sensor type, since percent and
-    // MHz need very different scales
-    // in the displayed base unit (MB or Mbit, MB/s or Mbit/s); consumers convert through
+    // defaults and steps of the threshold and y-axis controls per LHM sensor type, since percent and MHz need very
+    // different scales;
+    //
+    // in the displayed base unit (MB or Mbit, MB/s or Mbit/s), consumers convert through
     // SensorUnitFormatter.ToRawValue on use
     public readonly struct SensorTypeProfile
     {
@@ -63,7 +64,7 @@
             YMaxStep = 100
         };
 
-        // a compromise, the type spans core voltage (0.8 to 1.5 V) and psu rails (3.3, 5, 12 V); precise
+        // yeah somewhat of a compromise: the type spans core voltage (0.8 to 1.5 V) and psu rails (3.3, 5, 12 V); precise
         // for the core, coarse for rails
         private static readonly SensorTypeProfile Voltage = new()
         {
