@@ -2004,17 +2004,17 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
     <value>Layout</value>
     <comment>taskbar flyout drawer; section title above the graph size sliders</comment>
   </data>
-  <data name="TaskbarFlyout_ShelfGraphHeightSlider.Header" xml:space="preserve">
+  <data name="TaskbarFlyout_ShelfGraphHeightText.Text" xml:space="preserve">
     <value>Graph Height</value>
-    <comment>taskbar flyout drawer; slider label, the height of each graph in the flyout; keep short, the slider is half the flyout wide</comment>
+    <comment>taskbar flyout drawer; label left of a slider, the height of each graph in the flyout; keep short</comment>
   </data>
   <data name="TaskbarFlyout_ShelfGraphHeightSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Flyout Graph Height</value>
     <comment>taskbar flyout drawer; screen reader name of the graph height slider</comment>
   </data>
-  <data name="TaskbarFlyout_ShelfGraphWidthSlider.Header" xml:space="preserve">
+  <data name="TaskbarFlyout_ShelfGraphWidthText.Text" xml:space="preserve">
     <value>Taskbar Width</value>
-    <comment>taskbar flyout drawer; slider label, the width of each graph or card on the taskbar; keep short, the slider is half the flyout wide</comment>
+    <comment>taskbar flyout drawer; label left of a slider, the width of each graph or card on the taskbar; keep short</comment>
   </data>
   <data name="TaskbarFlyout_ShelfGraphWidthSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Taskbar Graph Width</value>

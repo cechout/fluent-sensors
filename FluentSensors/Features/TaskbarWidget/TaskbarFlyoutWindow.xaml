@@ -76,6 +76,8 @@
 
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
                 <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
+                <x:Double x:Key="FlyoutShelfRowHeight">36</x:Double>
+                <x:Double x:Key="FlyoutShelfSliderWidth">170</x:Double>
             </Border.Resources>
 
             <Grid x:Name="RootGrid" Background="Transparent">
@@ -334,32 +336,59 @@
                             <!--  (the same settings as on the settings page, written on every drag step)  -->
                             <TextBlock x:Uid="TaskbarFlyout_ShelfLayoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
-                            <Grid ColumnSpacing="16" fhUi:FocusGroup.IsEnabled="True">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
+                            <!--
+                                (one row per setting, label left and slider right, in a fixed row height, so the drawer
+                                measures the same before the slider templates exist; no FocusGroup, a slider takes the arrows)
+                            -->
+                            <StackPanel>
                                 <!--  flyout graph height  -->
-                                <Slider
-                                    x:Name="ShelfGraphHeightSlider"
-                                    x:Uid="TaskbarFlyout_ShelfGraphHeightSlider"
-                                    Grid.Column="0"
-                                    Maximum="180"
-                                    Minimum="90"
-                                    StepFrequency="5"
-                                    TickFrequency="20" />
+                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        x:Uid="TaskbarFlyout_ShelfGraphHeightText"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Slider
+                                        x:Name="ShelfGraphHeightSlider"
+                                        x:Uid="TaskbarFlyout_ShelfGraphHeightSlider"
+                                        Grid.Column="1"
+                                        Width="{StaticResource FlyoutShelfSliderWidth}"
+                                        VerticalAlignment="Center"
+                                        Maximum="180"
+                                        Minimum="90"
+                                        StepFrequency="5"
+                                        TickFrequency="20" />
+                                </Grid>
 
                                 <!--  taskbar graph width  -->
-                                <Slider
-                                    x:Name="ShelfGraphWidthSlider"
-                                    x:Uid="TaskbarFlyout_ShelfGraphWidthSlider"
-                                    Grid.Column="1"
-                                    Maximum="180"
-                                    Minimum="30"
-                                    StepFrequency="5"
-                                    TickFrequency="20" />
-                            </Grid>
+                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        x:Uid="TaskbarFlyout_ShelfGraphWidthText"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Slider
+                                        x:Name="ShelfGraphWidthSlider"
+                                        x:Uid="TaskbarFlyout_ShelfGraphWidthSlider"
+                                        Grid.Column="1"
+                                        Width="{StaticResource FlyoutShelfSliderWidth}"
+                                        VerticalAlignment="Center"
+                                        Maximum="180"
+                                        Minimum="30"
+                                        StepFrequency="5"
+                                        TickFrequency="20" />
+                                </Grid>
+                            </StackPanel>
 
                             <!--  revisit: parked lhm status; swapped out for the layout settings, bring it back by removing the comment markers  -->
                             <!--  (title and info button as on the start page, the values packed like a hardware view info panel)  -->

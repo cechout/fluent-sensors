@@ -232,6 +232,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private int _targetY;
         private bool _isAdjustingPosition;
         private bool _isHiding;
+        private bool _isGraphHeightUpdatePending; // one resize queued for the graph height setting
 
         // sensor count the slide is scaled by; (capped at what fits under the height cap)
         private int _animationSensorCount = AnimationReferenceSensorCount;
@@ -1723,11 +1724,21 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         // a new slot height resizes an open flyout in place
+        //
+        // a drag on the shelf slider raises this on every step: the resizes are coalesced into one per dispatcher turn,
+        // and the slider takes the value the setting holds when that turn runs; the value of the event is older by
+        // then and would pull the dragged thumb back
         private void OnFlyoutGraphHeightChanged(double newHeightDip)
         {
+            if (_isGraphHeightUpdatePending) return;
+            _isGraphHeightUpdatePending = true;
+
             this.DispatcherQueue.TryEnqueue(() =>
             {
-                ShelfGraphHeightSlider.Value = newHeightDip;
+                _isGraphHeightUpdatePending = false;
+                double current = SettingsService.Instance.TaskbarFlyoutGraphHeightDip;
+                if (ShelfGraphHeightSlider.Value != current) ShelfGraphHeightSlider.Value = current;
+
                 var anchor = AnchorWidget;
                 if (anchor == null) return;
                 PositionNextToTaskbar(anchor);
@@ -1735,10 +1746,15 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         // the taskbar graph width changed, from the shelf, the settings page or a taskbar move to an edge with its own
-        // width: the shelf slider follows; the flyout stays where it is, see ShelfGraphWidthSlider_ValueChanged
+        // width: the shelf slider follows with the value the setting holds by then, like the graph height above; the
+        // flyout stays where it is, see ShelfGraphWidthSlider_ValueChanged
         private void OnTaskbarGraphWidthChanged(int newWidthDip)
         {
-            this.DispatcherQueue.TryEnqueue(() => ShelfGraphWidthSlider.Value = newWidthDip);
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                int current = SettingsService.Instance.TaskbarGraphWidthDip;
+                if ((int)ShelfGraphWidthSlider.Value != current) ShelfGraphWidthSlider.Value = current;
+            });
         }
 
         // --- shelf layout settings ---
