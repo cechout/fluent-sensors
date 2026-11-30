@@ -112,7 +112,9 @@ namespace FluentSensors.Core.StaticInfo
         // one I2C request at a time, whoever asks (the sensor source and the facts run on different threads)
         private static readonly object _ddcLock = new();
 
-        // under _ddcLock: failures in a row and the time of the last one, per display key and code; the facts per key
+        // under _ddcLock:
+        // - _ddcFailures, failures in a row and the time of the last one, per display key and code
+        // - _ddcFacts, the last facts per display key and when they were asked
         private static readonly Dictionary<(string Key, byte Code), (int Failures, long Timestamp)> _ddcFailures = new();
         private static readonly Dictionary<string, (WinDisplayDdcInfo? Info, long Timestamp)> _ddcFacts = new();
 
@@ -502,7 +504,7 @@ namespace FluentSensors.Core.StaticInfo
                 // no monitor classes in root\wmi; the facts from the display config stay
             }
 
-            // a monitor that only answered the id class
+            // a monitor that only answered the id class still gets its date, without size and gamma
             foreach (var pair in dates)
             {
                 result.Add(new EdidInfo(pair.Key, pair.Value.Year, pair.Value.Week, null, null, null));

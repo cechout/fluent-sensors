@@ -36,7 +36,7 @@ namespace FluentSensors.Core.Update
         // what the network can rebuild, apart from the state files; deleting it loses no setting
         private const string CacheFolderName = "cache";
 
-        // older is pre-1.0, offered to nobody
+        // a release below this is pre-1.0 and offered to nobody
         private static readonly Version MinimumVersion = new Version(1, 0, 0);
 
         private static readonly JsonSerializerOptions _jsonOptions = new JsonSerializerOptions { WriteIndented = true };
@@ -58,9 +58,9 @@ namespace FluentSensors.Core.Update
         // fetched or read this session, newest first
         public IReadOnlyList<ReleaseEntry> Releases => _releases ?? Array.Empty<ReleaseEntry>();
 
-        // what the dialog calls; the disk copy holds until a release is missing, so an open costs none of the 60 hourly
-        // GitHub requests; null = nothing fetched, keep what is shown
-        // one fetch per run at most, so a local build numbered above every release does not request on every open
+        // what the dialog calls; null = nothing fetched, keep what is shown
+        // - the disk copy holds until a release is missing, so an open costs none of the 60 hourly GitHub requests
+        // - one fetch per run at most, so a local build numbered above every release does not request on every open
         public async Task<IReadOnlyList<ReleaseEntry>> EnsureCurrentAsync()
         {
             var cached = LoadCached();

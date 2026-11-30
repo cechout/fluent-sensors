@@ -63,7 +63,7 @@ namespace FluentSensors.Core
         // appended to the id of a sensor whose identifier an earlier one already has, see LoopAsync
         private const string DuplicateIdSuffix = "#2";
 
-        // max age of the network adapter snapshot, events or not
+        // the network adapter snapshot is rebuilt at least this often, even without an address change event
         private const double NetworkAdapterSnapshotMaxAgeMs = 10000;
 
         // ring buffer of the last read durations, polling loop only; (the schedule takes the
@@ -120,7 +120,8 @@ namespace FluentSensors.Core
         {
             _computer = new Computer
             {
-                // everything off here; the slow enabling runs step by step in the Init...Async methods
+                // every hardware kind starts off; enabling one blocks for a long time, so the Init...Async methods
+                // switch them on one by one
                 IsCpuEnabled = false,
                 IsGpuEnabled = false,
                 IsMemoryEnabled = false,
@@ -152,7 +153,8 @@ namespace FluentSensors.Core
                 {
                     _updateIntervalMs = value;
 
-                    // cuts the current wait short; (a signal nobody waits on only makes the next wait re-check once)
+                    // wakes the running wait, so the new rate applies at once; (a signal nobody waits on only makes the
+                    // next wait re-check once)
                     if (_intervalChangedSignal.CurrentCount == 0)
                     {
                         _intervalChangedSignal.Release();
@@ -238,7 +240,8 @@ namespace FluentSensors.Core
             // already running
             if (_cts != null) return;
 
-            // before the first flatten, which then covers whatever was added in between
+            // the hardware events are subscribed before the first flatten, so hardware added in between is caught by
+            // the flatten or the event
             _computer.HardwareAdded += OnHardwareAdded;
             _computer.HardwareRemoved += OnHardwareRemoved;
 
@@ -294,7 +297,9 @@ namespace FluentSensors.Core
             _computer.Close();
         }
 
-        // hardware api; the engine settings switch whole hardware off, by the name the payload gives it
+        // --- hardware api ---
+        // the engine settings switch whole hardware off, by the name the payload gives it
+
         // every piece of LHM hardware that has sensors, the switched off ones included; network adapters only while up
         public List<LhmHardwareEntry> GetHardwareEntries()
         {
@@ -333,8 +338,10 @@ namespace FluentSensors.Core
             }
         }
 
-        // exclusion api; the service does not care what excluded means (hidden, disabled), it skips these ids (the skip
-        // is currently off, see LoopAsync)
+        // --- exclusion api ---
+        // the service does not care what excluded means (hidden, disabled), it skips these ids;
+        // the skip is currently off, see LoopAsync
+
         public void AddExcludedSensor(string sensorId)
         {
             lock (_sensorLock)
@@ -404,7 +411,7 @@ namespace FluentSensors.Core
 
             while (!token.IsCancellationRequested)
             {
-                // per tick; the settings page can change it any time
+                // the rate is read once per tick, since the settings page can change it any time
                 int intervalMs = UpdateIntervalMs;
 
                 // hold the read back so it lands on the deadline instead of running right after the last broadcast
@@ -495,7 +502,9 @@ namespace FluentSensors.Core
                         // --- workaround: two sensors with one identifier ---
                         // problem: LHM 0.9.6 gives the NVIDIA "GPU Memory" load the index 3 of the "GPU Bus" load, so
                         // both report /gpu-nvidia/0/load/3 and the later one overwrites the first for every consumer
-                        // keyed by id; reproduced on an RTX 3080 Ti, and upstream counts the load indices after 0.9.6
+                        // keyed by id
+                        //
+                        // reproduced on an RTX 3080 Ti, and upstream counts the load indices after 0.9.6
                         // fix: the later sensor gets a suffix; decided before any skip, so it holds from tick to tick
                         if (!payloadIds.Add(id))
                         {
@@ -507,8 +516,8 @@ namespace FluentSensors.Core
                         // TEMP: disabled, so PerformancePage sees every sensor
                         //if (_excludedSensorIds.Contains(id)) continue;
 
-                        // adapters that are not up; (Windows adds filter pseudo adapters next to every real
-                        // one, QoS, WFP, Wi-Fi Direct)
+                        // the sensors of a network adapter that is not up are left out; (Windows adds filter pseudo
+                        // adapters next to every real one: QoS, WFP, Wi-Fi Direct)
                         if (sensor.Hardware.HardwareType == HardwareType.Network &&
                             !activeNetworkAdapters.Contains(sensor.Hardware.Name))
                         {
@@ -518,7 +527,7 @@ namespace FluentSensors.Core
                         string hardwareName = GetHardwareName(sensor.Hardware);
                         if (disabledHardware.Contains(hardwareName)) continue;
 
-                        if (sensor.Value.HasValue) // no value right now
+                        if (sensor.Value.HasValue) // a sensor without a value right now is left out
                         {
                             double value = sensor.Value.Value;
 
@@ -548,8 +557,8 @@ namespace FluentSensors.Core
 
                     MergeWindowsSensors(payload);
 
-                    // taken with the payload, so the two never disagree; a name that is back in it already (an
-                    // adapter that only dropped for a moment) stays
+                    // the removed hardware names are taken under the lock of the payload, so the two never disagree;
+                    // a name that is back in the payload already (an adapter that only dropped for a moment) is not reported
                     if (_removedHardwareNames.Count > 0)
                     {
                         var present = new HashSet<string>(payload.Select(data => data.HardwareName));
@@ -557,7 +566,7 @@ namespace FluentSensors.Core
                         _removedHardwareNames.Clear();
                     }
 
-                    // a sensor that is in the payload again already stays
+                    // the same for the removed sensors: an id that is in the payload again already is not reported
                     if (_removedSensorIds.Count > 0)
                     {
                         var present = new HashSet<string>(payload.Select(data => data.Id));
@@ -592,16 +601,16 @@ namespace FluentSensors.Core
 
                 if (removedHardwareNames is { Count: > 0 }) HardwareRemoved?.Invoke(removedHardwareNames);
 
-                // the idle gap after a broadcast, where a rebuild costs nothing
+                // the network adapter snapshot is rebuilt in the idle gap after a broadcast, where it delays no read
                 RefreshNetworkAdapters();
             }
         }
 
-        // adds the Windows readings whose hardware is in the payload and takes out the LHM sensors they replace; under
-        // _sensorLock
-        // an id that left since the last tick (a switch turned off, Wi-Fi disconnected, an LHM sensor newly replaced)
-        // is queued in _removedSensorIds like a sensor LHM deactivated
-        // hardware only Windows has leaves through _removedHardwareNames once none of its readings is left
+        // merges the Windows source into the payload, under _sensorLock:
+        // - adds the Windows readings whose hardware is in the payload and takes out the LHM sensors they replace
+        // - an id that left since the last tick (a switch turned off, Wi-Fi disconnected, an LHM sensor newly
+        //   replaced) is queued in _removedSensorIds like a sensor LHM deactivated
+        // - hardware only Windows has leaves through _removedHardwareNames once none of its readings is left
         private void MergeWindowsSensors(List<SensorData> payload)
         {
             var readings = _windowsSource.Readings;
@@ -617,7 +626,8 @@ namespace FluentSensors.Core
 
                 foreach (var reading in readings)
                 {
-                    // its hardware is down, unplugged or switched off
+                    // hardware only Windows has is noted for its removal;
+                    // any other reading is skipped while its LHM hardware is not in the payload (down, unplugged or switched off)
                     if (reading.IsOwnHardware) windowsHardwareNames.Add(reading.HardwareName);
                     else if (!hardwareNames.Contains(reading.HardwareName)) continue;
 
@@ -779,7 +789,8 @@ namespace FluentSensors.Core
             }
         }
 
-        // unplugged; LHM closed the hardware, its sensors would only repeat their last value
+        // a piece of hardware was unplugged: its sensors leave at once and its names are queued as removed, since LHM
+        // closed it and the sensors would only repeat their last value
         private void OnHardwareRemoved(IHardware hardware)
         {
             var sensors = new List<ISensor>();
@@ -808,7 +819,8 @@ namespace FluentSensors.Core
             }
         }
 
-        // only noted; the sensor stays until it has been off for the grace time, see CommitSensorRemovals
+        // a sensor LHM deactivated is only noted; it stays until it has been off for the grace time, see
+        // CommitSensorRemovals
         private void OnSensorRemoved(ISensor sensor)
         {
             lock (_sensorLock)
@@ -925,7 +937,7 @@ namespace FluentSensors.Core
             // some NVMe names are padded with control characters, which IsNullOrWhiteSpace does not catch
             string cleanedName = new string(hardware.Name.Where(c => !char.IsControl(c)).ToArray()).Trim();
 
-            // hardware type and LHM identifier, so a group name is never blank
+            // a blank name falls back to hardware type and LHM identifier, so a group name is never blank
             return string.IsNullOrWhiteSpace(cleanedName)
                 ? $"{hardware.HardwareType} ({hardware.Identifier})"
                 : cleanedName;
@@ -938,7 +950,7 @@ namespace FluentSensors.Core
             {
                 _activeSensors.Clear();
 
-                // watched first, so a sensor activated between the two is not lost
+                // the hardware is watched before its sensors are listed, so a sensor activated between the two is not lost
                 foreach (var hardware in _computer.Hardware)
                 {
                     WatchHardware(hardware);

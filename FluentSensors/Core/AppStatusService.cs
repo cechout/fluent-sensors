@@ -75,7 +75,7 @@ namespace FluentSensors.Core
             set => _isGpuUsageWanted = value;
         }
 
-        // idempotent
+        // starts the status polling; idempotent
         public void Start()
         {
             if (_timer != null) return;
@@ -159,7 +159,8 @@ namespace FluentSensors.Core
                 StatusUpdated?.Invoke(data);
             });
 
-            // after the snapshot went out, so a slow read never holds it up; the next tick carries the value
+            // the gpu read runs after the snapshot went out, so a slow read never holds it up; the next tick carries
+            // the value
             ReadGpuUsage(now);
         }
 
@@ -175,7 +176,7 @@ namespace FluentSensors.Core
             {
                 if (!isWanted)
                 {
-                    // closed, so the next show starts with a rate of its own
+                    // the gpu monitor is closed while nobody wants the value, so the next show starts with a rate of its own
                     _gpuMonitor?.Dispose();
                     _gpuMonitor = null;
                     _gpuReadCount = 0;

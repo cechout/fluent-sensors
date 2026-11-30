@@ -9,10 +9,7 @@ using FluentSensors.Core.StaticInfo;
 
 namespace FluentSensors.Core
 {
-    // the gpu side of this process, as the task manager shows it:
-    // the gpu counters of windows (GPU Engine, GPU Process Memory) for every process, filtered to this one; the
-    // adapter is the one with the most running time, the usage the busiest engine, the memory dedicated plus shared
-    // a full read walks every engine of every process, so it runs off the UI thread and only while someone shows it
+    // one read of the gpu side of this process
     public record AppGpuData(
         string? AdapterName, // null until the app has run on a gpu
         double UsagePercent,
@@ -20,6 +17,12 @@ namespace FluentSensors.Core
         bool IsDisplayAdapter // false on a hybrid laptop rendering on the discrete gpu, which copies every frame
     );
 
+    // the gpu side of this process, as the task manager shows it:
+    // the gpu counters of windows (GPU Engine, GPU Process Memory) for every process, filtered to this one
+    // - the adapter is the one with the most running time
+    // - the usage is the busiest engine
+    // - the memory is dedicated plus shared
+    // a full read walks every engine of every process, so it runs off the UI thread and only while someone shows it
     public sealed partial class WinAppGpuMonitor : IDisposable
     {
         // === fields ===
@@ -44,7 +47,8 @@ namespace FluentSensors.Core
 
         // === public api ===
 
-        // the usage is a rate, so the first read after opening has none yet; null when the counters are missing
+        // reads adapter, usage and memory; the usage is a rate, so the first read after opening has none yet;
+        // null when the counters are missing
         public AppGpuData? Read()
         {
             lock (_lock)

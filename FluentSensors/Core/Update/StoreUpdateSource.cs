@@ -53,13 +53,14 @@ namespace FluentSensors.Core.Update
             return _updates.Count > 0;
         }
 
+        // installs what the last HasUpdateAsync found, on its context; the store ends the process to replace the
+        // package, so the app registers for a restart first
+        //
         // --- workaround: store consent dialog closes in an elevated app ---
         // problem: the consent dialog of RequestDownloadAndInstallStorePackageUpdatesAsync closes at once in an
         // elevated app and the call reports Canceled; the store purchase dialog has the same open fault:
         // https://github.com/microsoft/microsoft-ui-xaml/issues/10538
         // fix: a silent install; our own update dialog is the consent, as in the GitHub builds
-        // the store ends the process to replace the package, so the app registers for a restart first; installs what
-        // the last HasUpdateAsync found, on its context
         public static async Task<StoreInstallResult> InstallAsync(IProgress<StoreInstallProgress> progress, CancellationToken ct)
         {
             var context = _context;

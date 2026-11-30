@@ -61,7 +61,7 @@ namespace FluentSensors.Core.Taskbar
             _loopTask = null;
         }
 
-        // one-shot, outside the polling loop
+        // finds the taskbars once, outside the polling loop
         public List<WinTaskbarInfo> DiscoverNow()
         {
             var found = FindAllTaskbars();

@@ -48,7 +48,7 @@ namespace FluentSensors.WidgetProvider
 
         // === singleton instance ===
 
-        // after every other static, the constructor reads NotRunningTextPath
+        // declared after every other static, since the constructor reads NotRunningTextPath
         public static BoardWidgetProvider Instance { get; } = new BoardWidgetProvider();
 
 
@@ -147,7 +147,7 @@ namespace FluentSensors.WidgetProvider
 
         // === private helpers ===
 
-        // a restarted provider gets no CreateWidget for the widgets the board already has
+        // picks up the widgets the board already has, since a restarted provider gets no CreateWidget for them
         private void RecoverWidgets()
         {
             try

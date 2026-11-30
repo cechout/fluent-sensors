@@ -40,7 +40,7 @@ namespace FluentSensors.Persistence.Services
         {
             _states[sensorId] = state;
             StateChanged?.Invoke(sensorId, state);
-            // the live dictionary; PersistenceService reads it only when the debounce fires, so no copy
+            // hands over the live dictionary; PersistenceService reads it only when the debounce fires, so no copy
             PersistenceService.Instance.SaveSensorStatesDebounced(_states);
         }
 
@@ -52,11 +52,11 @@ namespace FluentSensors.Persistence.Services
             SetState(sensorId, state);
         }
 
-        // the threshold value and the manual y-max of every scope back to the type defaults, on a data unit switch
+        // resets the threshold value and the manual y-max of every scope to the type defaults, on a data unit switch
         // where a kept value turns odd (50 Mbit/s reads as 6 MB/s)
-        // the switches stay: threshold on or off, direction, color, auto scaling, visibility
-        // raises StateChanged for an unconfigured sensor too, so open editors re-resolve the default; only
-        // a configured one is written
+        // - the switches stay: threshold on or off, direction, color, auto scaling, visibility
+        // - StateChanged is raised for an unconfigured sensor too, so open editors re-resolve the default; only a
+        //   configured one is written
         public void ResetUnitDependentValues(string sensorId)
         {
             if (!_states.TryGetValue(sensorId, out var state))

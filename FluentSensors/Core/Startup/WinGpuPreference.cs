@@ -27,7 +27,8 @@ namespace FluentSensors.Core.Startup
 
         // === public api ===
 
-        // first thing in Main; DirectX reads the preference once per process, and WinUI asks inside Application.Start
+        // writes the preference first thing in Main, since DirectX reads it once per process and WinUI asks inside
+        // Application.Start
         public static void Apply()
         {
             if (AppDistribution.IsPackaged) return;
@@ -75,7 +76,7 @@ namespace FluentSensors.Core.Startup
             return true;
         }
 
-        // the other entries kept as they are
+        // the value with the gpu set to power saving; the other entries kept as they are
         private static string WithPowerSaving(string? value)
         {
             var result = PowerSavingValue;

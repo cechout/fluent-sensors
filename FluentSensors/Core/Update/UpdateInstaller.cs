@@ -69,7 +69,7 @@ namespace FluentSensors.Core.Update
             }
             catch
             {
-                // or a partial file of up to 100 MB sits in %TEMP%
+                // a failed or cancelled download deletes its partial file, or up to 100 MB stay in %TEMP%
                 TryDeletePartial(targetPath);
                 throw;
             }
@@ -94,7 +94,7 @@ namespace FluentSensors.Core.Update
                 FileName = "powershell",
                 UseShellExecute = false,
 
-                // no console; the installer shows the inno progress, the portable path is silent (why its
+                // no console; the installer shows the inno progress, the portable path is silent (the reason its
                 // extraction avoids the slow cmdlet)
                 CreateNoWindow = true,
                 WorkingDirectory = DownloadFolder
@@ -120,10 +120,11 @@ namespace FluentSensors.Core.Update
             return client;
         }
 
-        // the zip has one top level folder (the workflow compresses the staging folder), so the copy comes out of it
-        // ExtractToDirectory, not Expand-Archive, which is slow over a thousand files with nothing on screen
-        // paths single quoted with quotes doubled; the relaunch sits in finally, so a half-failed
-        // copy still leaves a running app
+        // the handoff script of the portable zip:
+        // - the zip has one top level folder (the workflow compresses the staging folder), so the copy comes out of it
+        // - ExtractToDirectory, not Expand-Archive, which is slow over a thousand files with nothing on screen
+        // - paths single quoted with quotes doubled
+        // - the relaunch sits in finally, so a half-failed copy still leaves a running app
         private static string BuildPortableScript(string zipPath, string appFolder, string exePath)
         {
             string extractPath = Path.Combine(DownloadFolder, "extract");
@@ -144,8 +145,9 @@ namespace FluentSensors.Core.Update
                    $"finally {{ Start-Process -FilePath {Quote(exePath)} }}";
         }
 
-        // /SILENT, not /VERYSILENT, so the inno progress shows (an invisible minute looks like a crash); the .iss
-        // launch is skipifsilent, so the relaunch happens here
+        // the handoff script of the installer:
+        // - /SILENT, not /VERYSILENT, so the inno progress shows (an invisible minute looks like a crash)
+        // - the .iss launch is skipifsilent, so the relaunch happens here
         private static string BuildInstallerScript(string installerPath, string exePath)
         {
             return "$ErrorActionPreference='Stop'; " +

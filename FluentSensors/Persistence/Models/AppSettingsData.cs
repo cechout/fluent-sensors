@@ -9,7 +9,7 @@ using FluentSensors.Common.UI;
 namespace FluentSensors.Persistence.Models
 {
     // the persisted settings:
-    // A plain serializable snapshot of SettingsService, which keeps the live state (events, validation);
+    // a plain serializable snapshot of SettingsService, which keeps the live state (events, validation);
     // the initializers are the defaults for a fresh install, a missing key and every reset; SettingsService seeds its
     // fields from here, so a default only changes here
     //
@@ -101,7 +101,7 @@ namespace FluentSensors.Persistence.Models
         public const GraphColorSource DefaultGraphColorSource = Common.Sensors.GraphColorSource.Hardware;
         public GraphColorSource? GraphColorSource { get; set; } = null;
         public Windows.UI.Color GraphCustomColor { get; set; } = Microsoft.UI.Colors.LightBlue;
-        // no card; the time range of a widget window without a saved one
+        // no settings card; the time range a widget window opens with when it has none saved
         public double GraphTimeSpanSeconds { get; set; } = 60;
 
         // the graphs in the sorted order of each window, with a sort toggle; off, in hardware order

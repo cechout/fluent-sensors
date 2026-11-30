@@ -183,7 +183,7 @@ namespace FluentSensors.Core
                 }
                 else if (!wasStorageEnabled || Stopwatch.GetElapsedTime(storageTimestamp).TotalMilliseconds >= StorageIntervalMs)
                 {
-                    // just switched on reads at once instead of waiting for the interval
+                    // storage is read once its interval is up, and at once when the switch just turned on
                     storageReadings = new List<WinSensorReading>();
                     storageReadings.AddRange(ReadStorageTemperatures());
                     storageReadings.AddRange(ReadStorageSpace());
@@ -474,7 +474,7 @@ namespace FluentSensors.Core
                     result.Add(new WinSensorReading(
                         $"{idRoot}/level/0", "Signal Strength", nic.Name, "Network", "Level", connection.SignalQualityPercent));
 
-                    // only while the access point is in the last scan
+                    // the RSSI is there only while the access point is in the last scan
                     if (connection.RssiDbm is int rssi)
                     {
                         result.Add(new WinSensorReading(
