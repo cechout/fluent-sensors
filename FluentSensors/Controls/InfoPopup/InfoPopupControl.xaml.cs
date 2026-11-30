@@ -77,9 +77,9 @@ namespace FluentSensors.Controls.InfoPopup
                 new PropertyMetadata(string.Empty));
 
         // any content in the title slot, for a label a string cannot express (several bound values, tabular
-        // figures); the alternative to Title
-        // it follows the open/closed accent like Title, which a sibling TextBlock never could; so it must not set its
-        // own Foreground, the rest colour is TitleForeground
+        // figures); the alternative to Title;
+        // it follows the accent of the open popup like Title, which a sibling TextBlock never could, so it must not set
+        // its own Foreground (the colour at rest is TitleForeground)
         public object TitleContent
         {
             get => GetValue(TitleContentProperty);
@@ -105,7 +105,7 @@ namespace FluentSensors.Controls.InfoPopup
                 typeof(InfoPopupControl),
                 new PropertyMetadata(TextWrapping.NoWrap));
 
-        // with NoWrap
+        // how the title trims with NoWrap
         public TextTrimming TitleTextTrimming
         {
             get => (TextTrimming)GetValue(TitleTextTrimmingProperty);
@@ -325,7 +325,7 @@ namespace FluentSensors.Controls.InfoPopup
             _popupRelocated = false;
         }
 
-        // PopupContentBorder is x:Load="False", FindName builds it on the first click; before the relocation, which
+        // PopupContentBorder is x:Load="False": FindName builds it on the first click, before the relocation, which
         // would move it out of reach of FindName
         private void InfoButton_Click(object sender, RoutedEventArgs e)
         {
@@ -380,9 +380,10 @@ namespace FluentSensors.Controls.InfoPopup
 
         // === private helpers ===
 
-        // hands InfoPopup over to the window root: a Popup counts its offsets from its panel, so inside ButtonHost it
-        // slides with every layout pass (several a second in the title bar), at the root a placement holds
-        // a root that takes no children leaves it where authored; it then rides along with the control
+        // hands InfoPopup over to the window root:
+        // a Popup counts its offsets from its panel, so inside ButtonHost it slides with every layout pass (several a
+        // second in the title bar), while at the root a placement holds;
+        // a root that takes no children leaves it where authored, and it rides along with the control
         private void RelocatePopupToWindowRoot()
         {
             if (_popupRelocated || XamlRoot?.Content is not Panel rootPanel) return;
@@ -493,7 +494,7 @@ namespace FluentSensors.Controls.InfoPopup
         private Thickness GetTitleMargin(double buttonSize, bool showInfoButton) =>
             showInfoButton ? new Thickness(0, 0, buttonSize + TitleButtonGap, 0) : new Thickness(0);
 
-        // only without SourceLinks
+        // Source shows only without SourceLinks
         private Visibility GetSourceVisibility(string source, IList<SourceLink> sourceLinks) =>
             !string.IsNullOrEmpty(source) && sourceLinks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 

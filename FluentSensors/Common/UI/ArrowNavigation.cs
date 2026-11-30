@@ -10,13 +10,13 @@ using Windows.UI.Core;
 
 namespace FluentSensors.Common.UI
 {
-    // the arrow navigation:
-    // up and down move between rows of a settings list, left and right within one; it never leaves the list,
-    // an arrow at the end stays put
-    // taken in PreviewKeyDown, or a slider keeps all four arrows and a combo box up and down; left and right still
-    // reach a slider, a modified key (alt+down) passes
-    // a control on a SettingsExpander header sits inside the header button where no directional move reaches;
-    // right steps in, left back out
+    // the arrow navigation of a settings list:
+    // - up and down move between rows, left and right within one
+    // - it never leaves the list; an arrow at the end stays put
+    // - a control on a SettingsExpander header sits inside the header button, where no directional move reaches;
+    //   so right steps in, left back out
+    // taken in PreviewKeyDown, or a slider keeps all four arrows and a combo box up and down;
+    // left and right still reach a slider, and a modified key (Alt+down) passes
     public static class ArrowNavigation
     {
         // the header toggle part of the WinUI Expander template under SettingsExpander
@@ -63,7 +63,7 @@ namespace FluentSensors.Common.UI
             };
             if (direction == FocusNavigationDirection.None || IsModifierDown()) return;
 
-            // an open dropdown or flyout keeps its keys in a popup outside the list
+            // focus outside the list is left alone, such as an open dropdown or flyout, whose keys go to a popup
             if (FocusManager.GetFocusedElement(list.XamlRoot) is not DependencyObject focused) return;
             if (!FocusGroup.IsInside(focused, list)) return;
 
@@ -88,7 +88,7 @@ namespace FluentSensors.Common.UI
                 return;
             }
 
-            // handled even without a target, so the key never reaches the control
+            // the key is handled even when no target was found, so it never reaches the control
             FocusManager.TryMoveFocus(direction, new FindNextElementOptions { SearchRoot = list });
             e.Handled = true;
         }

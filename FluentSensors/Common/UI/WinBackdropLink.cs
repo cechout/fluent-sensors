@@ -16,9 +16,11 @@ namespace FluentSensors.Common.UI
     // four members we need, taken from the 2.1.7-experimental Microsoft.UI.winmd
     // https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.content.contentexternalbackdroplink
     //
-    // closing the link off the UI thread is a silent fail-fast kill of the process, so the owner keeps this
-    // instance rooted and only ever calls Close on the UI thread; the raw reference held here is what keeps the
-    // link alive, so the managed wrappers handed out below never drop the last one
+    // lifetime:
+    // - closing the link off the UI thread is a silent fail-fast kill of the process, so the owner keeps this
+    //   instance rooted and calls Close on the UI thread only
+    // - the raw reference held here keeps the link alive, so the managed wrappers handed out below never drop the
+    //   last one
     internal sealed unsafe class WinBackdropLink
     {
         // === interop ===
@@ -104,7 +106,8 @@ namespace FluentSensors.Common.UI
                 IntPtr created;
                 Check(((delegate* unmanaged[Stdcall]<IntPtr, IntPtr, IntPtr*, int>)VTable(statics, 6))(statics, compositorAbi, &created));
 
-                // the default interface comes back; ask for it by id anyway, so a changed default fails loudly here
+                // Create returns the default interface;
+                // it is asked for by id anyway, so a changed default fails loudly here
                 int hr = Marshal.QueryInterface(created, in LinkIid, out link);
                 Marshal.Release(created);
                 Check(hr);

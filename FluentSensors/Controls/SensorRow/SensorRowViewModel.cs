@@ -44,15 +44,16 @@ namespace FluentSensors.Controls.SensorRow
                 RecalculateColors();
         }
 
-        // the unit column moves only with a data unit switch, the four values follow on the next tick
-        // also the one place that resets the threshold and y-axis values: every live sensor has exactly one row, hidden
-        // or not, so this reaches closed windows too
+        // a data unit switch:
+        // - the unit column moves at once, the four values follow on the next tick
+        // - the one place that resets the threshold and y-axis values: every live sensor has exactly one row, hidden or
+        //   not, so this reaches closed windows too
         private void OnDataUnitBasisChanged()
         {
             if (_entry == null) return;
 
             string unit = SensorUnitFormatter.GetUnit(_entry.SensorType);
-            if (unit == Unit) return; // the other data unit setting
+            if (unit == Unit) return; // a switch of the other data unit setting
 
             Unit = unit;
             SensorStateService.Instance.ResetUnitDependentValues(_entry.Id);

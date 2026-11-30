@@ -18,8 +18,9 @@ namespace FluentSensors.Common.UI
         BackdropMaterial Material, float TintOpacity, float LuminosityOpacity, bool UseAccentColor, Color CustomTintColor);
 
     // the background material of the widget and the csv logger window:
-    // the material of the windows settings group on the whole window, the root panel painted to match; the taskbar
-    // flyout paints its card on its own and only shares BackdropMaterials
+    // - the material of the settings group of the window, on the whole window
+    // - the root panel painted to match
+    // the taskbar flyout paints its card on its own and only shares BackdropMaterials
     public sealed class WindowBackdrop
     {
         // === fields ===
@@ -104,8 +105,8 @@ namespace FluentSensors.Common.UI
             }
         }
 
-        // tint, opacities and the solid color from the settings; for a slider, a color change and a pure OS accent
-        // change, which needs no rebuild (both resolve the accent fresh)
+        // takes tint, opacities and the solid color from the settings again, without a rebuild;
+        // for a slider, a color change and a pure OS accent change (both resolve the accent fresh)
         public void Refresh()
         {
             UpdateProperties();
@@ -183,9 +184,9 @@ namespace FluentSensors.Common.UI
             _rootPanel.Background = new SolidColorBrush(targetColor);
         }
 
-        // transparent, so the material shows; system acrylic with Windows transparency on takes the lift of the flyout
-        // graphs area (FlyoutGraphsBackground), the surface its preset was matched on
-        // the grain belongs to that look, so it shows in the same case only
+        // transparent, so the material shows;
+        // system acrylic with Windows transparency on takes the lift of the flyout graphs area (FlyoutGraphsBackground),
+        // the surface its preset was matched on, and the grain, which belongs to that look
         private void UpdateGlassSurface()
         {
             if (_isDisposed) return;
@@ -238,7 +239,8 @@ namespace FluentSensors.Common.UI
 
         private void Window_Activated(object sender, WindowActivatedEventArgs args)
         {
-            // always active, or a click outside drops the blur while the window stays on screen
+            // the backdrop stays input active on every activation change, or a click outside drops the blur while the
+            // window stays on screen
             if (_configurationSource != null)
             {
                 _configurationSource.IsInputActive = true;

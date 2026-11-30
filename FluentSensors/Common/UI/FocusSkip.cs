@@ -5,9 +5,11 @@ using Microsoft.UI.Xaml.Input;
 namespace FluentSensors.Common.UI
 {
     // the focus skip:
-    // a region out of keyboard navigation, the mouse still works; tab passes over it, the arrow keys stop at its edge
-    // for mouse-configured content that would make the tab order endless, like the graph panels
-    // and tiles of the hardware view
+    // a region out of keyboard navigation, for mouse-configured content that would make the tab order endless (the
+    // graph panels and tiles of the hardware view)
+    // - tab and shift+tab pass over it
+    // - the arrow keys stop at its edge
+    // - the mouse works as before
     public static class FocusSkip
     {
         // === attached properties ===
@@ -34,8 +36,9 @@ namespace FluentSensors.Common.UI
 
         // === focus redirect ===
 
-        // a click keeps its target (Direction None); only keyboard moves redirect, a tab from
-        // a clicked element leaves too
+        // keyboard moves only, a click keeps its target (Direction None):
+        // - tab or shift+tab goes on beyond the region, also from an element in it that a click focused
+        // - an arrow from outside stops at the edge
         private static void Region_GettingFocus(UIElement sender, GettingFocusEventArgs args)
         {
             switch (args.Direction)

@@ -33,8 +33,10 @@ namespace FluentSensors.Common.Sensors
         private const string WirelessNetworkGlyph = "\uE701";
 
 
-        // Hardware.HardwareType.ToString() ("Cpu", "GpuNvidia", "Memory"); named apart from SensorData.SensorType
-        // LHM has no type for the gpu role, so it comes in beside it
+        // the category of a hardware:
+        // - hardwareType is Hardware.HardwareType.ToString() ("Cpu", "GpuNvidia", "Memory"), named apart from
+        //   SensorData.SensorType
+        // - LHM has no type for the gpu role, so isIntegratedGpu comes in beside it
         public static HardwareGroupKind GetKind(string hardwareType, bool isIntegratedGpu)
         {
             return hardwareType switch
@@ -62,9 +64,10 @@ namespace FluentSensors.Common.Sensors
                 return new SolidColorBrush(GetProfile(kind).Colors.ForTheme(HardwareColorMode.IsDarkTheme));
             }
 
-            // DefaultTextColor, since TextFillColorPrimaryBrush from Application.Current.Resources answers the light
-            // value in code behind and never follows the theme
-            // ForTheme, since the applied page theme counts, not the setting (see HardwareColorMode.IsDarkTheme)
+            // the plain foreground:
+            // - DefaultTextColor, since TextFillColorPrimaryBrush from Application.Current.Resources answers the light
+            //   value in code behind and never follows the theme
+            // - ForTheme, since the applied page theme counts, not the setting (see HardwareColorMode.IsDarkTheme)
             return DefaultTextColor.ForTheme(HardwareColorMode.IsDarkTheme) as SolidColorBrush
                 ?? new SolidColorBrush(Microsoft.UI.Colors.White);
         }

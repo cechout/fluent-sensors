@@ -5,9 +5,11 @@ using Microsoft.Windows.ApplicationModel.Resources;
 namespace FluentSensors.Common.Localization
 {
     // the technical terms:
-    // labels like Cache, Rank or Logical Processors, from Strings/<language>/Terms.resw; in the app language, or in
-    // english with TechnicalTermsInEnglish on, so a german or czech UI can keep the terms of datasheets and reviews
-    // XAML reads them through x:Bind (x:Uid knows only the process language); fixed at startup like the language
+    // labels like Cache, Rank or Logical Processors, from Strings/<language>/Terms.resw
+    // - in the app language, or in english with TechnicalTermsInEnglish on, so a german or czech UI can keep the terms
+    //   of datasheets and reviews
+    // - XAML reads them through x:Bind (x:Uid knows only the process language)
+    // - fixed at startup, like the language
     public static class AppTerms
     {
         private const string EnglishTag = "en-US";

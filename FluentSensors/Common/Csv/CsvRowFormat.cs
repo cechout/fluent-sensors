@@ -6,8 +6,9 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Common.Csv
 {
     // the csv row format:
-    // everything to turn a double into text, resolved once; one snapshot, since a switch midway would format the
-    // rows of one file differently
+    // everything to turn a double into text, resolved once;
+    //
+    // one snapshot per file, since a switch midway would format the rows of one file differently
     public sealed class CsvRowFormat
     {
         private CsvRowFormat(string separator, CultureInfo valueCulture, string valueFormat, bool includeUnits)

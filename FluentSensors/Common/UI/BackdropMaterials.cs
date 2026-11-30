@@ -12,12 +12,13 @@ namespace FluentSensors.Common.UI
         // over a flat backdrop the controller resolves to lerp(backdrop, tint, luminosity); the native shell flyouts
         // measure as 4 percent backdrop transmission in dark and 9.4 in light (their bottom bar, the bare material)
         //
-        // TintOpacity: the tint blend carries hue and saturation only, so a gray tint leaves every gray value alone
-        // and only takes the color out of what shows through; set so a flat colored backdrop comes through as saturated
-        // as in the native flyouts, a small spot still shows brighter there since their blur is wider and the radius
-        // is no controller parameter (the source names its BlendEffectMode swapped, the tint layer reads as
-        // Luminosity there):
-        // https://github.com/microsoft/microsoft-ui-xaml/blob/6aed8d97fdecfe9b19d70c36bd1dacd9c6add7c1/dev/Materials/Acrylic/AcrylicBrush.cpp
+        // TintOpacity:
+        // - the tint blend carries hue and saturation only, so a gray tint leaves every gray value alone and only takes
+        //   the color out of what shows through
+        // - set so a flat colored backdrop comes through as saturated as in the native flyouts; a small spot still
+        //   shows brighter there, since their blur is wider and the radius is no controller parameter
+        // - the source names its BlendEffectMode swapped, the tint layer reads as Luminosity there:
+        //   https://github.com/microsoft/microsoft-ui-xaml/blob/6aed8d97fdecfe9b19d70c36bd1dacd9c6add7c1/dev/Materials/Acrylic/AcrylicBrush.cpp
         //
         // tints are the Fluent acrylic base tones, AcrylicBackgroundFillColorBaseBrush, not pre-compensated (the
         // render shift applies once to the finished composite):
@@ -40,8 +41,10 @@ namespace FluentSensors.Common.UI
         public static Color ResolveTintColor(bool useAccentColor, Color customColor) =>
             useAccentColor ? (Color)Application.Current.Resources["SystemAccentColor"] : customColor;
 
-        // system acrylic takes the preset of the theme, custom acrylic the users values; the fallback (what shows with
-        // Windows transparency off) is the preset tint, which is the plain window color, or the users tint
+        // sets the acrylic values of a material on the controller:
+        // - system acrylic: the preset of the theme; its fallback (what shows with Windows transparency off) is the
+        //   preset tint, the plain window color
+        // - custom acrylic: the users values, with the users tint as the fallback
         public static void Configure(
             DesktopAcrylicController controller, BackdropMaterial material, bool isLight,
             Color tintColor, float tintOpacity, float luminosityOpacity)

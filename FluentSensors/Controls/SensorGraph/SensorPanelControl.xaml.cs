@@ -19,8 +19,8 @@ namespace FluentSensors.Controls.SensorGraph
     // the sensor panel:
     // composable chrome around a SensorGraphControl; every optional piece (title row, status row, y-axis and threshold
     // controls, tap actions) is its own property, set in XAML in any combination
-    // GraphTapAction and ButtonTapAction pick what a tap on the graph or the status row button does; once either is
-    // ShowFlyout, the threshold flyout badge replaces the button control panel
+    // - GraphTapAction and ButtonTapAction pick what a tap on the graph or the status row button does
+    // - once either is ShowFlyout, the threshold flyout badge replaces the button control panel
     public sealed partial class SensorPanelControl : UserControl
     {
         // === fields ===
@@ -426,8 +426,8 @@ namespace FluentSensors.Controls.SensorGraph
                 typeof(SensorPanelControl),
                 new PropertyMetadata(true, OnCardBackgroundVisibilityChanged));
 
-        // the CardBackgroundOverride x:Bind does not re-run when this changes after load (like
-        // the theme in the constructor)
+        // re-runs the bindings: the CardBackgroundOverride x:Bind does not re-run on its own when this changes after
+        // load (like the theme in the constructor)
         private static void OnCardBackgroundVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is SensorPanelControl panel) panel.Bindings.Update();
@@ -493,10 +493,10 @@ namespace FluentSensors.Controls.SensorGraph
             // another sensor brings its own panel state, shown as is
             if (e.Property == ViewModelProperty) panel.ApplyControlPanelState(animate: false);
 
-            // --- workaround: x:Bind function bindings only track the arguments own path, not what
-            // the function body reads ---
-            // problem: the GetXOrPlaceholder functions take ViewModel itself (to survive a null one), so x:Bind reruns
-            // them only when ViewModel is swapped, never when its values change on every tick
+            // --- workaround: x:Bind function bindings track only their argument path ---
+            // problem: a function binding never sees what the function body reads; the GetXOrPlaceholder functions take
+            // ViewModel itself (to survive a null one), so x:Bind reruns them only when ViewModel is swapped, never when
+            // its values change on every tick
             // fix: Bindings.Update() on the ViewModels PropertyChanged; the old one is unsubscribed, so a switched-away
             // sensor does not keep this control alive (and a panel off the tree listens to none, see SubscribeToViewModel)
             if (e.Property == ViewModelProperty)
@@ -572,7 +572,7 @@ namespace FluentSensors.Controls.SensorGraph
         // the function and leaves the target at its default (confirmed platform bug):
         // https://github.com/microsoft/microsoft-ui-xaml/issues/2166
         // fix: pass ViewModel itself and navigate null-safe inside the method
-        // with its unit, "1.5 GB/s"
+        // (this one: the y-max with its unit, "1.5 GB/s", or the placeholder)
         private string GetYMaxOrPlaceholder(SensorGraphViewModel viewModel)
         {
             string text = viewModel?.ActualYMaxText;
@@ -733,8 +733,8 @@ namespace FluentSensors.Controls.SensorGraph
 
         private void OnSensorTypeColorsChanged() => Bindings.Update();
 
-        // refreshes the bindings of the panel when the ViewModel changes, see the workaround in OnOverrideChanged
-        // every tick, several times; skipped while the graph is gated off, nobody sees the panel then
+        // refreshes the bindings of the panel when the ViewModel changes, see the workaround in OnOverrideChanged;
+        // runs every tick, several times, and is skipped while the graph is gated off, since nobody sees the panel then
         private void OnViewModelPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(SensorGraphViewModel.ControlPanelVisibility))
@@ -785,8 +785,8 @@ namespace FluentSensors.Controls.SensorGraph
             SwitchCandidateComboBox.IsDropDownOpen = true;
         }
 
-        // the closing combobox takes the focus, invisible but still under the arrow keys; queued after that, the focus
-        // goes back to the switch button
+        // the closing combobox takes the focus, invisible but still under the arrow keys;
+        // queued after that, the focus goes back to the switch button
         private void SwitchCandidateComboBox_DropDownClosed(object sender, object e)
         {
             DispatcherQueue.TryEnqueue(() =>

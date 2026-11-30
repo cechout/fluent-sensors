@@ -12,12 +12,12 @@ using FluentSensors.Common.UI.Icons;
 namespace FluentSensors.Common.UI
 {
     // the source icon:
-    // A small icon behind a sensor title that says who measured the value, LibreHardwareMonitor or Windows
+    // a small icon behind a sensor title that says who measured the value, LibreHardwareMonitor or Windows
     // the two marks are drawn in AppIcons
     public static class SensorSourceIcon
     {
-        // every Path that got a sensor, so a switched setting reaches the ones on screen; weak, panels come and go,
-        // and from every window thread
+        // every Path that got a sensor, so a switched setting reaches the ones on screen;
+        // held weakly, since panels come and go, and from every window thread
         private static readonly List<WeakReference<Path>> _paths = new();
         private static readonly object _pathsLock = new();
         private const int PruneEvery = 256;
@@ -49,7 +49,7 @@ namespace FluentSensors.Common.UI
                 }
             }
 
-            // each on the thread of its window
+            // each Path is updated on the thread of its window
             foreach (var path in paths)
             {
                 path.DispatcherQueue?.TryEnqueue(() => Apply(path));
@@ -61,7 +61,8 @@ namespace FluentSensors.Common.UI
 
         // on a Path: the sensor whose source it draws; the Path gets a geometry of its own, and collapses without a
         // sensor or while the icon of its source is switched off (the panel around it drops the gap then);
-        // Not a binding on Path.Data: x:Bind evaluates one expression once for all its targets, and a geometry that
+        //
+        // not a binding on Path.Data: x:Bind evaluates one expression once for all its targets, and a geometry that
         // sits in one Path already makes the next Path throw (E_INVALIDARG)
         public static readonly DependencyProperty SensorIdProperty =
             DependencyProperty.RegisterAttached(

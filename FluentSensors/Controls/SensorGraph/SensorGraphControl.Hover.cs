@@ -21,8 +21,8 @@ namespace FluentSensors.Controls.SensorGraph
             UpdateHoverAtPointer();
         }
 
-        // the hover readout at the pointer: the marked point and its value label, hidden outside the data
-        // on pointer move and on every new point under a resting pointer, so the value keeps tracking
+        // the hover readout at the pointer: the marked point and its value label, hidden outside the data;
+        // runs on pointer move and on every new point under a resting pointer, so the value keeps tracking
         private void UpdateHoverAtPointer()
         {
             // before its first measure the chart has no axes to scale with and throws; a flyout can open under the pointer
@@ -84,12 +84,12 @@ namespace FluentSensors.Controls.SensorGraph
             Canvas.SetTop(CurrentValueLabelBorder, labelY - 14);
         }
 
-        // also on invalid data
         private void OnChartPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
         {
             HideHoverElements();
         }
 
+        // on pointer exit, and wherever there is no valid point under the pointer
         private void HideHoverElements()
         {
             _isPointerOverChart = false;

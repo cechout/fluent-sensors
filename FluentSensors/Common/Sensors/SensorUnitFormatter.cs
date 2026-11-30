@@ -164,8 +164,9 @@ namespace FluentSensors.Common.Sensors
         }
 
         // a raw value in its display unit: the unit chosen for its category, or with Auto the largest unit that
-        // keeps it at 1 or above (MHz to GHz, MB/s to KB/s); callers wanting the bare number come here too, the
-        // decision lives only here
+        // keeps it at 1 or above (MHz to GHz, MB/s to KB/s);
+        //
+        // callers that want the bare number come here too, so the decision lives only here
         public static (double Value, string Unit) Scale(double value, string sensorType)
         {
             var (ladder, prefix) = GetLadder(sensorType);
