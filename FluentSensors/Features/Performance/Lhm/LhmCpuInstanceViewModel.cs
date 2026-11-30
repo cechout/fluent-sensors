@@ -147,7 +147,7 @@ namespace FluentSensors.Features.Performance.Lhm
         // name-based fact, unlike a P/E label)
         public ObservableCollection<LhmCpuCoreViewModel> CoresWithThreads { get; }
 
-        // without the suffix
+        // physical cores whose Load sensor has no "Thread #" suffix
         public ObservableCollection<LhmCpuCoreViewModel> CoresWithoutThreads { get; }
 
         // a group with at least one core shows its section

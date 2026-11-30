@@ -92,8 +92,9 @@ namespace FluentSensors.Features.Performance.Lhm
             drive.Detach();
         }
 
-        // once after the first sensor batch, per category: without a saved choice the IsDefault candidate beats
-        // discovery order; with nothing active, the first candidate
+        // once after the first sensor batch, per category:
+        // - without a saved choice the IsDefault candidate beats discovery order
+        // - with nothing active, the first candidate is taken
         private static void ApplyCategoryFallbacks(LhmStorageInstanceViewModel drive)
         {
             ActivateDefault(drive.HardwareName, "TotalActivity", drive.TotalActivityOptions, () => drive.TotalActivity, drive.SetTotalActivityWithoutPersisting);
@@ -221,7 +222,8 @@ namespace FluentSensors.Features.Performance.Lhm
             }
         }
 
-        // guard like RegisterCategoryCandidate; the label is the LHM sensor name
+        // a fixed reading as a fact of the info panel, guarded against a rerun like RegisterCategoryCandidate; the
+        // label is the LHM sensor name
         private static void AttachFact(LhmStorageInstanceViewModel drive, LhmSensorEntry entry)
         {
             if (drive.TemperatureLimitFacts.Any(f => f.Name == entry.Name)) return;
@@ -238,8 +240,8 @@ namespace FluentSensors.Features.Performance.Lhm
 
         // adds a candidate, active when nothing is yet and it is the saved choice (or none was saved, first found;
         // ApplyCategoryFallbacks corrects to the flagged default)
-        // guard; OnSensorDiscovered can rerun for a registered sensor (instance.Sensors.CollectionChanged), which
-        // must not add a second candidate
+        // guarded, since OnSensorDiscovered can rerun for a registered sensor (instance.Sensors.CollectionChanged),
+        // which must not add a second candidate
         private void RegisterCategoryCandidate(
             LhmStorageInstanceViewModel drive,
             string category,

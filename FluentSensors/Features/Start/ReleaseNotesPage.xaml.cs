@@ -64,7 +64,7 @@ namespace FluentSensors.Features.Start
             string body = MarkdownRenderer.ExtractLeadingImage(release.Notes, out _);
             body = MarkdownRenderer.DropSections(body);
 
-            // the changelog line too, it has its own row
+            // the changelog line leaves the body too, it has its own row
             body = MarkdownRenderer.ExtractChangelogLink(body, out string changelogUrl);
 
             if (string.IsNullOrWhiteSpace(body))

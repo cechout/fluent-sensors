@@ -47,7 +47,7 @@ namespace FluentSensors.Features.Performance
             // detached, this lives for the session
             SettingsService.Instance.HardwareIconColorsChanged += RefreshNavItemIconBrushes;
 
-            // no value, any range; all pickers re-read
+            // the event carries no value and covers any range; all pickers re-read
             SettingsService.Instance.PerformanceGraphTimeSpanChanged += () =>
             {
                 OnPropertyChanged(nameof(StandardGraphTimeSpanSeconds));
@@ -239,7 +239,8 @@ namespace FluentSensors.Features.Performance
         private double _infoPanelMinWidth;
         private double _infoPanelMaxWidth = double.PositiveInfinity;
 
-        // a maximum below the minimum (a narrow page) falls back to the minimum
+        // takes the panel width limits from PerformancePage; a maximum below the minimum (a narrow page) falls back to
+        // the minimum
         public void SetSidePanelLimits(double navSidebarMinWidth, double navSidebarMaxWidth, double infoPanelMinWidth, double infoPanelMaxWidth)
         {
             _navSidebarMinWidth = navSidebarMinWidth;
@@ -305,7 +306,7 @@ namespace FluentSensors.Features.Performance
             return null;
         }
 
-        // public; the page owns the applied theme
+        // re-resolves the sidebar icon brushes; public, since the page owns the applied theme
         public void RefreshNavItemIconBrushes()
         {
             foreach (var item in NavItems)

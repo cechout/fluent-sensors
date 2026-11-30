@@ -29,16 +29,16 @@ namespace FluentSensors.Features.Settings
 {
     public sealed partial class SettingsPage : Page
     {
-        // keeps the handlers quiet during initialization
+        // true while the page restores its controls, so the handlers write nothing back
         private bool _isLoading = true;
 
-        // while this page writes a status readout setting itself, see OnStatusReadoutChanged
+        // true while this page writes a status readout setting itself, see OnStatusReadoutChanged
         private bool _isWritingStatusReadout;
 
         // the gear button of the taskbar flyout asked for the taskbar section before the page was loaded
         private bool _isTaskbarSectionScrollPending;
 
-        // the same for the widgets board section, from the link on the board widget
+        // the widgets board section was asked for the same way, from the link on the board widget
         private bool _isWidgetBoardSectionScrollPending;
 
         // the hardware names the LHM expander lists right now, in order; see RebuildEngineHardwareCards
@@ -75,7 +75,8 @@ namespace FluentSensors.Features.Settings
             RestoreTaskbarTextSelection();
             RestoreHardwareIconColorsSelection();
 
-            // the time range lists the pickers share; from code, the restores below run before x:Bind would
+            // the time range lists the pickers share, set from code, since the restores below run before x:Bind would
+            // set them
             TaskbarGraphTimeSpanComboBox.ItemsSource = GraphTimeRanges.Taskbar;
             TaskbarFlyoutGraphTimeSpanComboBox.ItemsSource = GraphTimeRanges.Taskbar;
             WidgetBoardGraphTimeSpanComboBox.ItemsSource = GraphTimeRanges.Widget;
@@ -137,7 +138,8 @@ namespace FluentSensors.Features.Settings
 
         // === page lifecycle ===
 
-        // the title bar toggle writes the same master setting, so the controls can go stale in the navigation cache
+        // subscribes to the writes from outside this page and re-reads what can change while the page sits in the
+        // navigation cache; the title bar toggle, for one, writes the same master setting
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
             SettingsService.Instance.StatusReadoutChanged += OnStatusReadoutChanged;
@@ -187,7 +189,8 @@ namespace FluentSensors.Features.Settings
             LhmHardwareTreeService.Instance.HardwareGroups.CollectionChanged -= OnHardwareGroupsChanged;
         }
 
-        // the values of the active taskbar edge; the side cards only on the left and right edge
+        // the taskbar moved to another edge: the page shows the values of that edge; the side cards only on the left
+        // and right edge
         private void OnActiveTaskbarEdgeChanged(string edge)
         {
             TaskbarPositionText.Text = AppStrings.Get($"Settings_TaskbarEdge{edge}");
@@ -196,8 +199,8 @@ namespace FluentSensors.Features.Settings
             var sideVisibility = isVertical ? Visibility.Visible : Visibility.Collapsed;
             TaskbarSideTitleLinesCard.Visibility = sideVisibility;
 
-            // a top or bottom edge picks arrangement and position, a side edge its own position; the side under
-            // UpdateTaskbarLabelAlignmentVisibility
+            // a top or bottom edge picks arrangement and position, a side edge its own position;
+            // the alignment card is handled by UpdateTaskbarLabelAlignmentVisibility
             var horizontalVisibility = isVertical ? Visibility.Collapsed : Visibility.Visible;
             TaskbarLabelArrangementComboBox.Visibility = horizontalVisibility;
             TaskbarLabelPositionComboBox.Visibility = horizontalVisibility;
@@ -217,7 +220,8 @@ namespace FluentSensors.Features.Settings
             _isLoading = false;
         }
 
-        // a pick in a time range picker; (a write from here echoes back as a no-op)
+        // a time range changed, mostly from a picker in the flyout: the combo boxes follow; a write from this page
+        // echoes back as a no-op
         private void OnTimeRangesChanged()
         {
             _isLoading = true;
@@ -260,7 +264,8 @@ namespace FluentSensors.Features.Settings
             });
         }
 
-        // for writes from outside this page; a write from here echoes back and would reset the control mid handler
+        // a status readout setting changed: the controls follow a write from outside this page;
+        // a write from here is skipped (_isWritingStatusReadout), it would reset the control mid handler
         private void OnStatusReadoutChanged()
         {
             if (_isWritingStatusReadout) return;
@@ -358,8 +363,9 @@ namespace FluentSensors.Features.Settings
             UpdateLanguageRestartBar();
         }
 
-        // off while the next start runs in english anyway, so both choices can change before one restart; the
-        // unchanged setting reads the language actually in use, Default can resolve to english too
+        // the technical terms card is off while the next start runs in english anyway, so both choices can change
+        // before one restart;
+        // the unchanged setting reads the language actually in use, since Default can resolve to english too
         private void UpdateTechnicalTermsCard()
         {
             string language = AppLanguage.Normalize(SettingsService.Instance.AppLanguage);
@@ -368,7 +374,8 @@ namespace FluentSensors.Features.Settings
                 : !AppLanguage.ResolvesToEnglish(language);
         }
 
-        // open while either choice differs from what this process started with; turning a choice back closes it
+        // the restart bar is open while either choice differs from what this process started with; turning a choice
+        // back closes it
         private void UpdateLanguageRestartBar()
         {
             var settings = SettingsService.Instance;
@@ -385,7 +392,7 @@ namespace FluentSensors.Features.Settings
             LanguageRestartBar.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // flushed before the restart, the new process reads the settings before the old one exits
+        // the settings are flushed before the restart, since the new process reads them before the old one exits
         private void LanguageRestartButton_Click(object sender, RoutedEventArgs e)
         {
             PersistenceService.Instance.FlushAll();
@@ -489,7 +496,7 @@ namespace FluentSensors.Features.Settings
             EngineWindowsExpander.HeaderIcon = SensorSourceIcon.CreateIcon(isWindows: true);
         }
 
-        // built once from code, the LHM expander has only code built cards
+        // the source icon card, built once from code like every card of the LHM expander
         private CommunityToolkit.WinUI.Controls.SettingsCard GetLhmSourceIconCard()
         {
             if (_lhmSourceIconCard != null) return _lhmSourceIconCard;
@@ -567,7 +574,7 @@ namespace FluentSensors.Features.Settings
             StartMinimizedToggle.IsOn = settings.StartMinimizedToTray;
             CheckUpdatesToggle.IsOn = settings.CheckUpdatesOnStartup;
 
-            // above the early return below; the landing page has nothing to do with autostart
+            // the landing page is restored above the early return below, since it has nothing to do with autostart
             string currentStartupPage = settings.StartupPage.ToString();
             foreach (ComboBoxItem item in StartupPageComboBox.Items)
             {
@@ -665,7 +672,7 @@ namespace FluentSensors.Features.Settings
         {
             if (_isLoading) return;
 
-            // read once, the handler writes two settings
+            // the toggle state is read once, since the handler writes two settings
             bool isOn = StatusReadoutToggle.IsOn;
             _isWritingStatusReadout = true;
 
@@ -972,7 +979,7 @@ namespace FluentSensors.Features.Settings
             FillPrefixComboBox(CurrentPrefixComboBox, "Current", settings.CurrentUnitPrefix);
         }
 
-        // also on a byte / bit switch, which renames the units
+        // fills a unit combo box; also called on a byte / bit switch, which renames the units
         private void FillPrefixComboBox(ComboBox comboBox, string sensorType, UnitPrefix selected)
         {
             bool wasLoading = _isLoading;
@@ -1227,7 +1234,8 @@ namespace FluentSensors.Features.Settings
             UpdateTaskbarBackgroundMaterialCardStates();
         }
 
-        // same rule as the widget window, see UpdateBackgroundMaterialCardStates
+        // the material decides which rows apply, the same rules as the widget window, see
+        // UpdateBackgroundMaterialCardStates
         private void UpdateTaskbarBackgroundMaterialCardStates()
         {
             ApplyMaterialCardStates(SettingsService.Instance.TaskbarBackgroundMaterial,
@@ -1641,7 +1649,8 @@ namespace FluentSensors.Features.Settings
 
         // --- flyout shortcut ---
 
-        // the dialog records it, the registered one is suspended meanwhile or it would swallow the keys
+        // opens the dialog that records a new shortcut; the registered one is suspended meanwhile, or it would swallow
+        // the keys
         private async void FlyoutShortcutButton_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new FlyoutShortcutDialog(SettingsService.Instance.TaskbarFlyoutShortcut)
@@ -1831,7 +1840,7 @@ namespace FluentSensors.Features.Settings
 
             try
             {
-                // settings.json with the live state, even if nothing was saved this session
+                // settings.json is written with the live state first, even if nothing was saved this session
                 SettingsService.Instance.SaveImmediate();
                 PersistenceService.Instance.ExportBackup(path);
                 await ShowInfoDialog(AppStrings.Get("Settings_ExportSuccessTitle"), AppStrings.Get("Settings_ExportSuccessMessage"));

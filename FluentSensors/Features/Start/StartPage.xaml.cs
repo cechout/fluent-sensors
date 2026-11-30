@@ -67,7 +67,8 @@ namespace FluentSensors.Features.Start
 
         // === lifecycle ===
 
-        // the page is cached, so these two pair up exactly or a second visit subscribes twice
+        // subscribes while loaded; the page is cached, so Page_Loaded and Page_Unloaded pair up exactly or a second
+        // visit subscribes twice
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
             UpdateService.Instance.UpdateStateChanged += OnUpdateStateChanged;
@@ -76,10 +77,10 @@ namespace FluentSensors.Features.Start
             AppStatusService.Instance.StatusUpdated += OnStatusUpdated;
             this.ActualThemeChanged += OnActualThemeChanged;
 
-            // what happened while not listening
+            // catches up on what happened while not listening
             ViewModel.RefreshUpdateState();
-            // (a theme switch on the settings page happens while this page is unloaded and does not move
-            // HardwareColorMode.IsDarkTheme)
+            // the theme is re-read too: a theme switch on the settings page happens while this page is unloaded and
+            // does not move HardwareColorMode.IsDarkTheme
             HardwareColorMode.IsDarkTheme = ActualTheme == ElementTheme.Dark;
             ViewModel.RefreshIconBrushes();
             ApplyHeroImage();
@@ -106,7 +107,7 @@ namespace FluentSensors.Features.Start
             _gpuMonitor = null;
         }
 
-        // runs while loaded only; Page_Loaded catches up on return
+        // the uptime timer runs while loaded only; Page_Loaded catches up on return
         private DispatcherQueueTimer CreateUptimeTimer()
         {
             var timer = DispatcherQueue.CreateTimer();
@@ -161,7 +162,7 @@ namespace FluentSensors.Features.Start
             });
         }
 
-        // two exports, not one image for both backgrounds
+        // the header image of the applied theme; two exports, not one image for both backgrounds
         private void ApplyHeroImage()
         {
             string source = this.ActualTheme == ElementTheme.Dark ? HeroImageDark : HeroImageLight;
@@ -183,7 +184,7 @@ namespace FluentSensors.Features.Start
 
         // === user interaction ===
 
-        // the whole release history; a dialog, it carries a navigation pane and a page
+        // opens the whole release history, as a dialog that carries a navigation pane and a page
         private async void ReleaseNotesButton_Click(object sender, RoutedEventArgs e)
         {
             var dialog = new ReleaseNotesDialog
@@ -194,7 +195,10 @@ namespace FluentSensors.Features.Start
             await dialog.ShowAsync();
         }
 
-        // one button, three jobs, by service state
+        // the update button does one of three jobs, by service state:
+        // - an update: the update dialog
+        // - a skipped update: clears the skip, then the update dialog
+        // - otherwise: a check
         private async void UpdateStatusButton_Click(object sender, RoutedEventArgs e)
         {
             var service = UpdateService.Instance;
@@ -220,8 +224,8 @@ namespace FluentSensors.Features.Start
         private async void StoreReviewLink_Click(object sender, RoutedEventArgs e) =>
             await AppDistribution.OpenStoreReviewAsync();
 
-        // Launcher first, the shell as the fallback, as for the store links; (from the elevated app Launcher may not
-        // reach the settings app)
+        // opens the graphics settings of Windows: Launcher first, the shell as the fallback, as for the store links;
+        // (from the elevated app Launcher may not reach the settings app)
         private async void GraphicsSettingsLink_Click(object sender, RoutedEventArgs e)
         {
             var uri = new Uri("ms-settings:display-advancedgraphics");

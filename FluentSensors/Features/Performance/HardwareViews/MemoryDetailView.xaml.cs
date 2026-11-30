@@ -113,6 +113,7 @@ namespace FluentSensors.Features.Performance.HardwareViews
         // === private helpers ===
 
         // the third graph and its tile take room once a module reports a temperature
+        //
         // --- workaround: SensorGraphControl permanently blank after Collapsed + Unload/Reload ---
         // problem and fix: see GpuDetailView.SetLayoutActive; the panel stays in the tree and hides by a row without
         // height, Opacity and IsHitTestVisible

@@ -87,9 +87,10 @@ namespace FluentSensors.Features.Performance.Lhm
             instance.Sensors.CollectionChanged += (s, e) => OnInstanceSensorsChanged(cpu, e);
         }
 
-        // once after the first sensor batch, per category: without a saved choice the best ranked candidate
-        // beats discovery order; with nothing active (a saved choice that never showed up, an unknown vendor
-        // naming), the first candidate
+        // once after the first sensor batch, per category:
+        // - without a saved choice the best ranked candidate beats discovery order
+        // - with nothing active (a saved choice that never showed up, an unknown vendor naming), the first candidate
+        //   is taken
         private static void ApplyCategoryFallbacks(LhmCpuInstanceViewModel cpu)
         {
             ActivateDefault(cpu.HardwareName, "Load", cpu.TotalLoadOptions, () => cpu.TotalLoad, cpu.SetTotalLoadWithoutPersisting, LoadPreference);

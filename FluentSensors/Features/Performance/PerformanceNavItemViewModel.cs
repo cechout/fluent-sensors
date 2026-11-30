@@ -19,7 +19,8 @@ namespace FluentSensors.Features.Performance
         // re-derives PrimaryGraph on every instance change; the sensor does not exist yet at construction
         private readonly Func<object, SensorGraphViewModel> _getPrimaryGraph;
 
-        // re-read with it; a drive or adapter gets its model name once Windows lists it, which can be after LHM does
+        // the display name, re-read the same way; a drive or adapter gets its model name once Windows lists it, which
+        // can be after LHM does
         private readonly Func<object, string> _getDisplayName;
 
 
@@ -120,8 +121,8 @@ namespace FluentSensors.Features.Performance
 
         // === event handlers ===
 
-        // on every instance change, not per property (that needs a delegate per Kind); the
-        // setter no-ops on the same value
+        // an instance property changed: PrimaryGraph and the display name are re-read on every change, not per
+        // property (that needs a delegate per Kind); the setter no-ops on the same value
         private void OnTargetPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             var newGraph = _getPrimaryGraph(Target);

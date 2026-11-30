@@ -23,9 +23,9 @@ namespace FluentSensors.Features.Performance
         public static double CpuExtendedTimeSpanSeconds => SettingsService.Instance.PerformanceCpuExtendedGraphTimeSpanSeconds;
         public static double GpuExtendedTimeSpanSeconds => SettingsService.Instance.PerformanceGpuExtendedGraphTimeSpanSeconds;
 
-        // every SensorPanelControl under root on the setting while root is loaded
-        // right away for literal children, on Loaded for the x:Load="False" grids, on every change;
-        // an unchanged value is a no-op
+        // binds the time span of every SensorPanelControl under root to the setting while root is loaded:
+        // - right away for literal children, on Loaded for the x:Load="False" grids
+        // - again on every change; an unchanged value is a no-op
         public static void BindTimeSpan(FrameworkElement root, PerformanceGraphKind kind)
         {
             bool isSubscribed = false;

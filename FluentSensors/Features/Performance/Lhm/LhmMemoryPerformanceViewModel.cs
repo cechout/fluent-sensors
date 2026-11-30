@@ -201,11 +201,12 @@ namespace FluentSensors.Features.Performance.Lhm
             }
         }
 
-        // every module card gets the same fact labels, the ones any module reports; a card whose module LHM does not
-        // reach shows "-" for each
-        // the thermal limits share one fact, the way the voltages of a module do; a timing keeps the short name of its
-        // sensor ("tAA"), the info popup explains them
-        // only the timings of PanelTimingNames get a fact; the sensors page has all of them
+        // rebuilds the fact labels of the module cards:
+        // - every card gets the same labels, the ones any module reports; a card whose module LHM does not reach shows
+        //   "-" for each
+        // - the thermal limits share one fact, the way the voltages of a module do
+        // - a timing keeps the short name of its sensor ("tAA"), the info popup explains them; only the timings of
+        //   PanelTimingNames get a fact, the sensors page has all of them
         private void RebuildModuleFacts(LhmMemoryInstanceViewModel memory)
         {
             var sensors = _moduleInstances.SelectMany(instance => instance.Sensors).ToList();

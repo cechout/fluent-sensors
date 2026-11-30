@@ -131,7 +131,7 @@ namespace FluentSensors.Features.Performance
             }
         }
 
-        // sidebar selection, one handler for every item; the DataContext names the item
+        // a click on a sidebar item, one handler for every item; the DataContext names the item;
         // a ToggleButton flips its own IsChecked on click, so the already selected item would uncheck; forcing it back
         // makes the sidebar a radio selection
         private void NavItem_Click(object sender, RoutedEventArgs e)
@@ -178,7 +178,7 @@ namespace FluentSensors.Features.Performance
                 UpdateSidePanelLayout();
             }
 
-            // narrow-width exclusivity
+            // the sidebar opened or closed: while narrow, an open sidebar closes the info panel
             else if (e.PropertyName == nameof(PerformanceViewModel.IsNavSidebarVisible))
             {
                 if (_isNarrow && ViewModel.IsNavSidebarVisible && ViewModel.IsInfoPanelVisible)
@@ -313,7 +313,7 @@ namespace FluentSensors.Features.Performance
                 _currentDetailView.IsHitTestVisible = false;
                 SetKeyboardReachable(_currentDetailView, false);
 
-                // hidden; its graphs stop rendering
+                // the view shown before is hidden and its graphs stop rendering
                 SensorGraphRenderingGate.SetActive(_currentDetailView, false);
             }
 
@@ -323,7 +323,8 @@ namespace FluentSensors.Features.Performance
 
             _currentDetailView = view;
 
-            // only while the page is on screen; otherwise UpdatePageRenderingState wakes it on return
+            // the new view renders only while the page is on screen; otherwise UpdatePageRenderingState wakes it on
+            // return
             if (_isPageRenderingActive) ActivateCurrentDetailViewRendering();
 
             view.Opacity = 1;
@@ -338,8 +339,8 @@ namespace FluentSensors.Features.Performance
             if (view is Control control) control.IsEnabled = reachable;
         }
 
-        // navigation and window visibility into one rendering state; only the redraw pauses, SensorData keeps filling,
-        // so a return shows the continuous history
+        // combines navigation and window visibility into one rendering state; only the redraw pauses, SensorData keeps
+        // filling, so a return shows the continuous history
         private void UpdatePageRenderingState()
         {
             bool active = _isNavigatedToPage && _isWindowVisible;
@@ -467,7 +468,7 @@ namespace FluentSensors.Features.Performance
         // (the limits stop the splitter mid drag)
         private void UpdateSidePanelLayout()
         {
-            // not laid out yet; ContentGrid_SizeChanged comes back
+            // a page not laid out yet waits for ContentGrid_SizeChanged to call again
             double pageWidth = ContentGrid.ActualWidth;
             if (pageWidth <= 0) return;
 

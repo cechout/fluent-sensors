@@ -259,7 +259,8 @@ namespace FluentSensors.Features.Sensors
             };
         }
 
-        // the saved selection, hidden state and threshold stay in their services
+        // a sensor LHM deactivated: its row leaves; the saved selection, hidden state and threshold stay in their
+        // services
         private void OnSensorRemoved(HardwareGroupViewModel group, LhmSensorEntry entry)
         {
             // a group whose hardware left in the meantime
@@ -275,7 +276,7 @@ namespace FluentSensors.Features.Sensors
             QueueSensorAvailabilityChanged();
         }
 
-        // a group hidden-state change into the aggregate
+        // a change of HasHiddenSensors in one group is raised again for the aggregate of the page
         private void Group_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(HardwareGroupViewModel.HasHiddenSensors))
@@ -349,7 +350,8 @@ namespace FluentSensors.Features.Sensors
             QueueSensorAvailabilityChanged();
         }
 
-        // once per burst; a device brings its sensors together, and a window re-resolves all of them at once
+        // raises SensorAvailabilityChanged once per burst; a device brings its sensors together, and a window
+        // re-resolves all of them at once
         private void QueueSensorAvailabilityChanged()
         {
             if (_isAvailabilityChangeQueued) return;

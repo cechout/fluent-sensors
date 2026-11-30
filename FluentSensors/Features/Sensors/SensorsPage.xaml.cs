@@ -132,7 +132,7 @@ namespace FluentSensors.Features.Sensors
             // opens or reconfigures the widget with the checked sensors; (persisted on every toggle already)
             var selectedSensors = ViewModel.CheckedSensorsInSavedOrder();
 
-            // nothing selected: the info bar
+            // nothing selected: the info bar says so instead
             if (selectedSensors.Count == 0)
             {
                 _infoBarTicket++;
@@ -191,7 +191,7 @@ namespace FluentSensors.Features.Sensors
                 .Where(sensor => sensor.IsSelected)
                 .ToList();
 
-            // nothing selected: the info bar
+            // nothing selected: the info bar says so instead
             if (selectedSensors.Count == 0)
             {
                 _infoBarTicket++;
@@ -216,7 +216,7 @@ namespace FluentSensors.Features.Sensors
             // opens or reconfigures the taskbar widget with the checked sensors
             var selectedSensors = ViewModel.CheckedSensorsInSavedOrder();
 
-            // nothing selected: the info bar
+            // nothing selected: the info bar says so instead
             if (selectedSensors.Count == 0)
             {
                 _infoBarTicket++;
@@ -344,7 +344,7 @@ namespace FluentSensors.Features.Sensors
 
             if (target == null) return;
 
-            // at Low priority, after the expanders laid out at their new height
+            // the scroll runs at Low priority, after the expanders laid out at their new height
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ScrollToGroup(target));
         }
 
@@ -482,7 +482,8 @@ namespace FluentSensors.Features.Sensors
         {
             UpdateInfoBarClip();
 
-            // NavigationCacheMode keeps this page, Loaded fires on every reattach; subscribed once
+            // the clip handlers are subscribed once: NavigationCacheMode keeps this page, and Loaded fires on every
+            // reattach
             if (_infoBarClipHandlersAttached) return;
             _infoBarClipHandlersAttached = true;
 
@@ -529,7 +530,7 @@ namespace FluentSensors.Features.Sensors
 
         // === command bar overflow handling ===
 
-        // once the command bar is ready; the forced overflow set and the first build
+        // the command bar is ready: builds the forced overflow set and the first split
         private void SensorListCommandBar_Loaded(object sender, RoutedEventArgs e)
         {
             _forcedOverflowElements = new HashSet<ICommandBarElement>
@@ -541,8 +542,9 @@ namespace FluentSensors.Features.Sensors
             RebuildCommandBarOverflow();
         }
 
+        // rebuilds the bar from the priority order of the active profile:
         // an AppBarButton outside the bar reports another ActualWidth (DefaultLabelPosition only applies to its
-        // children), so every element goes in as primary first and the split follows one tick later
+        // children), so every element goes in as primary first and the split follows one tick later;
         // animated, the bar stays hidden through that in between state and slides in once the split is done
         private void RebuildCommandBarOverflow(bool animate = false)
         {
@@ -646,8 +648,9 @@ namespace FluentSensors.Features.Sensors
             sb.Begin();
         }
 
-        // with the commit button of the active profile; an open window gets it as an update button, the taskbar widget
-        // as its update and close pair with a separator behind (it has no close of its own)
+        // the bar elements in priority order, with the commit button of the active profile; an open window gets it as
+        // an update button, the taskbar widget as its update and close pair with a separator behind (it has no close
+        // of its own)
         private ICommandBarElement[] BuildCommandBarPriorityOrder()
         {
             PinToWidgetButton.Label = AppStrings.Get(ViewModel.IsWidgetOpen ? "Sensors_UpdateWidget" : "Sensors_PinToWidget");
@@ -702,7 +705,7 @@ namespace FluentSensors.Features.Sensors
             }
         }
 
-        // every button once, while still visible with its label
+        // caches the width of every button once, while it is still visible with its label
         private void CacheCommandBarButtonWidths()
         {
             foreach (var element in _commandBarPriorityOrder)
@@ -731,7 +734,7 @@ namespace FluentSensors.Features.Sensors
 
             double totalWidth = fittableUnits.Sum(unit => unit.Sum(element => _commandBarButtonWidths.GetValueOrDefault(element, 40)));
 
-            // the overflow button, for an overflow or a forced element
+            // the overflow button is needed for an overflow or a forced element
             bool needsOverflowButton = totalWidth > availableWidth || _forcedOverflowElements.Count > 0;
             double budget = needsOverflowButton
                 ? availableWidth - OverflowButtonReservedWidth
@@ -753,7 +756,7 @@ namespace FluentSensors.Features.Sensors
                 runningWidth += unitWidth;
             }
 
-            // unchanged split
+            // an unchanged split rebuilds nothing
             if (fittableOverflowStartUnitIndex == _commandBarOverflowStartIndex)
             {
                 return;

@@ -93,10 +93,10 @@ namespace FluentSensors
         // profile a caller asked for while the splash was still running; applied once the sensor page exists
         private SensorSelectionProfile? _pendingSensorProfile = null;
 
-        // the same for a hardware group request
+        // a hardware group request from the splash, held the same way
         private IReadOnlyList<string> _pendingSensorHardware = null;
 
-        // and for the taskbar settings, from the gear button of the taskbar flyout
+        // a taskbar settings request from the splash, from the gear button of the taskbar flyout
         private bool _isTaskbarSettingsPending = false;
         private bool _isWidgetBoardSettingsPending = false;
 
@@ -347,7 +347,7 @@ namespace FluentSensors
 
             LoadingStatusText.Text = AppStrings.Get("Main_LoadingReady");
 
-            // manually close navigation pane
+            // the navigation pane is closed by hand before the reveal
             this.DispatcherQueue.TryEnqueue(() =>
             {
                 MainNavigationView.IsPaneOpen = false;
@@ -445,7 +445,7 @@ namespace FluentSensors
             }
         }
 
-        // the same for the taskbar widget and the taskbar profile
+        // reopens the taskbar widget with the pinned sensors of the taskbar profile, the same way
         private void TryRestoreTaskbarWidgetWindow()
         {
             var taskbarState = WindowStateService.Instance.GetState("TaskbarWidget");
@@ -565,7 +565,7 @@ namespace FluentSensors
             this.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, RefreshTitleBarLayout);
         }
 
-        // the pill can appear mid-session, so the passthrough rects are recomputed
+        // an update state change: the pill can appear mid-session, so the passthrough rects are recomputed
         private void OnUpdateStateChanged()
         {
             var service = UpdateService.Instance;
@@ -634,8 +634,8 @@ namespace FluentSensors
             };
         }
 
-        // reaches XAML only; the tray context menu is a native win32 menu rebuilt by H.NotifyIcon (PopupMenu mode),
-        // and 2.4.1 has no theme option for it
+        // the theme of the tray icon; it reaches XAML only, the tray context menu is a native win32 menu rebuilt by
+        // H.NotifyIcon (PopupMenu mode), and 2.4.1 has no theme option for it
         private void ApplyTrayIconTheme(string themeTag)
         {
             var targetTheme = themeTag switch
@@ -817,8 +817,8 @@ namespace FluentSensors
             }
         }
 
-        // closing with MinimizeToTray on and starting with StartMinimizedToTray on; (sets _isDashboardClosed, which
-        // the tray restore path checks)
+        // hides the main window to the tray, on a close with MinimizeToTray on and on a start with StartMinimizedToTray
+        // on; (sets _isDashboardClosed, which the tray restore path checks)
         private void HideToTray()
         {
             _isDashboardClosed = true;
@@ -837,7 +837,7 @@ namespace FluentSensors
         }
 
         // only a launch by the autostart task starts hidden (it marks its launches with an argument); opening the app
-        // yourself always shows the window
+        // by hand always shows the window
         private static bool StartsHiddenInTray() =>
             SettingsService.Instance.StartMinimizedToTray && WinAutostartService.StartedByTask;
 
@@ -925,7 +925,7 @@ namespace FluentSensors
             }
         }
 
-        // the same for the widgets board section, from the link on the board widget
+        // the settings page on its widgets board section, from the link on the board widget
         public void OpenWidgetBoardSettings()
         {
             OpenDashboard();
@@ -1005,7 +1005,7 @@ namespace FluentSensors
         }
 
         // controlled tear-down for paths that bypass the normal closing (a settings reset or import restart)
-
+        //
         // --- workaround: second instance survives an automatic restart ---
         // problem: Application.Current.Exit() does not reliably end the process while no window is active; the
         // settings import restart hits that state and left two full instances running:
@@ -1019,6 +1019,7 @@ namespace FluentSensors
             // problem: HardwareMonitorService.Cleanup() -> Computer.Close() can hang indefinitely while the restarted
             // process races for the same kernel driver handle; no public issue found
             // fix: skip Cleanup() on this path, the OS releases the driver handle once the process is gone
+            //
             // FlushAll before Kill() is the last point state can reach disk; no SaveWindowState(), so a window state
             // reset is not overwritten on the way out
             PersistenceService.Instance.FlushAll();

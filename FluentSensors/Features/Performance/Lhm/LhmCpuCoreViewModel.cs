@@ -12,8 +12,8 @@ namespace FluentSensors.Features.Performance.Lhm
     // one cpu core:
     // a physical core with its threads (1 without SMT) and its Temperature and Clock graphs once
     // LhmCpuInstanceViewModel matched them
-    // TemperatureLabel and ClockLabel keep the raw LHM label ("P-Core", "E-Core"), which Load names lack; two fields,
-    // the families could disagree, not displayed yet
+    // TemperatureLabel and ClockLabel keep the raw LHM label ("P-Core", "E-Core"), which Load names lack;
+    // two fields, since the families could disagree; neither is displayed yet
     public class LhmCpuCoreViewModel : INotifyPropertyChanged
     {
         // === constructor ===
