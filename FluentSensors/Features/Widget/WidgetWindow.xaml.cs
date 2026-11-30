@@ -247,7 +247,8 @@ namespace FluentSensors.Features.Widget
             }
         }
 
-        // the saved selection that exists right now, in the order the sensor order setting picks
+        // shows the part of the saved selection that exists right now, in the order the sensor order setting picks; a
+        // no-op when that is what the widget shows already, or when none of it exists
         private void ShowAvailableSensors()
         {
             var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, Index));
@@ -479,8 +480,8 @@ namespace FluentSensors.Features.Widget
                 () => TitleBarPassthrough.Apply(this, CustomTitleBar, ZOrderButton, MoreButton));
         }
 
-        // the sort toggle only with the custom sensor order; off, the graphs go back to the hardware order at once and
-        // the saved order stays for the next time it is on
+        // a switch of the sensor order setting: the sort toggle shows only with the custom order, and the graphs take the
+        // saved or the hardware order at once; the saved order stays for the next time it is on
         private void OnWidgetCustomSensorOrderChanged(bool isCustom)
         {
             this.DispatcherQueue.TryEnqueue(() =>
@@ -497,7 +498,9 @@ namespace FluentSensors.Features.Widget
             SortToggleButton.Visibility = isCustom ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // off the subtle bar button, on the native toggle style (an accent button), like the taskbar flyout
+        // the style follows the toggle state, like the taskbar flyout:
+        // - off: SubtleBarToggleButtonStyle, in the secondary text color of the other bar buttons
+        // - on: DefaultToggleButtonStyle, the native accent toggle
         private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
         {
             bool isOn = SortToggleButton.IsChecked == true;
@@ -505,8 +508,8 @@ namespace FluentSensors.Features.Widget
             _graphReorder.IsEnabled = isOn;
         }
 
-        // saved first, so the widget shows the saved list; the graphs take their new places at once, which the drag
-        // needs before it drops its offsets
+        // a graph was sorted: the new order is saved first, since the widget shows the saved list; Reconfigure then gives
+        // the graphs their new places at once, which the drag needs before it drops its offsets
         private void GraphReorder_Reordered(int from, int to)
         {
             var order = ViewModel.InDisplayOrder().Select(graph => graph.SensorId).ToList();

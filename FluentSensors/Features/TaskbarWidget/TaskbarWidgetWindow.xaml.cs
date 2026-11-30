@@ -386,9 +386,11 @@ namespace FluentSensors.Features.TaskbarWidget
             ShowWithSensors(sensors);
         }
 
-        // rebuilds the content and resizes the widget on the taskbar; a pure reorder (the same sensors) only slides the
-        // slots into their new places, here and on every follower: length and flyout height stay, and placing the flyout
-        // again redraws every graph in it; no graph is rebuilt for it, see IDisplayOrdered
+        // a new sensor set for the taskbar widget:
+        // - sensors added or removed: the content is rebuilt and the widget resized on the taskbar
+        // - a pure reorder (the same sensors): the slots only slide into their new places, here and on every follower;
+        //   length and flyout height stay, since placing the flyout again would redraw every graph in it
+        // no graph is rebuilt for a reorder, see IDisplayOrdered
         public void ReconfigureFor(List<SensorRowViewModel> selectedSensors)
         {
             var newIds = selectedSensors.Select(s => s.Id).ToList();
@@ -406,7 +408,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
             ViewModel.Reconfigure(selectedSensors);
 
-            // the graphs keep their containers and only take new places
+            // every slots panel and the flyout arrange their graphs at the new places; the graphs keep their containers
             foreach (var window in _followers.Prepend(this))
             {
                 window.SlotsItemsControl.RefreshDisplayOrder();
@@ -950,8 +952,8 @@ namespace FluentSensors.Features.TaskbarWidget
             visual.Opacity = 1.0f;
         }
 
-        // the saved order or the hardware order, slid into place like a sort; the flyout picks up its sort toggle when it
-        // opens next
+        // a switch of the sensor order setting: the taskbar graphs slide into the saved or the hardware order like after
+        // a sort; the flyout picks up its sort toggle when it opens next
         private void OnTaskbarCustomSensorOrderChanged(bool isCustom)
         {
             this.DispatcherQueue.TryEnqueue(() =>

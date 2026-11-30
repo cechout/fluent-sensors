@@ -11,8 +11,10 @@ using System.Linq;
 namespace FluentSensors.Controls
 {
     // an ItemsControl over IDisplayOrdered items, shown by a stretch panel:
-    // tab and screen readers follow the shown order; both follow the list order otherwise, and the list keeps the
-    // order the items joined in
+    // the list keeps the order the items joined in and the panel shows them by their place; without this control, tab
+    // and screen readers would still follow the list order
+    // - tab: LosingFocus and GettingFocus redirect a tab out of or into the list to the item shown next
+    // - screen readers: the automation peer hands out the item peers by place
     public partial class DisplayOrderedItemsControl : ItemsControl
     {
         // === constructor ===
@@ -27,7 +29,8 @@ namespace FluentSensors.Controls
 
         // === public api ===
 
-        // after the places changed: the panel arranges the items anew, a screen reader reads them anew
+        // call after the places changed: the panel arranges the items anew, and UI Automation hears that the children
+        // were reordered
         public void RefreshDisplayOrder()
         {
             ItemsPanelRoot?.InvalidateArrange();

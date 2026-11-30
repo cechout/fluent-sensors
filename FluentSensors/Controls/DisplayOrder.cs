@@ -6,14 +6,17 @@ using System.Linq;
 
 namespace FluentSensors.Controls
 {
-    // an item that names its own place in a list; the list keeps the order the items joined in, and a sort only
-    // changes the places, so the stretch panels arrange the items anew and no item is rebuilt (an ItemsControl rebuilds
-    // every item that moves in its source, and a rebuilt graph is blank until it draws again)
+    // an item that names its own place in a list:
+    // - the list keeps the order the items joined in
+    // - a sort only changes the places, and the stretch panels arrange the items by them
+    // so no item is rebuilt; an ItemsControl rebuilds every item that moves in its source, and a rebuilt graph is
+    // blank until it draws again
     public interface IDisplayOrdered
     {
         int DisplayIndex { get; }
     }
 
+    // the shown order of a list of IDisplayOrdered items
     public static class DisplayOrder
     {
         // the items by their place; the source order among items without one, or with the same one

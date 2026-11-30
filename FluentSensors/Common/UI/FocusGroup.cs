@@ -11,11 +11,17 @@ using Microsoft.UI.Xaml.Media;
 namespace FluentSensors.Common.UI
 {
     // the focus group:
-    // a container as one tab stop with the arrow keys inside, like File Explorer and Task Manager; tab jumps between
-    // regions, never item by item
-    // tab and shift+tab enter at the first element and a tab inside always leaves; enforced here, since
-    // TabFocusNavigation=Once still walked SettingsExpander rows
-    // only where the controls leave the arrows alone (a slider or combo box swallows them, see ArrowNavigation)
+    // a container as one tab stop with the arrow keys inside, like File Explorer and Task Manager
+
+    // core idea:
+    // - tab jumps between regions
+    // - arrow keys move inside a region
+    // and also:
+    // - tab and shift+tab enter at the first element
+    // - a tab inside always leaves the group
+
+    // enforced here, since TabFocusNavigation=Once still walked SettingsExpander rows
+    // for regions whose controls leave the arrows alone (a slider or combo box swallows them, see ArrowNavigation)
     public static class FocusGroup
     {
         // === attached properties ===
@@ -43,7 +49,8 @@ namespace FluentSensors.Common.UI
                 group.XYFocusKeyboardNavigation = XYFocusKeyboardNavigationMode.Enabled;
                 group.GettingFocus += Group_GettingFocus;
 
-                // never a stop itself; an ItemsControl would take the entry and show no focus rectangle
+                // the group is never a stop itself; an ItemsControl group would take the tab entry and show no focus
+                // rectangle
                 if (group is Control control) control.IsTabStop = false;
             }
             else
@@ -56,7 +63,10 @@ namespace FluentSensors.Common.UI
 
         // === tab handling ===
 
-        // GettingFocus bubbles, so this sees every move into the group; only tab and shift+tab are redirected
+        // the two tab rules, on every focus move into the group (GettingFocus bubbles up from the new element):
+        // - a tab from inside goes beyond the group
+        // - a tab from outside goes to its first element
+        // arrow keys and clicks are left alone
         private static void Group_GettingFocus(UIElement sender, GettingFocusEventArgs args)
         {
             bool forward = args.Direction == FocusNavigationDirection.Next;
@@ -78,14 +88,17 @@ namespace FluentSensors.Common.UI
 
         // === tab order ===
 
-        // the next (or previous) stop outside region in visual tree order (no TabIndex anywhere), wrapping like tab
-        // a skipped region is passed over, a group entered at its first element; the items of a
-        // DisplayOrderedItemsControl in their shown order
+        // where a tab out of region goes:
+        // the next stop after it (shift+tab: before it) in visual tree order, wrapping at the window end like tab; the
+        // visual tree order is the tab order, since no TabIndex is set anywhere
+        // - a stop inside a FocusSkip region is passed over
+        // - a stop inside another group becomes the first element of that group
+        // - the items of a DisplayOrderedItemsControl count in their shown order, not their list order
         internal static DependencyObject? FindStopBeyond(DependencyObject region, bool forward)
         {
             DependencyObject from = region;
 
-            // bounded, a window of only skipped regions must not loop forever
+            // at most 32 hops: a window of nothing but skipped regions must not loop forever
             for (int hop = 0; hop < 32; hop++)
             {
                 var stop = FindNextInTree(from, forward);
@@ -106,7 +119,8 @@ namespace FluentSensors.Common.UI
             return null;
         }
 
-        // the first (or last) stop within scopes, taken in that order; a group entered at its first element
+        // where a tab into a list goes: the first stop in scopes (shift+tab: the last), with scopes in the given order;
+        // a stop inside a group becomes the first element of that group, one inside a FocusSkip region is passed over
         internal static DependencyObject? FindEntryStop(IReadOnlyList<UIElement> scopes, bool forward)
         {
             for (int i = forward ? 0 : scopes.Count - 1; i >= 0 && i < scopes.Count; i += forward ? 1 : -1)
@@ -143,7 +157,8 @@ namespace FluentSensors.Common.UI
             return root != null ? FindStopWithin(root, forward) : null;
         }
 
-        // a control precedes its children in tab order, first going forward and last going back
+        // the first stop in scope going forward, the last going back; a control comes before its children in tab
+        // order, so it is checked first going forward and last going back
         private static DependencyObject? FindStopWithin(DependencyObject scope, bool forward)
         {
             if (scope is UIElement { Visibility: Visibility.Collapsed }) return null;

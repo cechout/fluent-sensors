@@ -16,30 +16,36 @@ using Windows.UI.Core;
 namespace FluentSensors.Controls.SensorOrder
 {
     // the drag sort of an ItemsControl:
-    // while IsEnabled, the ReorderHandle in each item template shows, and an item is sorted by dragging it or with Alt
-    // plus up or down on its handle; Reordered tells the host to move its source, which it does at once
-    // an index is a place as shown: the items of an IDisplayOrdered source keep their order in the list and are
-    // shown by their DisplayIndex, so the host only changes the places and no item is rebuilt
-    // our own on pointer events: the system drag and drop does nothing in an elevated process
+    // while IsEnabled, the ReorderHandle in each item template shows, and an item is sorted by
+    // - dragging it
+    // - or with Alt plus up or down on its handle
+    // Reordered tells the host to move its source, which it does at once
+    //
+    // an index is a place as shown:
+    // the items of an IDisplayOrdered source keep their order in the list and are shown by their DisplayIndex, so the host
+    // only changes the places and no item is rebuilt
+    //
+    // the drag, our own on pointer events (the system drag and drop does nothing in an elevated process):
     // - the items move by their composition Translation only, so the layout stays as it is until the drop
-    // - the pressed item lifts, the others make room once it is dragged, the drop glides into the slot, then the source moves and every
-    //   item drops its offset in the same frame
-    // - Escape or a lost capture glides everything back
+    // - press: the item lifts
+    // - drag: the others make room
+    // - drop: the held item glides into its slot, then the source moves and every item drops its offset in the same frame
+    // - Escape or a lost capture: everything glides back
     public sealed class ReorderDragController
     {
         // === fields ===
 
         private const double DragThresholdDip = 4; // pointer travel before a press becomes a drag
-        private const float LiftScale = 1.02f; // the held item
+        private const float LiftScale = 1.02f; // scale of the held item
         private const int ShiftDurationMs = 150; // an item making room
         private const int DropDurationMs = 200; // the held item gliding into its slot, or all back on a cancel
         private const double AutoScrollBandDip = 24; // the edge of the scroll viewer that scrolls it while dragging
-        private const double AutoScrollStepDip = 8; // per pointer move inside that band
+        private const double AutoScrollStepDip = 8;
 
         private readonly ItemsControl _items;
         private bool _isEnabled;
 
-        // the press and the drag
+        // --- the press and the drag ---
         private int _pressedIndex = -1; // pressed, not dragged yet
         private uint _pressedPointerId;
         private Point _pressPoint; // in the items panel, so a scroll does not move it
@@ -59,12 +65,14 @@ namespace FluentSensors.Controls.SensorOrder
         {
             _items = items;
 
-            // handled ones too: the handle is a button and takes the press for its own pressed state
+            // registered with handledEventsToo: the handle is a Button, which marks the press handled for its pressed
+            // state, so the list would never see it otherwise
             _items.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(Items_PointerPressed), true);
             _items.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(Items_PointerMoved), true);
             _items.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(Items_PointerReleased), true);
             _items.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler(Items_PointerCaptureLost), true);
             _items.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(Items_KeyDown), true);
+            // an item that joins while the sort mode is on shows its handle too
             _items.Items.VectorChanged += (s, e) =>
             {
                 if (_isEnabled) _items.DispatcherQueue.TryEnqueue(ApplyHandles);
@@ -142,8 +150,10 @@ namespace FluentSensors.Controls.SensorOrder
             CancelPress();
         }
 
-        // the list lost its own capture (another window, a dismiss); the capture the handle gives up when the list
-        // takes it over also bubbles here and is left alone; a press that never became a drag just settles
+        // a lost pointer capture:
+        // - the list lost its own (another window, a dismiss): the drag glides back
+        // - the handle gave its up to the list at the drag start: bubbles here too and is left alone
+        // - a press that never became a drag: the item settles
         private void Items_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
         {
             if (_isDragging)
@@ -156,7 +166,8 @@ namespace FluentSensors.Controls.SensorOrder
             }
         }
 
-        // Alt plus up or down on a focused handle moves its item a step; Escape drops a running drag where it started
+        // Alt+up or Alt+down on a focused handle moves its item a step;
+        // Escape drops a running drag where it started
         private void Items_KeyDown(object sender, KeyRoutedEventArgs e)
         {
             if (!_isEnabled) return;
@@ -182,7 +193,8 @@ namespace FluentSensors.Controls.SensorOrder
             ApplyHandles();
             e.Handled = true;
 
-            // the moved item may have a new container; the keyboard focus follows it once it is laid out
+            // the keyboard focus goes to the handle of the moved item once it is laid out; a list that rebuilt the item
+            // gave it a new handle
             _items.DispatcherQueue.TryEnqueue(() => FindHandle(ContainerAt(to))?.Focus(FocusState.Keyboard));
         }
 
@@ -191,7 +203,8 @@ namespace FluentSensors.Controls.SensorOrder
 
         private Panel? Panel => _items.ItemsPanelRoot;
 
-        // the slots as laid out now; an item that is not realized counts as tall as the held one
+        // starts the drag: records every slot as laid out now and captures the pointer; an item that is not realized
+        // counts as tall as the held one; false without a container to hold
         private bool BeginDrag(Pointer pointer)
         {
             _dragFrom = _pressedIndex;
@@ -266,7 +279,7 @@ namespace FluentSensors.Controls.SensorOrder
             ShiftItems();
         }
 
-        // every item but the held one to where the order with the held one at _dragTo puts it
+        // moves every item but the held one to its place in the order with the held one at _dragTo
         private void ShiftItems()
         {
             for (int i = 0; i < _slotTops.Count; i++)
@@ -295,7 +308,8 @@ namespace FluentSensors.Controls.SensorOrder
             return 0;
         }
 
-        // glides into the target slot (or back on a cancel), then the source really moves
+        // the held item glides into the target slot (or back to its own on a cancel);
+        // FinishDrop runs once it lands
         private void EndDrag(bool commit)
         {
             _isDragging = false;
@@ -327,6 +341,7 @@ namespace FluentSensors.Controls.SensorOrder
             };
         }
 
+        // the glide landed: the host moves its source, then every offset drops
         private void FinishDrop()
         {
             _isDropping = false;
@@ -338,7 +353,8 @@ namespace FluentSensors.Controls.SensorOrder
                 _items.UpdateLayout();
             }
 
-            // in the same frame as the new layout, so no item jumps
+            // every offset drops right after the new layout, in the same frame; earlier the items would snap back to
+            // their old slots, later they would stand shifted twice
             ResetItems();
             ApplyHandles();
         }
@@ -441,15 +457,15 @@ namespace FluentSensors.Controls.SensorOrder
             return parent as T;
         }
 
-        // the item visual with Translation switched on; every time, since the list hands out new containers after a
-        // move, and a visual without it has no Translation to set or stop
+        // the visual of a container, with Translation switched on at every call: a list that reorders its source hands
+        // out new containers, and a visual without it has no Translation to set or stop
         private static Visual ItemVisual(UIElement container)
         {
             ElementCompositionPreview.SetIsTranslationEnabled(container, true);
             return ElementCompositionPreview.GetElementVisual(container);
         }
 
-        // Fluent 2 decelerate, from wherever the property stands now
+        // animates property to target on the Fluent 2 decelerate curve, from wherever it stands now
         private static void AnimateVector(Visual visual, string property, Vector3 target, int durationMs)
         {
             var compositor = visual.Compositor;
