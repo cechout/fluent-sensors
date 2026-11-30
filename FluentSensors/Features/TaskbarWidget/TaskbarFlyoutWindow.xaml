@@ -316,7 +316,7 @@
                         </Button>
                     </Grid>
 
-                    <!--  status drawer: the lhm status, opened by the arrow above  -->
+                    <!--  shelf drawer: flyout settings, opened by the arrow above  -->
                     <!--
                         (the card grows by it inside the still window, see ApplyResourcesProgress; the panel sits on the
                         bottom, so the rows above slide up off it)
@@ -325,13 +325,45 @@
                         x:Name="ResourcesDrawerHost"
                         Grid.Row="4"
                         Height="0">
-                        <!--  (title and info button as on the start page, the values packed like a hardware view info panel)  -->
                         <StackPanel
                             x:Name="ResourcesPanel"
                             Margin="{StaticResource FlyoutResourcesPanelMargin}"
                             VerticalAlignment="Bottom"
                             Spacing="8">
-                            <!--  lhm status  -->
+                            <!--  layout: flyout graph height and taskbar graph width  -->
+                            <!--  (the same settings as on the settings page, written on every drag step)  -->
+                            <TextBlock x:Uid="TaskbarFlyout_ShelfLayoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+
+                            <Grid ColumnSpacing="16" fhUi:FocusGroup.IsEnabled="True">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  flyout graph height  -->
+                                <Slider
+                                    x:Name="ShelfGraphHeightSlider"
+                                    x:Uid="TaskbarFlyout_ShelfGraphHeightSlider"
+                                    Grid.Column="0"
+                                    Maximum="180"
+                                    Minimum="90"
+                                    StepFrequency="5"
+                                    TickFrequency="20" />
+
+                                <!--  taskbar graph width  -->
+                                <Slider
+                                    x:Name="ShelfGraphWidthSlider"
+                                    x:Uid="TaskbarFlyout_ShelfGraphWidthSlider"
+                                    Grid.Column="1"
+                                    Maximum="180"
+                                    Minimum="30"
+                                    StepFrequency="5"
+                                    TickFrequency="20" />
+                            </Grid>
+
+                            <!--  revisit: parked lhm status; swapped out for the layout settings, bring it back by removing the comment markers  -->
+                            <!--  (title and info button as on the start page, the values packed like a hardware view info panel)  -->
+                            <!--
                             <fhInfoPopup:InfoPopupControl
                                 x:Uid="TaskbarFlyout_LhmPopup"
                                 Title="LibreHardwareMonitor"
@@ -376,6 +408,7 @@
                                         Typography.NumeralAlignment="Tabular" />
                                 </StackPanel>
                             </controls:WrapPanel>
+                            -->
 
                             <!--  revisit: parked app resources; swapped out for the lhm status, bring it back by swapping the two blocks  -->
                             <!--

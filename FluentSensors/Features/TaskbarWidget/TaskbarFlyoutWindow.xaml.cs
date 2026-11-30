@@ -19,6 +19,7 @@ using WinRT;
 using WinUIEx;
 using WinUIEx.Messaging;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
@@ -365,6 +366,14 @@ namespace FluentSensors.Features.TaskbarWidget
             SettingsService.Instance.TaskbarTintColorChanged += OnTintColorChanged;
             SettingsService.Instance.TaskbarFlyoutAlignmentChanged += OnFlyoutAlignmentChanged;
             SettingsService.Instance.TaskbarFlyoutGraphHeightChanged += OnFlyoutGraphHeightChanged;
+
+            // the shelf sliders get the saved values before their handlers are attached; the slider clamps its default 0
+            // to Minimum on load, which would otherwise overwrite the saved value
+            ShelfGraphHeightSlider.Value = SettingsService.Instance.TaskbarFlyoutGraphHeightDip;
+            ShelfGraphWidthSlider.Value = SettingsService.Instance.TaskbarGraphWidthDip;
+            ShelfGraphHeightSlider.ValueChanged += ShelfGraphHeightSlider_ValueChanged;
+            ShelfGraphWidthSlider.ValueChanged += ShelfGraphWidthSlider_ValueChanged;
+            SettingsService.Instance.TaskbarGraphWidthChanged += OnTaskbarGraphWidthChanged;
 
             // the two time ranges; the pickers and the settings page write the same settings
             TaskbarTimeRangePicker.SelectedSeconds = SettingsService.Instance.TaskbarGraphTimeSpanSeconds;
@@ -1504,7 +1513,8 @@ namespace FluentSensors.Features.TaskbarWidget
         private void ApplyResourcesButtonState()
         {
             // (TaskbarFlyout_HideAppResources and TaskbarFlyout_ShowAppResources go with the parked app resources)
-            string label = AppStrings.Get(_isResourcesExpanded ? "TaskbarFlyout_HideLhmStatus" : "TaskbarFlyout_ShowLhmStatus");
+            // (TaskbarFlyout_HideLhmStatus and TaskbarFlyout_ShowLhmStatus go with the parked lhm status)
+            string label = AppStrings.Get(_isResourcesExpanded ? "TaskbarFlyout_HideShelf" : "TaskbarFlyout_ShowShelf");
             ToolTipService.SetToolTip(ResourcesButton, label);
             AutomationProperties.SetName(ResourcesButton, label);
         }
@@ -1717,10 +1727,34 @@ namespace FluentSensors.Features.TaskbarWidget
         {
             this.DispatcherQueue.TryEnqueue(() =>
             {
+                ShelfGraphHeightSlider.Value = newHeightDip;
                 var anchor = AnchorWidget;
                 if (anchor == null) return;
                 PositionNextToTaskbar(anchor);
             });
+        }
+
+        // the taskbar graph width changed, from the shelf, the settings page or a taskbar move to an edge with its own
+        // width: the shelf slider follows; the flyout stays where it is, see ShelfGraphWidthSlider_ValueChanged
+        private void OnTaskbarGraphWidthChanged(int newWidthDip)
+        {
+            this.DispatcherQueue.TryEnqueue(() => ShelfGraphWidthSlider.Value = newWidthDip);
+        }
+
+        // --- shelf layout settings ---
+
+        // a drag on the flyout graph height slider: the setting is written on every step, so the open flyout resizes
+        // with it; the window only grows up or down, which never changes the value under the pointer
+        private void ShelfGraphHeightSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
+        {
+            SettingsService.Instance.TaskbarFlyoutGraphHeightDip = e.NewValue;
+        }
+
+        // a drag on the taskbar graph width slider: the widget resizes on every step, the flyout is not moved after it;
+        // re-centered on a growing widget it would slide the thumb sideways under the pointer and feed the drag
+        private void ShelfGraphWidthSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
+        {
+            SettingsService.Instance.TaskbarGraphWidthDip = (int)e.NewValue;
         }
 
         // the taskbar time range changed; also raised on a taskbar move, since the active edge has its own range

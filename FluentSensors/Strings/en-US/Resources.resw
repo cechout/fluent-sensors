@@ -1992,6 +1992,34 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   <data name="TaskbarFlyout_HideLhmStatus" xml:space="preserve">
     <value>Hide LibreHardwareMonitor Status</value>
   </data>
+  <data name="TaskbarFlyout_ShowShelf" xml:space="preserve">
+    <value>Show Flyout Settings</value>
+    <comment>taskbar flyout; tooltip and screen reader name of the arrow that opens the settings drawer at the bottom</comment>
+  </data>
+  <data name="TaskbarFlyout_HideShelf" xml:space="preserve">
+    <value>Hide Flyout Settings</value>
+    <comment>taskbar flyout; tooltip and screen reader name of the arrow that closes the settings drawer</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfLayoutTitle.Text" xml:space="preserve">
+    <value>Layout</value>
+    <comment>taskbar flyout drawer; section title above the graph size sliders</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphHeightSlider.Header" xml:space="preserve">
+    <value>Graph Height</value>
+    <comment>taskbar flyout drawer; slider label, the height of each graph in the flyout; keep short, the slider is half the flyout wide</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphHeightSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Flyout Graph Height</value>
+    <comment>taskbar flyout drawer; screen reader name of the graph height slider</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphWidthSlider.Header" xml:space="preserve">
+    <value>Taskbar Width</value>
+    <comment>taskbar flyout drawer; slider label, the width of each graph or card on the taskbar; keep short, the slider is half the flyout wide</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphWidthSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Taskbar Graph Width</value>
+    <comment>taskbar flyout drawer; screen reader name of the taskbar graph width slider</comment>
+  </data>
   <data name="TaskbarFlyout_ShowAppResources" xml:space="preserve">
     <value>Show App Resources</value>
   </data>
