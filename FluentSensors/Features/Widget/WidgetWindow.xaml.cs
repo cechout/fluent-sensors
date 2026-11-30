@@ -38,7 +38,7 @@ namespace FluentSensors.Features.Widget
 
         // === fields ===
 
-        // each window has its own sensors, z-order, time range and place; the material is shared
+        // up to five widget windows, each with its own sensors, z-order, time range and place; the material is shared
         public const int MaxWidgetWindows = 5;
 
         private AppWindow _appWindow;
@@ -66,7 +66,7 @@ namespace FluentSensors.Features.Widget
         private readonly WindowBackdrop _backdrop;
         private Windows.UI.ViewManagement.UISettings? _uiSettings;
 
-        // z-order; the desktop state is the pin
+        // the z-order of this window; its desktop state is the pin (WinDesktopPin)
         private WindowZOrder _zOrder;
         private readonly WinDesktopPin _desktopPin;
 
@@ -442,7 +442,9 @@ namespace FluentSensors.Features.Widget
         // https://github.com/microsoft/microsoft-ui-xaml/issues/9063
         // fix: hide instead of closing and keep the instance in _retainedInstances (same as HiddenSensorsWindow);
         // controllers, settings events and the ViewModel stay alive for the reuse
-        // always, whatever MinimizeToTray says; quitting is decided by MainWindow and the tray Exit, never here
+        //
+        // the hide happens always, whatever MinimizeToTray says; quitting is decided by MainWindow and the tray Exit,
+        // never here
         private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
         {
             // SafeDestroy is closing for real; a closed window in _retainedInstances would ignore every
@@ -473,7 +475,7 @@ namespace FluentSensors.Features.Widget
 
         // === user interaction ===
 
-        // at Low priority, after the bar is laid out (like MainWindow)
+        // the passthrough rects of the bar buttons, set at Low priority, after the bar is laid out (like MainWindow)
         private void UpdateTitleBarPassthroughRegions()
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
@@ -522,7 +524,7 @@ namespace FluentSensors.Features.Widget
             GraphsItemsControl.RefreshDisplayOrder();
         }
 
-        // both queued, so the menu has closed before its window goes
+        // the minimize and close entries of the more menu; both queued, so the menu has closed before its window goes
         private void MinimizeItem_Click(object sender, RoutedEventArgs e)
         {
             this.DispatcherQueue.TryEnqueue(() =>
@@ -548,7 +550,7 @@ namespace FluentSensors.Features.Widget
             SaveWindowState();
         }
 
-        // desktop, normal, on top, desktop; the bar climbs the arrow
+        // the z-order button cycles desktop, normal, on top, desktop; the bar climbs the arrow
         private void ZOrderButton_Click(object sender, RoutedEventArgs e)
         {
             ApplyZOrder(_zOrder switch
@@ -649,7 +651,7 @@ namespace FluentSensors.Features.Widget
             return figure;
         }
 
-        // the snapshot; every graph stands still, like the taskbar flyout
+        // starts or ends the snapshot; every graph stands still, like the taskbar flyout
         private void PauseButton_Click(object sender, RoutedEventArgs e)
         {
             ViewModel.SetPaused(!ViewModel.IsPaused);
@@ -932,7 +934,7 @@ namespace FluentSensors.Features.Widget
             }
         }
 
-        // for a pure OS accent change; resolves the accent fresh, no rebuild needed
+        // refreshes the accent surfaces for a pure OS accent change; resolves the accent fresh, no rebuild needed
         public void RefreshAccentSurfaces()
         {
             _backdrop.Refresh();

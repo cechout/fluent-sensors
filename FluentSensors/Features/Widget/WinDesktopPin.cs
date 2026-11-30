@@ -147,7 +147,7 @@ namespace FluentSensors.Features.Widget
             SendMessage(_hwnd, WM_NCACTIVATE, GetForegroundWindow() == _hwnd ? new IntPtr(1) : IntPtr.Zero, IntPtr.Zero);
         }
 
-        // timer and message hook only, for a window that closes for real; its handle is not touched any more
+        // releases timer and message hook only, for a window that closes for real; its handle is not touched any more
         public void Release()
         {
             _ownerCheckTimer?.Stop();

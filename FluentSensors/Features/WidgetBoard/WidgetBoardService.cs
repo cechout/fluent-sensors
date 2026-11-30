@@ -59,7 +59,7 @@ namespace FluentSensors.Features.WidgetBoard
 
         // === public api ===
 
-        // after the restores of MainWindow, the sensor rows exist from there
+        // starts the board service; called after the restores of MainWindow, since the sensor rows exist from there
         public void Start()
         {
             if (!AppDistribution.IsPackaged || _dispatcherQueue != null) return;
@@ -82,7 +82,8 @@ namespace FluentSensors.Features.WidgetBoard
 
         public IReadOnlyList<string> PinnedSensorIds => Graphs.Select(g => g.SensorId).ToList();
 
-        // against the settings and the live SystemAccentColor, with the other windows on an accent change
+        // re-resolves every graph color against the settings and the live SystemAccentColor, with the other windows on
+        // an accent change
         public void RefreshGraphColors()
         {
             foreach (var graph in Graphs)

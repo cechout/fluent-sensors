@@ -43,7 +43,7 @@ namespace FluentSensors.Features.CsvLogging
         private const double MinWindowWidthDip = 225;
         private const double FallbackWindowHeightDip = 232;
 
-        // status line under main bar
+        // the status line under the main bar; off
         private const bool ShowStatusLine = false;
 
         // the lower region (readout and save location); view state only
@@ -334,6 +334,7 @@ namespace FluentSensors.Features.CsvLogging
         // https://github.com/microsoft/microsoft-ui-xaml/issues/9063
         // fix: hide instead of closing and keep the instance as _retainedInstance (same as
         // WidgetWindow and HiddenSensorsWindow)
+        //
         // a running recording lives in CsvLoggingService, so closing only stops the readout
         private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
         {
@@ -445,14 +446,14 @@ namespace FluentSensors.Features.CsvLogging
             ViewModel.SetLogFolder(picked);
         }
 
-        // at Low priority, after the bar is laid out (like MainWindow)
+        // the passthrough rects of the bar buttons, set at Low priority, after the bar is laid out (like MainWindow)
         private void UpdateTitleBarPassthroughRegions()
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
                 () => TitleBarPassthrough.Apply(this, CustomTitleBar, BackToDashboardButton, MoreButton));
         }
 
-        // both queued, so the menu has closed before its window goes
+        // the minimize and close entries of the more menu; both queued, so the menu has closed before its window goes
         private void MinimizeItem_Click(object sender, RoutedEventArgs e)
         {
             this.DispatcherQueue.TryEnqueue(() =>
@@ -717,7 +718,7 @@ namespace FluentSensors.Features.CsvLogging
             }
         }
 
-        // for a pure OS accent change; resolves the accent fresh, no rebuild needed
+        // refreshes the accent surfaces for a pure OS accent change; resolves the accent fresh, no rebuild needed
         public void RefreshAccentSurfaces()
         {
             _backdrop.Refresh();

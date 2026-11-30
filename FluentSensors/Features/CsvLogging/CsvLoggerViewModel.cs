@@ -163,7 +163,7 @@ namespace FluentSensors.Features.CsvLogging
             }
         }
 
-        // the main bar
+        // the main bar text: elapsed time and rows
         private string _elapsedRowsText = "00:00:00 | 0";
         public string ElapsedRowsText
         {
@@ -277,7 +277,7 @@ namespace FluentSensors.Features.CsvLogging
             UpdateTickTimer();
         }
 
-        // a setting, so taken on change rather than per tick
+        // the polling interval is a setting, so it is taken on change rather than per tick
         private void OnUpdateIntervalChanged(int newIntervalMs)
         {
             PollingText = FormatPolling();

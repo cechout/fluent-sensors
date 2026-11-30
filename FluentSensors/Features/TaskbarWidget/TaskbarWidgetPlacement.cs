@@ -11,8 +11,8 @@ namespace FluentSensors.Features.TaskbarWidget
     {
         // physical pixels at the taskbar DPI
         // offset and length run along the taskbar, the margins across it:
-        // inner - the side facing the desktop
-        // outer - the side facing the screen edge
+        // - inner: the side facing the desktop
+        // - outer: the side facing the screen edge
         public static RectInt32 Calculate(WinTaskbarInfo taskbar, TaskbarAnchor anchor, int offset, int length, int innerMarginPx, int outerMarginPx)
         {
             var bar = taskbar.Rect;

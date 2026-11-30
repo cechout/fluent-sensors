@@ -42,7 +42,8 @@ namespace FluentSensors.Features.TaskbarWidget
             WinHotkeyService.Instance.Pressed += OnPressed;
         }
 
-        // the settings page records a new shortcut; registered, the current one would swallow the keys it waits for
+        // suspends the registration while the settings page records a new shortcut; registered, the current one would
+        // swallow the keys it waits for
         public static void SetSuspended(bool suspended)
         {
             _isSuspended = suspended;
@@ -52,7 +53,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         // === events ===
 
-        // the hint in the flyout title row follows it
+        // the registration changed; the hint in the flyout title row follows it
         public static event Action? RegistrationChanged;
 
 

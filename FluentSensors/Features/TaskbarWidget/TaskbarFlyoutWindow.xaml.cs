@@ -45,7 +45,7 @@ namespace FluentSensors.Features.TaskbarWidget
     // - Z-order directly beneath Shell_TrayWnd, so it slides out from under the taskbar
     // - a composition slide of the card inside the still window plus an opacity fade of the content
     // - a transparent window around the card: the material rides a backdrop link clipped to the card, the
-    //    shadow is a computed bitmap in the margin; DWM corners and shadow only when the link is unavailable
+    //   shadow is a computed bitmap in the margin; DWM corners and shadow only when the link is unavailable
     // - a MicaController or DesktopAcrylicController backdrop (the materials in BackdropMaterials)
     //
     // references:
@@ -189,7 +189,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // card construction: the window is the card plus a transparent margin the shadow falls into, on every side;
         // the anchor gaps above stay gaps to the card
         public const int FlyoutShadowMarginDip = 12;
-        // below the card when no taskbar is there to cut the shadow, so it fades out in full
+        // the margin below the card when no taskbar is there to cut the shadow, so it fades out in full
         public const int FlyoutShadowFalloffMarginDip = 32;
 
         // inward offset from the widget edge TaskbarFlyoutAlignment picks; (Center ignores it)
@@ -307,7 +307,8 @@ namespace FluentSensors.Features.TaskbarWidget
             _graphReorder = new ReorderDragController(GraphsItemsControl);
             _graphReorder.Reordered += GraphReorder_Reordered;
 
-            // the Button marks its own press and keys handled
+            // registered with handledEventsToo: the Button marks its own press and keys handled, so the gear would never
+            // see them otherwise
             TaskbarSettingsButton.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(TaskbarSettingsButton_PointerPressed), true);
             TaskbarSettingsButton.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(TaskbarSettingsButton_KeyDown), true);
 
@@ -347,7 +348,7 @@ namespace FluentSensors.Features.TaskbarWidget
             _messageMonitor = new WindowMessageMonitor(_hwnd);
             _messageMonitor.WindowMessageReceived += OnWindowMessageReceived;
 
-            // before the first backdrop, which picks the construction from it
+            // the backdrop link is created before the first backdrop, which picks the construction from it
             EnsureBackdropLink();
 
 
@@ -653,7 +654,7 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        // the widget it is open at closes it, another one moves it over
+        // opens or closes the flyout from a widget: the widget it is open at closes it, another one moves it over
         public static void Toggle(TaskbarWidgetWindow widgetWindow)
         {
             if (widgetWindow == null) return;
@@ -1287,9 +1288,9 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        // fills the window, or stacks fixed-height slots in a scroll region (a ScrollViewer measures with infinite
-        // height, an equal split has nothing to divide); two explicit modes, so a one pixel rounding difference
-        // cannot put a scrollbar on a window that fits
+        // the graphs either fill the window or stack fixed-height slots in a scroll region (a ScrollViewer measures
+        // with infinite height, an equal split has nothing to divide);
+        // two explicit modes, so a one pixel rounding difference cannot put a scrollbar on a window that fits
         private void ApplyGraphsScrollMode(bool isScrolling)
         {
             _isGraphsScrolling = isScrolling;
@@ -1444,7 +1445,7 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        // the snapshot; the flyout and the taskbar graphs stand still together
+        // starts or ends the snapshot; the flyout and the taskbar graphs stand still together
         private void PauseButton_Click(object sender, RoutedEventArgs e)
         {
             ViewModel.SetFlyoutPaused(!ViewModel.IsFlyoutPaused);
@@ -1471,7 +1472,8 @@ namespace FluentSensors.Features.TaskbarWidget
             AutomationProperties.SetName(PauseButton, label);
         }
 
-        // the drawer arrow; a second click while it runs turns it around from where it is
+        // the drawer arrow opens or closes the app resources drawer; a second click while it runs turns it around from
+        // where it is
         private void ResourcesButton_Click(object sender, RoutedEventArgs e)
         {
             _isResourcesExpanded = !_isResourcesExpanded;
@@ -1721,7 +1723,7 @@ namespace FluentSensors.Features.TaskbarWidget
             });
         }
 
-        // also on a taskbar move, the active edge has its own range
+        // the taskbar time range changed; also raised on a taskbar move, since the active edge has its own range
         private void OnTaskbarGraphTimeSpanChanged(double newTimeSpanSeconds)
         {
             this.DispatcherQueue.TryEnqueue(() =>
@@ -1730,7 +1732,7 @@ namespace FluentSensors.Features.TaskbarWidget
             });
         }
 
-        // also on a taskbar move, the active edge has its own card
+        // the card of the taskbar switched; also raised on a taskbar move, since the active edge has its own card
         private void OnTaskbarCompactCardsChanged(bool isCompact)
         {
             this.DispatcherQueue.TryEnqueue(() => ApplyTaskbarTimeRangeVisibility(isCompact));
@@ -1873,7 +1875,8 @@ namespace FluentSensors.Features.TaskbarWidget
             RenderCardShadow();
         }
 
-        // for a pure OS accent change; both calls resolve the accent fresh, no rebuild needed
+        // refreshes the accent surfaces for a pure OS accent change; both calls resolve the accent fresh, no rebuild
+        // needed
         private void RefreshAccentSurfaces()
         {
             UpdateAcrylicProperties();
@@ -2046,7 +2049,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private AcrylicGrain? _grain;
         private AcrylicGrain Grain => _grain ??= new AcrylicGrain(FlyoutNoiseHost, FlyoutNoiseOverlay, FlyoutRootBorder);
 
-        // sized for the open card at once, so the drawer does not grow a new bitmap on every frame
+        // the grain is sized for the open card at once, so the drawer does not grow a new bitmap on every frame
         private void FlyoutRootBorder_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (!Grain.IsVisible) return;
