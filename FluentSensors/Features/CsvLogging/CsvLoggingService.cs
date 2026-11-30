@@ -43,7 +43,7 @@ namespace FluentSensors.Features.CsvLogging
     // - the row counter
     // - the elapsed clock
     //
-    // A service and not window state, since a recording has to survive the window hiding and being rebuilt without
+    // a service and not window state, since a recording has to survive the window hiding and being rebuilt without
     // dropping a row
     public class CsvLoggingService
     {
@@ -184,7 +184,7 @@ namespace FluentSensors.Features.CsvLogging
             catch
             {
                 // an unwritable folder (protected, drive gone, file open elsewhere) leaves the recording unstarted;
-                // named, since the user can fix it
+                // the error is named in LastError, since the user can fix it
                 try { _writer?.Dispose(); } catch { }
                 _writer = null;
 
@@ -211,7 +211,7 @@ namespace FluentSensors.Features.CsvLogging
             return true;
         }
 
-        // after a new folder is picked, the old failure no longer applies
+        // clears LastError after a new folder is picked, since the old failure no longer applies
         public void ClearLastError()
         {
             if (LastError == null) return;

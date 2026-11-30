@@ -60,7 +60,7 @@ namespace FluentSensors.Features.Widget
         {
             var newIds = new HashSet<string>(selectedSensors.Select(s => s.Id));
 
-            // deselected ones
+            // deselected sensors leave
             for (int i = PinnedSensors.Count - 1; i >= 0; i--)
             {
                 if (!newIds.Contains(PinnedSensors[i].SensorId))
@@ -70,7 +70,7 @@ namespace FluentSensors.Features.Widget
                 }
             }
 
-            // new ones; pinned ones stay as they are
+            // new sensors join; pinned ones stay as they are
             var existing = PinnedSensors.ToDictionary(graph => graph.SensorId);
             for (int i = 0; i < selectedSensors.Count; i++)
             {
@@ -111,8 +111,8 @@ namespace FluentSensors.Features.Widget
 
 
         // decouples a closed widget from the live data, so nothing runs in the background (minimize keeps it):
-        // off - unsubscribed, every history wiped
-        // on - a flat baseline, subscribed again; the reopened widget starts fresh
+        // - off: unsubscribed, every history wiped
+        // - on: a flat baseline, subscribed again; the reopened widget starts fresh
         public void SetLiveDataActive(bool active)
         {
             if (_isLiveDataActive == active) return;
@@ -196,7 +196,7 @@ namespace FluentSensors.Features.Widget
 
         // === cleanup ===
 
-        // when the view closes
+        // unsubscribes from the live data when the view closes
         public void Cleanup()
         {
             HardwareMonitorService.Instance.HardwareDataUpdated -= OnHardwareDataUpdated;

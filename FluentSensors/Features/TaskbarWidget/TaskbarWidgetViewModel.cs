@@ -69,7 +69,8 @@ namespace FluentSensors.Features.TaskbarWidget
             Reconcile(FlyoutSensors, selectedSensors, SensorGraphScope.TaskbarFlyout);
         }
 
-        // against the settings and the live SystemAccentColor; one call serves the widget and the flyout
+        // re-resolves every graph color against the settings and the live SystemAccentColor; one call serves the
+        // widget and the flyout
         public void RefreshGraphColors()
         {
             foreach (var sensor in AllGraphs())
@@ -78,7 +79,8 @@ namespace FluentSensors.Features.TaskbarWidget
             }
         }
 
-        // resumes from a reset baseline, pauses with a cleared history and without a flyout snapshot
+        // switches the live data: on resumes from a reset baseline, off pauses with a cleared history and without a
+        // flyout snapshot
         public void SetLiveDataActive(bool active)
         {
             if (_isLiveDataActive == active) return;

@@ -260,7 +260,8 @@ namespace FluentSensors.Features.TaskbarWidget
                 if (!_isFollower) SettingsService.Instance.TaskbarCustomSensorOrderChanged += OnTaskbarCustomSensorOrderChanged;
                 ApplyWindowsTheme();
 
-                // with handledEventsToo, the Button handles the pointer events itself
+                // registered with handledEventsToo: the Button marks the pointer events handled itself, so the widget
+                // would never see them otherwise
                 TaskbarButton.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(TaskbarButton_PointerPressed), true);
                 TaskbarButton.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(TaskbarButton_PointerReleased), true);
                 TaskbarButton.AddHandler(UIElement.PointerMovedEvent, new PointerEventHandler(TaskbarButton_PointerMoved), true);
@@ -378,7 +379,7 @@ namespace FluentSensors.Features.TaskbarWidget
             window.ReconfigureFor(sensors);
         }
 
-        // with the sensors saved under the taskbar profile
+        // shows the widget with the sensors saved under the taskbar profile
         public static void ShowWidget()
         {
             var ids = SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.Taskbar);
@@ -443,12 +444,14 @@ namespace FluentSensors.Features.TaskbarWidget
         private bool _isOrphaned; // the HWND died with explorer.exe; Hide and Close must not reach this window
         private static readonly List<TaskbarWidgetWindow> _orphanedInstances = new();
 
+        // destroys the window for real; called from RecreateWindow, and from CloseWidget for an orphaned widget
+        //
         // --- memory leak: taskbar widget instance never released after a real close ---
         // problem: WinUI 3 never releases a closed secondary Window (confirmed, still open, even with empty content):
         // https://github.com/microsoft/microsoft-ui-xaml/issues/9063
-        // fix: none here; the one place that destroys for real, since an OS theme or transparency change only reaches a
-        // window built after it (see TaskbarFlyoutWindow.ScheduleRecreation); one leaked CCW per change, knowingly paid
-        // called from RecreateWindow, and from CloseWidget for an orphaned widget
+        // fix: none here; this is the one place that destroys for real, since an OS theme or transparency change only
+        // reaches a window built after it (see TaskbarFlyoutWindow.ScheduleRecreation); one leaked CCW per change,
+        // knowingly paid
         public void SafeDestroy(bool disposeViewModel)
         {
             if (_isClosed) return;
@@ -1020,9 +1023,9 @@ namespace FluentSensors.Features.TaskbarWidget
             ApplyButtonPadding(taskbar);
         }
 
-        // follows the graph, not the edge (unlike the margins in CalculateScreenRect):
-        // bottom and top - the graph stands upright, the bottom calibration unmirrored
-        // left and right - centered across the taskbar, the larger padding on both sides
+        // the button padding follows the graph, not the edge (unlike the margins in CalculateScreenRect):
+        // - bottom and top: the graph stands upright, the bottom calibration unmirrored
+        // - left and right: centered across the taskbar, the larger padding on both sides
         private void ApplyButtonPadding(WinTaskbarInfo taskbar)
         {
             double graphTop = taskbar.IsCompact ? CompactButtonPaddingGraphTopDip : ButtonPaddingGraphTopDip;
@@ -1377,7 +1380,7 @@ namespace FluentSensors.Features.TaskbarWidget
             _zOrderTimer = null;
         }
 
-        // raised on the polling thread
+        // the taskbars changed; raised on the polling thread
         private void OnTaskbarsChanged(IReadOnlyList<WinTaskbarInfo> taskbars)
         {
             this.DispatcherQueue.TryEnqueue(() =>
@@ -1563,7 +1566,7 @@ namespace FluentSensors.Features.TaskbarWidget
             _spareFollowers.Add(follower);
         }
 
-        // for a rebuild, where every window is replaced
+        // destroys every follower, for a rebuild where every window is replaced
         private static void DestroyFollowers()
         {
             foreach (var follower in _followers.Concat(_spareFollowers).ToList())
@@ -1887,7 +1890,7 @@ namespace FluentSensors.Features.TaskbarWidget
             }
 
             _isPressed = true;
-            // also drives the content press dim
+            // the visual state also drives the content press dim
             UpdateVisualState();
         }
 

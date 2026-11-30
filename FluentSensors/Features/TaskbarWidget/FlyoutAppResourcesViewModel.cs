@@ -75,7 +75,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         // === live updates ===
 
-        // idempotent, like Stop
+        // starts the live values; idempotent, like Stop
         public void Start()
         {
             if (_isLive) return;
