@@ -1,4 +1,4 @@
-using Microsoft.UI.Xaml;
+﻿using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using Windows.Foundation;
@@ -58,7 +58,7 @@ namespace FluentSensors.Controls
             double cellWidth = Math.Max(0, (finalSize.Width - totalSpacing) / count);
 
             double x = 0;
-            foreach (var child in Children)
+            foreach (var child in DisplayOrder.OfChildren(Children)) // an IDisplayOrdered item sits at its place
             {
                 child.Arrange(new Rect(x, 0, cellWidth, finalSize.Height));
                 x += cellWidth + Spacing;

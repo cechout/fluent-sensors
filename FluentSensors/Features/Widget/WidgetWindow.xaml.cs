@@ -17,6 +17,7 @@ using FluentSensors.Persistence.Services;
 using FluentSensors.Persistence.Models;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Controls.SensorGraph;
+using FluentSensors.Controls.SensorOrder;
 using FluentSensors.Controls.TimeRange;
 using FluentSensors.Features.Sensors;
 using FluentSensors.Common.Sensors;
@@ -80,6 +81,9 @@ namespace FluentSensors.Features.Widget
         private const int ZOrderFlashFadeMs = 500;
         private Storyboard? _zOrderFlash;
 
+        // the sort mode of the graphs, switched by SortToggleButton
+        private readonly ReorderDragController _graphReorder;
+
 
         // === constructor ===
 
@@ -100,12 +104,15 @@ namespace FluentSensors.Features.Widget
             // a click on empty space hides the keyboard focus rectangle again
             PointerFocusReset.Attach(Content);
 
+            _graphReorder = new ReorderDragController(GraphsItemsControl);
+            _graphReorder.Reordered += GraphReorder_Reordered;
+
             // window configuration
             _appWindow = this.AppWindow;
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(CustomTitleBar);
 
-            // the more button sits in the drag region and needs its own passthrough rect
+            // the z-order and more buttons sit in the drag region and need their own passthrough rects
             CustomTitleBar.Loaded += (s, e) => UpdateTitleBarPassthroughRegions();
             CustomTitleBar.SizeChanged += (s, e) => UpdateTitleBarPassthroughRegions();
             MinimizeItem.Text = AppStrings.Get("Common_Minimize");
@@ -158,6 +165,8 @@ namespace FluentSensors.Features.Widget
             SettingsService.Instance.BackgroundMaterialChanged += OnBackgroundMaterialChanged;
             SettingsService.Instance.OpacityChanged += OnOpacityChanged;
             SettingsService.Instance.TintColorChanged += OnTintColorChanged;
+            SettingsService.Instance.WidgetCustomSensorOrderChanged += OnWidgetCustomSensorOrderChanged;
+            ApplySortAvailability();
 
             // the time range of this window
             TimeRangePicker.SelectedSeconds = ViewModel.TimeSpanSeconds;
@@ -232,17 +241,20 @@ namespace FluentSensors.Features.Widget
         // so a graph goes with its device and returns with it; a widget whose sensors are all gone keeps what it has
         public static void RefreshAvailability()
         {
-            for (int index = 0; index < MaxWidgetWindows; index++)
+            foreach (var window in _openInstances)
             {
-                var window = _openInstances[index];
-                if (window == null) continue;
-
-                var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, index));
-                if (sensors.Count == 0) continue;
-                if (sensors.Select(s => s.Id).SequenceEqual(window.ViewModel.PinnedSensors.Select(p => p.SensorId))) continue;
-
-                window.ReconfigureFor(sensors);
+                window?.ShowAvailableSensors();
             }
+        }
+
+        // the saved selection that exists right now, in the order the sensor order setting picks
+        private void ShowAvailableSensors()
+        {
+            var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, Index));
+            if (sensors.Count == 0) return;
+            if (sensors.Select(s => s.Id).SequenceEqual(ViewModel.InDisplayOrder().Select(p => p.SensorId))) return;
+
+            ReconfigureFor(sensors);
         }
 
         // brings the widget back without touching its content, for the tray; a no-op unless it is open
@@ -290,6 +302,7 @@ namespace FluentSensors.Features.Widget
                 SettingsService.Instance.BackgroundMaterialChanged -= OnBackgroundMaterialChanged;
                 SettingsService.Instance.OpacityChanged -= OnOpacityChanged;
                 SettingsService.Instance.TintColorChanged -= OnTintColorChanged;
+                SettingsService.Instance.WidgetCustomSensorOrderChanged -= OnWidgetCustomSensorOrderChanged;
             }
             catch { }
 
@@ -389,18 +402,7 @@ namespace FluentSensors.Features.Widget
 
         private static List<SensorRowViewModel> ResolveSensors(IReadOnlyList<string> sensorIds)
         {
-            if (sensorIds == null || sensorIds.Count == 0 || SensorsViewModel.Instance == null)
-            {
-                return new List<SensorRowViewModel>();
-            }
-
-            // walks the groups, not the id list, so the order matches a live pin; (the saved list is in toggle order)
-            var wantedIds = new HashSet<string>(sensorIds);
-
-            return SensorsViewModel.Instance.HardwareGroups
-                .SelectMany(g => g.Sensors.Concat(g.HiddenSensors))
-                .Where(sensor => wantedIds.Contains(sensor.Id))
-                .ToList();
+            return SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.WidgetWindow, sensorIds);
         }
 
 
@@ -417,6 +419,7 @@ namespace FluentSensors.Features.Widget
             SettingsService.Instance.OpacityChanged -= OnOpacityChanged;
             SettingsService.Instance.TintColorChanged -= OnTintColorChanged;
             SettingsService.Instance.ThemeChanged -= OnThemeChanged;
+            SettingsService.Instance.WidgetCustomSensorOrderChanged -= OnWidgetCustomSensorOrderChanged;
 
             // the HardwareMonitorService subscription
             ViewModel.Cleanup();
@@ -453,6 +456,7 @@ namespace FluentSensors.Features.Widget
         private void HideAndRetain()
         {
             SaveWindowState(wasOpen: false);
+            SortToggleButton.IsChecked = false;
             _openInstances[Index] = null;
             _retainedInstances[Index] = this;
             WidgetStateChanged?.Invoke();
@@ -472,7 +476,47 @@ namespace FluentSensors.Features.Widget
         private void UpdateTitleBarPassthroughRegions()
         {
             this.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low,
-                () => TitleBarPassthrough.Apply(this, CustomTitleBar, MoreButton));
+                () => TitleBarPassthrough.Apply(this, CustomTitleBar, ZOrderButton, MoreButton));
+        }
+
+        // the sort toggle only with the custom sensor order; off, the graphs go back to the hardware order at once and
+        // the saved order stays for the next time it is on
+        private void OnWidgetCustomSensorOrderChanged(bool isCustom)
+        {
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                ApplySortAvailability();
+                if (_openInstances[Index] == this) ShowAvailableSensors();
+            });
+        }
+
+        private void ApplySortAvailability()
+        {
+            bool isCustom = SettingsService.Instance.WidgetCustomSensorOrder;
+            if (!isCustom) SortToggleButton.IsChecked = false;
+            SortToggleButton.Visibility = isCustom ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        // off the subtle bar button, on the native toggle style (an accent button), like the taskbar flyout
+        private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
+        {
+            bool isOn = SortToggleButton.IsChecked == true;
+            SortToggleButton.Style = (Style)Application.Current.Resources[isOn ? "DefaultToggleButtonStyle" : "SubtleBarToggleButtonStyle"];
+            _graphReorder.IsEnabled = isOn;
+        }
+
+        // saved first, so the widget shows the saved list; the graphs take their new places at once, which the drag
+        // needs before it drops its offsets
+        private void GraphReorder_Reordered(int from, int to)
+        {
+            var order = ViewModel.InDisplayOrder().Select(graph => graph.SensorId).ToList();
+            string moved = order[from];
+            order.RemoveAt(from);
+            order.Insert(to, moved);
+
+            SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.WidgetWindow, order, Index);
+            ViewModel.Reconfigure(ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, Index)));
+            GraphsItemsControl.RefreshDisplayOrder();
         }
 
         // both queued, so the menu has closed before its window goes
@@ -815,6 +859,7 @@ namespace FluentSensors.Features.Widget
         private void ReconfigureFor(List<SensorRowViewModel> selectedSensors)
         {
             ViewModel.Reconfigure(selectedSensors);
+            GraphsItemsControl.RefreshDisplayOrder();
             ApplyMinimumWindowSize(selectedSensors.Count);
 
             double scaleFactor = GetScaleFactor();

@@ -175,7 +175,7 @@
 
             <!--  the graphs along the taskbar  -->
             <!--  (stretched equally; panel and template from RootGrid.Resources)  -->
-            <ItemsControl
+            <fhControls:DisplayOrderedItemsControl
                 x:Name="SlotsItemsControl"
                 ItemTemplate="{StaticResource HorizontalSlotTemplate}"
                 ItemsPanel="{StaticResource HorizontalSlotsPanel}"

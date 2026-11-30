@@ -399,6 +399,9 @@ namespace FluentSensors
             // read before the two restores below take the focus, see ReclaimForeground
             bool hadForeground = GetForegroundWindow() == WinRT.Interop.WindowNative.GetWindowHandle(this);
 
+            // the saved lists of an older version are in toggle order; sorted once before anything shows them
+            SensorSelectionService.Instance.OrderByDiscoveryOnce(SensorsViewModel.Instance.DiscoveryOrder());
+
             TryRestoreWidgetWindows();
             TryRestoreTaskbarWidgetWindow();
             WidgetBoardService.Instance.Start();
@@ -435,7 +438,7 @@ namespace FluentSensors
                 var pinnedSensorIds = SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.WidgetWindow, index);
                 if (pinnedSensorIds.Count == 0) continue;
 
-                var pinnedSensors = FindSensorRowsByIds(pinnedSensorIds);
+                var pinnedSensors = SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.WidgetWindow, pinnedSensorIds);
                 if (pinnedSensors.Count == 0) continue; // none exist on this system any more
 
                 WidgetWindow.ShowWithSensors(index, pinnedSensors);
@@ -451,7 +454,7 @@ namespace FluentSensors
             var pinnedSensorIds = SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.Taskbar);
             if (pinnedSensorIds.Count == 0) return;
 
-            var pinnedSensors = FindSensorRowsByIds(pinnedSensorIds);
+            var pinnedSensors = SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.Taskbar, pinnedSensorIds);
             if (pinnedSensors.Count == 0) return;
 
             FluentSensors.Features.TaskbarWidget.TaskbarWidgetWindow.ShowWithSensors(pinnedSensors);
@@ -465,18 +468,6 @@ namespace FluentSensors
             var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
             this.Activate();
             SetForegroundWindow(hwnd); // see the workaround on the P/Invoke
-        }
-
-        // live rows (visible or hidden) for the saved ids, in discovery order like a live pin; (the saved list is in
-        // toggle order, not in pinned order)
-        private List<SensorRowViewModel> FindSensorRowsByIds(IReadOnlyList<string> ids)
-        {
-            var wantedIds = new HashSet<string>(ids);
-
-            return SensorsViewModel.Instance.HardwareGroups
-                .SelectMany(g => g.Sensors.Concat(g.HiddenSensors))
-                .Where(s => wantedIds.Contains(s.Id))
-                .ToList();
         }
 
 

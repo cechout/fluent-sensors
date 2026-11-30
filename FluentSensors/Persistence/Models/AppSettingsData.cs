@@ -104,6 +104,9 @@ namespace FluentSensors.Persistence.Models
         // no card; the time range of a widget window without a saved one
         public double GraphTimeSpanSeconds { get; set; } = 60;
 
+        // the graphs in the sorted order of each window, with a sort toggle; off, in hardware order
+        public bool WidgetCustomSensorOrder { get; set; } = false;
+
 
         // --- widgets board ---
         // (store build only)
@@ -152,6 +155,9 @@ namespace FluentSensors.Persistence.Models
         public float TaskbarLuminosityOpacity { get; set; } = 0.2f;
         public bool TaskbarUseAccentColor { get; set; } = true;
         public Color TaskbarCustomTintColor { get; set; } = Color.FromArgb(255, 25, 25, 25);
+
+        // the taskbar and flyout graphs in their sorted order, with a sort toggle in the flyout; off, in hardware order
+        public bool TaskbarCustomSensorOrder { get; set; } = false;
 
 
         // --- taskbar widget & flyout behavior ---

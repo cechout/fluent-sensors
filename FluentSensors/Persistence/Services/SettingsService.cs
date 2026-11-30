@@ -607,6 +607,37 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
+        // the sensor order: the saved sorted order of a surface, or the hardware order; the saved order stays either way
+        private bool _widgetCustomSensorOrder = Defaults.WidgetCustomSensorOrder;
+        public bool WidgetCustomSensorOrder
+        {
+            get => _widgetCustomSensorOrder;
+            set
+            {
+                if (_widgetCustomSensorOrder != value)
+                {
+                    _widgetCustomSensorOrder = value;
+                    WidgetCustomSensorOrderChanged?.Invoke(_widgetCustomSensorOrder);
+                    SaveDebounced();
+                }
+            }
+        }
+
+        private bool _taskbarCustomSensorOrder = Defaults.TaskbarCustomSensorOrder;
+        public bool TaskbarCustomSensorOrder
+        {
+            get => _taskbarCustomSensorOrder;
+            set
+            {
+                if (_taskbarCustomSensorOrder != value)
+                {
+                    _taskbarCustomSensorOrder = value;
+                    TaskbarCustomSensorOrderChanged?.Invoke(_taskbarCustomSensorOrder);
+                    SaveDebounced();
+                }
+            }
+        }
+
         public bool IsYMaxBesideValue(SensorGraphScope scope)
         {
             return scope switch
@@ -1775,6 +1806,8 @@ namespace FluentSensors.Persistence.Services
             _performanceYMaxBesideValue = data.PerformanceYMaxBesideValue;
             _taskbarFlyoutYMaxBesideValue = data.TaskbarFlyoutYMaxBesideValue;
             _widgetYMaxBesideValue = data.WidgetYMaxBesideValue;
+            _widgetCustomSensorOrder = data.WidgetCustomSensorOrder;
+            _taskbarCustomSensorOrder = data.TaskbarCustomSensorOrder;
             _taskbarEdges = SeedTaskbarEdges(data.TaskbarEdges, data);
             _taskbarWidgetPositionLocked = data.TaskbarWidgetPositionLocked;
             _taskbarWidgetBeforeTray = data.TaskbarWidgetBeforeTray;
@@ -1876,6 +1909,8 @@ namespace FluentSensors.Persistence.Services
                 PerformanceYMaxBesideValue = _performanceYMaxBesideValue,
                 TaskbarFlyoutYMaxBesideValue = _taskbarFlyoutYMaxBesideValue,
                 WidgetYMaxBesideValue = _widgetYMaxBesideValue,
+                WidgetCustomSensorOrder = _widgetCustomSensorOrder,
+                TaskbarCustomSensorOrder = _taskbarCustomSensorOrder,
                 TaskbarEdges = CloneTaskbarEdges(),
                 TaskbarWidgetPositionLocked = _taskbarWidgetPositionLocked,
                 TaskbarWidgetBeforeTray = _taskbarWidgetBeforeTray,
@@ -1982,6 +2017,8 @@ namespace FluentSensors.Persistence.Services
 
         // no value; any of the three y-max positions, consumers re-read through IsYMaxBesideValue
         public event Action YMaxPositionChanged;
+        public event Action<bool> WidgetCustomSensorOrderChanged;
+        public event Action<bool> TaskbarCustomSensorOrderChanged;
         public event Action<string> TaskbarFlyoutAlignmentChanged;
         public event Action<bool> TaskbarWidgetPositionLockedChanged;
         public event Action<bool> TaskbarWidgetBeforeTrayChanged;

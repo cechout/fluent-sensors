@@ -31,16 +31,18 @@ namespace FluentSensors.Features.Widget
             HardwareMonitorService.Instance.HardwareDataUpdated += OnHardwareDataUpdated;
 
             // one graph per selected sensor
-            foreach (var sensor in selectedSensors)
+            for (int i = 0; i < selectedSensors.Count; i++)
             {
-                PinnedSensors.Add(CreateGraph(sensor));
+                var graph = CreateGraph(selectedSensors[i]);
+                graph.DisplayIndex = i;
+                PinnedSensors.Add(graph);
             }
         }
 
 
         // === bindable properties ===
 
-        // the pinned sensors
+        // the pinned sensors, in the order they joined; the shown order is their DisplayIndex (see InDisplayOrder)
         public ObservableCollection<SensorGraphViewModel> PinnedSensors { get; set; }
 
         // the snapshot; not persisted, a closed widget ends it
@@ -52,7 +54,8 @@ namespace FluentSensors.Features.Widget
 
         // === public methods ===
 
-        // drops deselected sensors, adds new ones and reorders to match selectedSensors
+        // drops deselected sensors, adds new ones and gives every graph its place in selectedSensors; the list itself is
+        // never reordered, the list would rebuild every graph it moves and a rebuilt graph is blank until it draws again
         public void Reconfigure(List<SensorRowViewModel> selectedSensors)
         {
             var newIds = new HashSet<string>(selectedSensors.Select(s => s.Id));
@@ -68,38 +71,21 @@ namespace FluentSensors.Features.Widget
             }
 
             // new ones; pinned ones stay as they are
-            var existingIds = new HashSet<string>(PinnedSensors.Select(s => s.SensorId));
-            foreach (var sensor in selectedSensors)
+            var existing = PinnedSensors.ToDictionary(graph => graph.SensorId);
+            for (int i = 0; i < selectedSensors.Count; i++)
             {
-                if (!existingIds.Contains(sensor.Id))
+                if (!existing.TryGetValue(selectedSensors[i].Id, out var graph))
                 {
-                    var graph = CreateGraph(sensor);
+                    graph = CreateGraph(selectedSensors[i]);
                     graph.SetFrozen(IsPaused); // joins a running snapshot frozen
                     PinnedSensors.Add(graph);
                 }
-            }
-
-            // the order of selectedSensors, by moving, not recreating
-            for (int targetIndex = 0; targetIndex < selectedSensors.Count; targetIndex++)
-            {
-                string id = selectedSensors[targetIndex].Id;
-
-                int currentIndex = -1;
-                for (int j = targetIndex; j < PinnedSensors.Count; j++)
-                {
-                    if (PinnedSensors[j].SensorId == id)
-                    {
-                        currentIndex = j;
-                        break;
-                    }
-                }
-
-                if (currentIndex != -1 && currentIndex != targetIndex)
-                {
-                    PinnedSensors.Move(currentIndex, targetIndex);
-                }
+                graph.DisplayIndex = i;
             }
         }
+
+        // the pinned sensors as shown
+        public List<SensorGraphViewModel> InDisplayOrder() => PinnedSensors.OrderBy(graph => graph.DisplayIndex).ToList();
 
 
         public void SetTimeSpan(double seconds)

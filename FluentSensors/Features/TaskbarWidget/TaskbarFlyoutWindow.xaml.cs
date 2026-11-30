@@ -24,6 +24,7 @@ using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
+using FluentSensors.Controls.SensorOrder;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Controls.TimeRange;
 using FluentSensors.Core.Taskbar;
@@ -211,14 +212,12 @@ namespace FluentSensors.Features.TaskbarWidget
         private double FlyoutBottomBarSeparatorDip => LayoutResource<Thickness>("FlyoutBottomBarSeparatorThickness").Top;
         private Thickness FlyoutTimeRangeRowPadding => LayoutResource<Thickness>("FlyoutTimeRangeRowPadding");
         private double FlyoutTimeRangePickerHeightDip => LayoutResource<double>("FlyoutTimeRangePickerHeight");
-        private Thickness FlyoutTimeRangeSeparatorMargin => LayoutResource<Thickness>("FlyoutTimeRangeSeparatorMargin");
 
         // the rows in the height math; (the time range row with the 1 px separator above it)
         private double FlyoutTitleRowHeightDip =>
             FlyoutTitleRowPadding.Top + FlyoutBarButtonHeightDip + FlyoutTitleRowPadding.Bottom;
         private double FlyoutTimeRangeRowHeightDip =>
-            FlyoutTimeRangeSeparatorMargin.Top + 1 + FlyoutTimeRangeSeparatorMargin.Bottom
-            + FlyoutTimeRangeRowPadding.Top + FlyoutTimeRangePickerHeightDip + FlyoutTimeRangeRowPadding.Bottom;
+            1 + FlyoutTimeRangeRowPadding.Top + FlyoutTimeRangePickerHeightDip + FlyoutTimeRangeRowPadding.Bottom;
         private double FlyoutBottomBarHeightDip =>
             FlyoutBottomBarSeparatorDip + FlyoutBottomBarPadding.Top + FlyoutBarButtonHeightDip + FlyoutBottomBarPadding.Bottom;
 
@@ -263,6 +262,9 @@ namespace FluentSensors.Features.TaskbarWidget
         private bool _isResourcesGrowingUp; // away from a horizontal taskbar; beside a vertical one, away from the anchor
         private RectInt32 _openCardRectPx; // in window px
 
+        // the sort mode of the graphs, switched by SortToggleButton
+        private ReorderDragController _graphReorder = null!;
+
         public TaskbarWidgetViewModel ViewModel { get; private set; } // the one of the widget it opens from, see BindViewModel
         public FlyoutAppResourcesViewModel ResourcesViewModel { get; } = new();
         public static TaskbarFlyoutWindow? CurrentInstance { get; private set; }
@@ -301,6 +303,9 @@ namespace FluentSensors.Features.TaskbarWidget
 
             // a click on empty space hides the keyboard focus rectangle again
             PointerFocusReset.Attach(Content);
+
+            _graphReorder = new ReorderDragController(GraphsItemsControl);
+            _graphReorder.Reordered += GraphReorder_Reordered;
 
             // the Button marks its own press and keys handled
             TaskbarSettingsButton.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(TaskbarSettingsButton_PointerPressed), true);
@@ -715,6 +720,7 @@ namespace FluentSensors.Features.TaskbarWidget
         {
             if (_isHiding || !_appWindow.IsVisible) return;
             _isHiding = true;
+            SortToggleButton.IsChecked = false;
 
             SlideOut(() =>
             {
@@ -918,6 +924,9 @@ namespace FluentSensors.Features.TaskbarWidget
         private void PrepareSlideIn()
         {
             CancelSlideOut();
+
+            // the sort toggle only with the custom sensor order; the setting changes while the flyout is hidden
+            SortToggleButton.Visibility = SettingsService.Instance.TaskbarCustomSensorOrder ? Visibility.Visible : Visibility.Collapsed;
             _isSlideTurningAround = _appWindow.IsVisible;
 
             if (_isCardWindow && !_isSlideTurningAround)
@@ -1291,6 +1300,9 @@ namespace FluentSensors.Features.TaskbarWidget
                 GraphsScrollViewer.VerticalScrollBarVisibility = isScrolling
                     ? ScrollBarVisibility.Auto
                     : ScrollBarVisibility.Disabled;
+                GraphsTopSeparator.Visibility = isScrolling ? Visibility.Visible : Visibility.Collapsed;
+                TitleRowGrid.Padding = LayoutResource<Thickness>(isScrolling ? "FlyoutTitleRowScrollingPadding" : "FlyoutTitleRowPadding");
+                GraphsItemsControl.Margin = LayoutResource<Thickness>(isScrolling ? "FlyoutGraphsScrollingMargin" : "FlyoutGraphsMargin");
             }
 
             if (_graphsPanel != null)
@@ -1337,6 +1349,33 @@ namespace FluentSensors.Features.TaskbarWidget
             {
                 EnsureBehindTaskbarZOrder();
             }
+        }
+
+        // the graphs at their new places, after the view model reordered them
+        public void InvalidateGraphOrder() => GraphsItemsControl.RefreshDisplayOrder();
+
+        // off the subtle bar button, on the native toggle style (an accent button), not only another fill; named
+        // explicitly, since a null style does not bring back the default corner radius
+        private void SortToggleButton_Toggled(object sender, RoutedEventArgs e)
+        {
+            bool isOn = SortToggleButton.IsChecked == true;
+            SortToggleButton.Style = isOn
+                ? (Style)Application.Current.Resources["DefaultToggleButtonStyle"]
+                : (Style)Application.Current.Resources["SubtleBarToggleButtonStyle"];
+            _graphReorder.IsEnabled = isOn;
+        }
+
+        // saved first, so the taskbar widget and this flyout show the saved list; the flyout graphs move at once,
+        // which the drag needs before it drops its offsets
+        private void GraphReorder_Reordered(int from, int to)
+        {
+            var order = TaskbarWidgetViewModel.InDisplayOrder(ViewModel.FlyoutSensors).Select(graph => graph.SensorId).ToList();
+            string moved = order[from];
+            order.RemoveAt(from);
+            order.Insert(to, moved);
+
+            SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.Taskbar, order);
+            TaskbarWidgetWindow.RefreshAvailability();
         }
 
         // opens the sensor list on the taskbar profile, the one thing the flyout cannot do itself

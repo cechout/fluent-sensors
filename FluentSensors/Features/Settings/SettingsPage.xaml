@@ -662,6 +662,21 @@
             </controls:SettingsExpander>
 
 
+            <!--  sensor order: the hardware order, or the order sorted in each widget with its sort toggle  -->
+            <controls:SettingsCard
+                x:Uid="Settings_WidgetSensorOrderCard"
+                fhUi:FocusGroup.IsEnabled="True"
+                HeaderIcon="{toolkit:FontIcon Glyph=&#xE8CB;}">
+                <ComboBox
+                    x:Name="WidgetSensorOrderComboBox"
+                    x:Uid="Settings_SensorOrderComboBox"
+                    Width="160"
+                    SelectionChanged="SensorOrderComboBox_SelectionChanged">
+                    <ComboBoxItem x:Uid="Settings_SensorOrderComboBox_Default" Tag="Default" />
+                    <ComboBoxItem x:Uid="Settings_SensorOrderComboBox_Custom" Tag="Custom" />
+                </ComboBox>
+            </controls:SettingsCard>
+
             <!--  widgets board settings  -->
             <!--  (store build only, collapsed from code; the board needs the package identity)  -->
             <StackPanel x:Name="WidgetBoardSection" Visibility="Collapsed">
@@ -1253,6 +1268,21 @@
                 </controls:SettingsExpander.Items>
             </controls:SettingsExpander>
 
+
+            <!--  sensor order: the hardware order, or the order sorted with the sort toggle of the flyout  -->
+            <controls:SettingsCard
+                x:Uid="Settings_TaskbarSensorOrderCard"
+                fhUi:FocusGroup.IsEnabled="True"
+                HeaderIcon="{toolkit:FontIcon Glyph=&#xE8CB;}">
+                <ComboBox
+                    x:Name="TaskbarSensorOrderComboBox"
+                    x:Uid="Settings_SensorOrderComboBox"
+                    Width="160"
+                    SelectionChanged="SensorOrderComboBox_SelectionChanged">
+                    <ComboBoxItem x:Uid="Settings_SensorOrderComboBox_Default" Tag="Default" />
+                    <ComboBoxItem x:Uid="Settings_SensorOrderComboBox_Custom" Tag="Custom" />
+                </ComboBox>
+            </controls:SettingsCard>
 
             <!--  taskbar widget & flyout behavior settings  -->
             <TextBlock

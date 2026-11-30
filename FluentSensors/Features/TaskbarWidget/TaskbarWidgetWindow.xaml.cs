@@ -18,6 +18,7 @@ using WinUIEx.Messaging;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
+using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core.Taskbar;
@@ -89,6 +90,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private const int TrayFollowDurationMs = 260; // a move after the tray or the task buttons, same size only
         private const int TaskbarExitDurationMs = 200; // on close
         private const int RoomFadeDurationMs = 120; // out when the task buttons leave no room, in once they do again
+        private const int ReorderSlideDurationMs = 260; // the slots into their new places after a sort, same curve
 
         // --- drag-to-reposition settings ---
         private const string WindowKey = "TaskbarWidget";
@@ -255,6 +257,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 SettingsService.Instance.TaskbarSideTitleLinesChanged += OnTaskbarSideTitleLinesChanged;
                 SettingsService.Instance.TaskbarWidgetBeforeTrayChanged += OnTaskbarWidgetBeforeTrayChanged;
                 if (!_isFollower) SettingsService.Instance.TaskbarWidgetMonitorsChanged += OnTaskbarWidgetMonitorsChanged;
+                if (!_isFollower) SettingsService.Instance.TaskbarCustomSensorOrderChanged += OnTaskbarCustomSensorOrderChanged;
                 ApplyWindowsTheme();
 
                 // with handledEventsToo, the Button handles the pointer events itself
@@ -369,7 +372,8 @@ namespace FluentSensors.Features.TaskbarWidget
 
             var sensors = ResolveSensors(SensorSelectionService.Instance.GetSelection(SensorSelectionProfile.Taskbar));
             if (sensors.Count == 0) return;
-            if (sensors.Select(s => s.Id).SequenceEqual(window.ViewModel.PinnedSensors.Select(p => p.SensorId))) return;
+            var shownIds = TaskbarWidgetViewModel.InDisplayOrder(window.ViewModel.PinnedSensors).Select(p => p.SensorId);
+            if (sensors.Select(s => s.Id).SequenceEqual(shownIds)) return;
 
             window.ReconfigureFor(sensors);
         }
@@ -382,10 +386,41 @@ namespace FluentSensors.Features.TaskbarWidget
             ShowWithSensors(sensors);
         }
 
-        // rebuilds the content and resizes the widget on the taskbar
+        // rebuilds the content and resizes the widget on the taskbar; a pure reorder (the same sensors) only slides the
+        // slots into their new places, here and on every follower: length and flyout height stay, and placing the flyout
+        // again redraws every graph in it; no graph is rebuilt for it, see IDisplayOrdered
         public void ReconfigureFor(List<SensorRowViewModel> selectedSensors)
         {
+            var newIds = selectedSensors.Select(s => s.Id).ToList();
+            var oldIds = TaskbarWidgetViewModel.InDisplayOrder(ViewModel.PinnedSensors).Select(p => p.SensorId).ToList();
+            bool isReorder = newIds.Count == oldIds.Count && !newIds.SequenceEqual(oldIds) && newIds.ToHashSet().SetEquals(oldIds);
+
+            var slidePlaces = new List<(ItemsControl Slots, Dictionary<object, Windows.Foundation.Point> Places)>();
+            if (isReorder)
+            {
+                foreach (var window in _followers.Prepend(this))
+                {
+                    if (window._isEmbedded) slidePlaces.Add((window.SlotsItemsControl, ItemsMoveAnimation.Capture(window.SlotsItemsControl)));
+                }
+            }
+
             ViewModel.Reconfigure(selectedSensors);
+
+            // the graphs keep their containers and only take new places
+            foreach (var window in _followers.Prepend(this))
+            {
+                window.SlotsItemsControl.RefreshDisplayOrder();
+            }
+            TaskbarFlyoutWindow.CurrentInstance?.InvalidateGraphOrder();
+
+            if (isReorder)
+            {
+                foreach (var (slots, places) in slidePlaces)
+                {
+                    ItemsMoveAnimation.Play(slots, places, ReorderSlideDurationMs);
+                }
+                return;
+            }
 
             if (_isEmbedded && _taskbarHwnd != IntPtr.Zero)
             {
@@ -424,6 +459,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 SettingsService.Instance.TaskbarSideTitleLinesChanged -= OnTaskbarSideTitleLinesChanged;
                 SettingsService.Instance.TaskbarWidgetBeforeTrayChanged -= OnTaskbarWidgetBeforeTrayChanged;
                 SettingsService.Instance.TaskbarWidgetMonitorsChanged -= OnTaskbarWidgetMonitorsChanged;
+                SettingsService.Instance.TaskbarCustomSensorOrderChanged -= OnTaskbarCustomSensorOrderChanged;
                 StopTrackingTaskbar();
             }
             catch { }
@@ -914,6 +950,16 @@ namespace FluentSensors.Features.TaskbarWidget
             visual.Opacity = 1.0f;
         }
 
+        // the saved order or the hardware order, slid into place like a sort; the flyout picks up its sort toggle when it
+        // opens next
+        private void OnTaskbarCustomSensorOrderChanged(bool isCustom)
+        {
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (!_isClosed) RefreshAvailability();
+            });
+        }
+
         // on: no dragging, the widget moves to the tray; off: back to the saved drag offset
         private void OnTaskbarWidgetBeforeTrayChanged(bool isBeforeTray)
         {
@@ -1215,18 +1261,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private static List<SensorRowViewModel> ResolveSensors(IReadOnlyList<string> sensorIds)
         {
-            if (sensorIds == null || sensorIds.Count == 0 || SensorsViewModel.Instance == null)
-            {
-                return new List<SensorRowViewModel>();
-            }
-
-            // walks the groups, not the id list, so the order matches a live pin; (the saved list is in toggle order)
-            var wantedIds = new HashSet<string>(sensorIds);
-
-            return SensorsViewModel.Instance.HardwareGroups
-                .SelectMany(g => g.Sensors.Concat(g.HiddenSensors))
-                .Where(sensor => wantedIds.Contains(sensor.Id))
-                .ToList();
+            return SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.Taskbar, sensorIds);
         }
 
         private void SetGraphsRenderingActive(bool active)

@@ -9,6 +9,7 @@
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhGraph="using:FluentSensors.Controls.SensorGraph"
+    xmlns:fhSensorOrder="using:FluentSensors.Controls.SensorOrder"
     xmlns:fhInfoPopup="using:FluentSensors.Controls.InfoPopup"
     xmlns:fhTimeRange="using:FluentSensors.Controls.TimeRange"
     xmlns:fhUi="using:FluentSensors.Common.UI"
@@ -48,21 +49,30 @@
                 always fits its rows
             -->
             <Border.Resources>
-                <!--  graph list; (a margin, not padding on the surface, so the scrollbar rides the window edge)  -->
-                <Thickness x:Key="FlyoutGraphsMargin">4,2,4,0</Thickness>
+                <!--
+                    graph list; (a margin, not padding on the surface, so the scrollbar rides the window edge; the scroll
+                    region runs from the title row down to the time range separator, and the margin keeps room in it for
+                    the sort surface, which reaches 4 px past the first and last graph)
+                -->
+                <Thickness x:Key="FlyoutGraphsMargin">4,5,4,8</Thickness>
+                <!--
+                    while the graphs scroll: the title row keeps its full padding above the separator under it, and the
+                    first graph starts as far below that line as the last one ends above the time range separator
+                    (switched in ApplyGraphsScrollMode)
+                -->
+                <Thickness x:Key="FlyoutGraphsScrollingMargin">4,9,4,8</Thickness>
+                <Thickness x:Key="FlyoutTitleRowScrollingPadding">4,4,4,4</Thickness>
                 <x:Double x:Key="FlyoutGraphSpacing">8</x:Double>
 
                 <!--  title row and bottom bar; (one button height, a padding each; the bar runs down to the card border)  -->
                 <x:Double x:Key="FlyoutBarButtonHeight">36</x:Double>
-                <Thickness x:Key="FlyoutTitleRowPadding">4,4,4,4</Thickness>
+                <Thickness x:Key="FlyoutTitleRowPadding">4,4,4,1</Thickness>
                 <Thickness x:Key="FlyoutBottomBarPadding">6,5,6,6</Thickness>
                 <Thickness x:Key="FlyoutBottomBarSeparatorThickness">0,1,0,0</Thickness>
 
                 <!--  time range row  -->
                 <Thickness x:Key="FlyoutTimeRangeRowPadding">4,7,4,7</Thickness>
                 <x:Double x:Key="FlyoutTimeRangePickerHeight">22</x:Double>
-
-                <Thickness x:Key="FlyoutTimeRangeSeparatorMargin">0,8,0,0</Thickness>
 
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
                 <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
@@ -105,7 +115,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!--  title row: title, shortcut hint and snapshot button  -->
+                    <!--  title row: title, shortcut hint, sort and snapshot button  -->
                     <!--  (the button height of the bottom bar, a padding of its own)  -->
                     <Grid
                         x:Name="TitleRowGrid"
@@ -114,6 +124,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
@@ -166,11 +177,27 @@
                             </StackPanel.Resources>
                         </StackPanel>
 
+                        <!--  sort toggle: while on, every graph is dragged as a whole; off again when the flyout hides  -->
+                        <!--  (4 apart from the snapshot button, like the sort and more buttons of the desktop widget)  -->
+                        <ToggleButton
+                            x:Name="SortToggleButton"
+                            x:Uid="TaskbarFlyout_SortButton"
+                            Grid.Column="2"
+                            Width="38"
+                            Height="{StaticResource FlyoutBarButtonHeight}"
+                            Margin="0,0,4,0"
+                            Padding="0"
+                            Checked="SortToggleButton_Toggled"
+                            Style="{StaticResource SubtleBarToggleButtonStyle}"
+                            Unchecked="SortToggleButton_Toggled">
+                            <FontIcon FontSize="14" Glyph="&#xE8CB;" />
+                        </ToggleButton>
+
                         <!--  snapshot button  -->
                         <!--  (pauses and resumes the flyout graphs; name, tooltip and glyph set in ApplyPauseState)  -->
                         <Button
                             x:Name="PauseButton"
-                            Grid.Column="2"
+                            Grid.Column="3"
                             Width="38"
                             Height="{StaticResource FlyoutBarButtonHeight}"
                             Padding="0"
@@ -191,33 +218,49 @@
                         VerticalScrollBarVisibility="Disabled"
                         VerticalScrollMode="Disabled"
                         ZoomMode="Disabled">
-                        <ItemsControl
+                        <fhControls:DisplayOrderedItemsControl
                             x:Name="GraphsItemsControl"
                             Margin="{StaticResource FlyoutGraphsMargin}"
                             ItemsSource="{x:Bind ViewModel.FlyoutSensors, Mode=OneWay}">
-                            <ItemsControl.ItemsPanel>
+                            <fhControls:DisplayOrderedItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <fhControls:VerticalStretchPanel Spacing="{StaticResource FlyoutGraphSpacing}" />
                                 </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
+                            </fhControls:DisplayOrderedItemsControl.ItemsPanel>
 
-                            <ItemsControl.ItemTemplate>
+                            <fhControls:DisplayOrderedItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="fhGraph:SensorGraphViewModel">
-                                    <fhGraph:SensorPanelControl
-                                        ShowStatusRow="True"
-                                        ShowThresholdControls="True"
-                                        ShowYAxisControls="True"
-                                        ViewModel="{x:Bind}" />
+                                    <!--  the graph, and the sort surface over all of it (shown by the sort toggle, see _graphReorder)  -->
+                                    <Grid>
+                                        <fhGraph:SensorPanelControl
+                                            ShowStatusRow="True"
+                                            ShowThresholdControls="True"
+                                            ShowYAxisControls="True"
+                                            ViewModel="{x:Bind}" />
+                                        <fhSensorOrder:ReorderHandle
+                                            AutomationProperties.Name="{x:Bind SensorName, Mode=OneWay}"
+                                            Style="{StaticResource GraphReorderHandleStyle}"
+                                            Visibility="Collapsed" />
+                                    </Grid>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                            </fhControls:DisplayOrderedItemsControl.ItemTemplate>
+                        </fhControls:DisplayOrderedItemsControl>
                     </ScrollViewer>
+
+                    <!--  separator under the title row, edge to edge; over the graphs, and only while they scroll  -->
+                    <Border
+                        x:Name="GraphsTopSeparator"
+                        Grid.Row="1"
+                        Height="1"
+                        VerticalAlignment="Top"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        IsHitTestVisible="False"
+                        Visibility="Collapsed" />
 
                     <!--  separator above the time range row, edge to edge  -->
                     <Border
                         Grid.Row="2"
                         Height="1"
-                        Margin="{StaticResource FlyoutTimeRangeSeparatorMargin}"
                         Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                     <!--  time range row: flyout graphs first, then the taskbar graphs; the drawer arrow at the end  -->
