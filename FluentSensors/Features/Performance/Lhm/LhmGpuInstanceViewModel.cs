@@ -66,7 +66,7 @@ namespace FluentSensors.Features.Performance.Lhm
         // the switchable graphs of the overview; the public setter persists the choice, SetXWithoutPersisting is for
         // the default or restored graph (the switchable slots of the extended view alike)
 
-        // between the core load and the D3D engines, an Intel integrated gpu has only the latter
+        // the Load slot switches between the core load and the D3D engines; an Intel integrated gpu has only the latter
         private SensorGraphViewModel _coreLoad;
         public SensorGraphViewModel CoreLoad
         {
@@ -188,7 +188,7 @@ namespace FluentSensors.Features.Performance.Lhm
             OnPropertyChanged(nameof(ExtendedPackagePower));
         }
 
-        // a fixed anchor
+        // the core clock, a fixed graph without alternatives
         private SensorGraphViewModel _coreClock;
         public SensorGraphViewModel CoreClock
         {
@@ -219,7 +219,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
         // --- extended memory group ---
 
-        // the LHM reading, the D3D figure or the free complement
+        // the MemoryUsed slot: the LHM reading, the D3D figure or the free complement
         private SensorGraphViewModel _memoryUsed;
         public SensorGraphViewModel MemoryUsed
         {
@@ -323,7 +323,7 @@ namespace FluentSensors.Features.Performance.Lhm
         }
 
         // --- extended pcie and bus group ---
-        // no alternatives, no Options list
+        // fixed graphs: no alternatives, no Options list
 
         private SensorGraphViewModel _pcieRx;
         public SensorGraphViewModel PcieRx

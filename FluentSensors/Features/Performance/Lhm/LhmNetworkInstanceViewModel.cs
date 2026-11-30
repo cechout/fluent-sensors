@@ -12,6 +12,7 @@ namespace FluentSensors.Features.Performance.Lhm
 {
     // one network adapter:
     // an active one (HardwareMonitorService drops inactive ones); a data holder, LhmNetworkPerformanceViewModel parses
+    // its sensors
     public class LhmNetworkInstanceViewModel : INotifyPropertyChanged
     {
         // === fields ===
@@ -28,7 +29,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
             _staticInfo = MatchStaticInfo();
 
-            // until Detach
+            // subscribed until Detach
             WinStaticInfoService.Instance.NetworkAdaptersChanged += OnStaticInfoChanged;
 
             NetworkUtilizationOptions = new ObservableCollection<SensorSwitchCandidate>();

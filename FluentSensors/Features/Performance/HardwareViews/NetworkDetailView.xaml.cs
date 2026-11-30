@@ -144,9 +144,8 @@ namespace FluentSensors.Features.Performance.HardwareViews
 
         // === public methods ===
 
-        // back down to the shown layout after PerformancePage.ActivateCurrentDetailViewRendering woke the whole view
-        // (like CpuDetailView, without the section split)
-        // the section split works like GpuDetailView.SyncSectionRenderingGate
+        // back down to the shown section and layout after PerformancePage.ActivateCurrentDetailViewRendering woke the
+        // whole view, like GpuDetailView.SyncSectionRenderingGate
         public void SyncLayoutRenderingGate()
         {
             bool isShowingExtended = Network != null && Network.IsShowingExtended;

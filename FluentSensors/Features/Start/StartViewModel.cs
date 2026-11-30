@@ -251,7 +251,7 @@ namespace FluentSensors.Features.Start
             RefreshSensorCounts();
         }
 
-        // the first read has no usage yet, it is a rate
+        // takes a gpu read for the graphics tile; the first read has no usage yet, since the usage is a rate
         public void ApplyGpu(AppGpuData data)
         {
             GpuAdapterTileValue = data.AdapterName ?? "-";
@@ -332,8 +332,8 @@ namespace FluentSensors.Features.Start
 
         // === update state ===
 
-        // pulled, so the page calls it on an UpdateService answer and on a theme change (the plain badge
-        // brush would keep a stale accent)
+        // the update block is pulled, not pushed: the page calls this on an UpdateService answer and on a theme change
+        // (the plain badge brush would keep a stale accent)
         public void RefreshUpdateState()
         {
             var service = UpdateService.Instance;

@@ -159,7 +159,7 @@ namespace FluentSensors.Features.Sensors
                 {
                     Sensors.Remove(sensor);
 
-                    // before the first hidden sensor that came after it
+                    // the sensor goes before the first hidden sensor that came after it
                     var insertBeforeSensor = HiddenSensors.FirstOrDefault(s => s.SortOrder > sensor.SortOrder);
 
                     if (insertBeforeSensor != null)
@@ -168,7 +168,7 @@ namespace FluentSensors.Features.Sensors
                     }
                     else
                     {
-                        // none later; at the end
+                        // no sensor came later: at the end
                         HiddenSensors.Add(sensor);
                     }
                 }
@@ -200,7 +200,7 @@ namespace FluentSensors.Features.Sensors
 
                 HiddenSensors.Remove(sensor);
 
-                // before the first visible sensor that came after it
+                // the sensor goes before the first visible sensor that came after it
                 var insertBeforeSensor = Sensors.FirstOrDefault(s => s.SortOrder > sensor.SortOrder);
 
                 if (insertBeforeSensor != null)
@@ -209,7 +209,7 @@ namespace FluentSensors.Features.Sensors
                 }
                 else
                 {
-                    // none later; at the end
+                    // no sensor came later: at the end
                     Sensors.Add(sensor);
                 }
             }

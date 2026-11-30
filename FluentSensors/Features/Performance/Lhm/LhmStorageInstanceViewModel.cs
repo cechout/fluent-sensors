@@ -10,7 +10,7 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Features.Performance.Lhm
 {
     // one drive:
-    // a data holder, LhmStoragePerformanceViewModel parses
+    // a data holder, LhmStoragePerformanceViewModel parses its sensors
     public class LhmStorageInstanceViewModel : INotifyPropertyChanged
     {
         // === fields ===
@@ -27,7 +27,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
             _staticInfo = MatchStaticInfo();
 
-            // until Detach
+            // subscribed until Detach
             WinStaticInfoService.Instance.DrivesChanged += OnStaticInfoChanged;
 
             TotalActivityOptions = new ObservableCollection<SensorSwitchCandidate>();

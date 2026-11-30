@@ -37,12 +37,12 @@ namespace FluentSensors.Features.Settings
             this.InitializeComponent();
             Shortcut = current;
 
-            // from code, x:Uid is not applied to the root element
+            // the title is set from code, since x:Uid is not applied to the root element
             Title = AppStrings.Get("FlyoutShortcut_DialogTitle");
             PrimaryButtonText = AppStrings.Get("FlyoutShortcut_DialogSave");
             CloseButtonText = AppStrings.Get("Common_Cancel");
 
-            // its own popup layer, which the window reset never sees
+            // the dialog gets its own focus reset: it sits in its own popup layer, which the window reset never sees
             PointerFocusReset.Attach(this);
 
             ShowRecorded();
@@ -64,7 +64,8 @@ namespace FluentSensors.Features.Settings
 
         // === user interaction ===
 
-        // before the focused button, so every key lands here; Escape, Enter and Tab keep their dialog meaning
+        // records a key combination in the preview, before the focused button, so every key lands here; Escape, Enter
+        // and Tab keep their dialog meaning
         private void Dialog_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
         {
             uint modifiers = ReadModifiers();
@@ -106,7 +107,7 @@ namespace FluentSensors.Features.Settings
             Record(candidate);
         }
 
-        // the key up would click the focused button (Space) or reach the page
+        // the key up is handled here, or it would click the focused button (Space) or reach the page
         private void Dialog_PreviewKeyUp(object sender, KeyRoutedEventArgs e)
         {
             if (IsDialogKey(e.Key, ReadModifiers())) return;

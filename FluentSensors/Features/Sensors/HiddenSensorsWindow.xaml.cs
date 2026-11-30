@@ -132,7 +132,7 @@ namespace FluentSensors.Features.Sensors
         {
             if (_configurationSource != null)
             {
-                // always active, like WidgetWindow
+                // the backdrop stays active while the window is unfocused, like WidgetWindow
                 _configurationSource.IsInputActive = true;
             }
         }

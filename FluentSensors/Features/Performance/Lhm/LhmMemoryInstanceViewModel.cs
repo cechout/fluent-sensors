@@ -14,7 +14,7 @@ namespace FluentSensors.Features.Performance.Lhm
     // one memory group:
     // in practice the single "Total Memory" of LHM (more would be NUMA), with the separate "Virtual Memory" group
     // and the module groups (one per DIMM that answers on the bus) folded in, one RAM view; a data holder,
-    // LhmMemoryPerformanceViewModel parses
+    // LhmMemoryPerformanceViewModel parses its sensors
     public class LhmMemoryInstanceViewModel : INotifyPropertyChanged
     {
         // === constructor ===
@@ -73,7 +73,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
 
         // the temperature of one module; a switch once several report one
-        // persisted under a fixed name, HardwareName depends on which LHM group came first
+        // persisted under a fixed name, since HardwareName depends on which LHM group came first
         private SensorGraphViewModel _moduleTemperature;
         public SensorGraphViewModel ModuleTemperature
         {

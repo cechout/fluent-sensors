@@ -13,8 +13,8 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Features.Performance.Lhm
 {
     // one battery:
-    // a data holder, LhmBatteryPerformanceViewModel parses; a graph is null while LHM has its sensor deactivated (no
-    // rate without a reading from the firmware)
+    // a data holder, LhmBatteryPerformanceViewModel parses its sensors;
+    // a graph is null while LHM has its sensor deactivated (no rate without a reading from the firmware)
     public class LhmBatteryInstanceViewModel : INotifyPropertyChanged
     {
         // === constructor ===
@@ -103,7 +103,7 @@ namespace FluentSensors.Features.Performance.Lhm
             }
         }
 
-        // sits with the LHM readings about the age of the pack
+        // the cycle count, shown with the LHM readings about the age of the pack
         public string CycleCountText => HardwareInfoFormatter.FormatCount(MatchStaticInfo()?.CycleCount);
 
 

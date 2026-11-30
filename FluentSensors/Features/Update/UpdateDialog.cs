@@ -16,13 +16,14 @@ namespace FluentSensors.Features.Update
     // the update dialog:
     // the step between a new release and replacing the app; built in code like the settings page dialogs, and one
     // instance survives the download (the primary button cancels its own close, the progress bar takes over)
-    // the store build shows it too, the store installs and the manual way is the store page
+    //
+    // the store build shows it too: the store installs, and the manual way is the store page
     public static class UpdateDialog
     {
         // === public api ===
 
-        // three ways forward (the app does it, you do it through the link, neither) and the checkbox as a modifier on
-        // the exit; Close is the neutral way out, ESC included
+        // shows the dialog: three ways forward (the app does it, the user does it through the link, neither) and the
+        // checkbox as a modifier on the exit; Close is the neutral way out, ESC included
         public static async Task ShowAsync(XamlRoot? xamlRoot, UpdateInfo? info)
         {
             if (xamlRoot == null || info == null) return;
@@ -112,7 +113,7 @@ namespace FluentSensors.Features.Update
             // with Cancel=true there is nothing to defer
             dialog.PrimaryButtonClick += async (_, args) =>
             {
-                // stays on screen as the progress readout
+                // the dialog stays on screen as the progress readout
                 args.Cancel = true;
 
                 downloadCts = new CancellationTokenSource();
@@ -195,7 +196,7 @@ namespace FluentSensors.Features.Update
 
                 if (string.IsNullOrEmpty(downloadedPath))
                 {
-                    // no asset for this build; the release page
+                    // no asset for this build: the release page opens instead
                     OpenReleasePage(info.ReleaseUrl);
                     statusText.Text = AppStrings.Get("Update_NoAsset");
                     return false;
@@ -209,7 +210,7 @@ namespace FluentSensors.Features.Update
             }
             catch (OperationCanceledException)
             {
-                // asked for, so no browser and no error wording
+                // a cancel the user asked for: no browser and no error wording
                 statusText.Text = AppStrings.Get("Update_Cancelled");
                 ResetProgress(progress);
                 return false;
@@ -229,7 +230,7 @@ namespace FluentSensors.Features.Update
         private static async Task RunStoreUpdateAsync(
             ProgressBar progress, TextBlock statusText, Action onInstalling, CancellationToken ct)
         {
-            // reports are posted, a late one could land after the result
+            // progress reports are posted, so a late one could land after the result; isFinished drops it
             bool isFinished = false;
 
             var reporter = new Progress<StoreInstallProgress>(step =>
@@ -244,7 +245,7 @@ namespace FluentSensors.Features.Update
                         break;
 
                     case StoreInstallPhase.Downloading:
-                        // 0 for a few seconds before the first bytes
+                        // the progress stays at 0 for a few seconds before the first bytes
                         statusText.Text = AppStrings.Get("Update_StoreDownloading");
                         progress.IsIndeterminate = step.Fraction <= 0;
                         progress.Value = step.Fraction;

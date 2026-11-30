@@ -76,8 +76,10 @@ namespace FluentSensors.Features.Performance.Lhm
             instance.Sensors.CollectionChanged += (s, e) => OnInstanceSensorsChanged(gpu, e);
         }
 
-        // after every sensor batch, per category: without a saved choice the best pick beats discovery order
-        // (Load, Temperature and Power by name, MemoryUsed by IsDefault); with nothing active, the first candidate
+        // after every sensor batch, per category:
+        // - without a saved choice the best pick beats discovery order (Load, Temperature and Power by name, MemoryUsed
+        //   by IsDefault)
+        // - with nothing active, the first candidate is taken
         private static void ApplyCategoryFallbacks(LhmGpuInstanceViewModel gpu)
         {
             ActivateDefault(gpu.HardwareName, "Load", gpu.CoreLoadOptions, () => gpu.CoreLoad, gpu.SetCoreLoadWithoutPersisting, LoadPreference);
@@ -229,7 +231,7 @@ namespace FluentSensors.Features.Performance.Lhm
                     entry.PropertyChanged += (s, e) => OnMemoryTotalChanged(gpu, entry, e);
                     break;
 
-                // the same where the driver reports no total (AMD through D3D only)
+                // the D3D total stands in where the driver reports none (AMD through D3D only)
                 case ("D3D Dedicated Memory Total", "SmallData" or "Data") when gpu.IsDiscrete:
                     if (!gpu.HasDriverMemoryTotal) gpu.MemoryTotal = entry.Value;
                     entry.PropertyChanged += (s, e) =>

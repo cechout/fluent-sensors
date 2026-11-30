@@ -35,7 +35,7 @@ namespace FluentSensors.Features.Start
         {
             this.InitializeComponent();
 
-            // its own popup layer, which the window reset never sees
+            // the dialog gets its own focus reset: it sits in its own popup layer, which the window reset never sees
             PointerFocusReset.Attach(this);
         }
 

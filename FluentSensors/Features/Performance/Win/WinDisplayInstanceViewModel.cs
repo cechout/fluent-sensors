@@ -12,8 +12,8 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Features.Performance.Win
 {
     // one display:
-    // a data holder, WinDisplayPerformanceViewModel parses; a graph is null while Windows has no value for it (no
-    // brightness for an external monitor)
+    // a data holder, WinDisplayPerformanceViewModel parses its sensors;
+    // a graph is null while Windows has no value for it (no brightness for an external monitor)
     public class WinDisplayInstanceViewModel : INotifyPropertyChanged
     {
         // === constructor ===
@@ -22,7 +22,7 @@ namespace FluentSensors.Features.Performance.Win
         {
             HardwareName = hardwareName;
 
-            // until Detach; the gpu list names the adapter of the display
+            // subscribed until Detach; the gpu list names the adapter of the display
             WinStaticInfoService.Instance.DisplaysChanged += OnStaticInfoChanged;
             WinStaticInfoService.Instance.GpusChanged += OnStaticInfoChanged;
 
@@ -156,7 +156,7 @@ namespace FluentSensors.Features.Performance.Win
                     new(AppTerms.Get("Display_Hdr"), HardwareInfoFormatter.FormatHdr(info.IsHdrSupported, info.IsHdrEnabled))
                 };
 
-                // only means something while HDR is on
+                // the SDR white level only means something while HDR is on
                 if (info.SdrWhiteLevelNits.HasValue)
                 {
                     facts.Add(new(AppTerms.Get("Display_SdrWhiteLevel"), HardwareInfoFormatter.FormatNits(info.SdrWhiteLevelNits)));

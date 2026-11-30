@@ -9,9 +9,12 @@ namespace FluentSensors.Features.Performance
     // the overview block sizing:
     // the overview block of all five detail views fills the height the viewport has left and scrolls
     // once its content no longer fits
-    // the rest is read off the live tree, so XAML changes count on their own: the scroll content inset, its
-    // other shown children with margins and spacing, and margin and inset of each container from the block
-    // up, its own margin included
+    //
+    // the rest is read off the live tree, so XAML changes count on their own:
+    // - the scroll content inset
+    // - its other shown children, with margins and spacing
+    // - margin and inset of each container from the block up, its own margin included
+    //
     // relies on the shape: the block sits inside one child of the StackPanel scroll content, beside nothing taller
     public static class OverviewBlockSizing
     {

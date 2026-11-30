@@ -87,8 +87,9 @@ namespace FluentSensors.Features.Performance.Lhm
             battery.Detach();
         }
 
-        // after every sensor batch: without a saved choice the IsDefault candidate (the voltage) beats discovery order;
-        // with nothing active, the first candidate
+        // after every sensor batch:
+        // - without a saved choice the IsDefault candidate (the voltage) beats discovery order
+        // - with nothing active, the first candidate is taken
         private static void ApplyDetailFallback(LhmBatteryInstanceViewModel battery)
         {
             if (battery.DetailOptions.Count == 0) return;

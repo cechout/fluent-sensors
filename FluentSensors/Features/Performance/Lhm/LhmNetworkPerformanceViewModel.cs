@@ -91,8 +91,9 @@ namespace FluentSensors.Features.Performance.Lhm
             adapter.Detach();
         }
 
-        // once after the first sensor batch, per category: without a saved choice the IsDefault candidate beats
-        // discovery order; with nothing active, the first candidate
+        // once after the first sensor batch, per category:
+        // - without a saved choice the IsDefault candidate beats discovery order
+        // - with nothing active, the first candidate is taken
         private static void ApplyCategoryFallbacks(LhmNetworkInstanceViewModel adapter)
         {
             ActivateDefault(adapter.HardwareName, "Utilization", adapter.NetworkUtilizationOptions, () => adapter.NetworkUtilization, adapter.SetNetworkUtilizationWithoutPersisting);
@@ -142,7 +143,7 @@ namespace FluentSensors.Features.Performance.Lhm
             switch (entry.Name)
             {
                 case "Upload Speed":
-                    // guard; OnSensorDiscovered reruns for a known sensor, which keeps its graph
+                    // created once; OnSensorDiscovered reruns for a known sensor, which keeps its graph
                     adapter.UploadSpeed ??= new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
                     PushDataPoint(adapter.UploadSpeed, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(adapter.UploadSpeed, entry, e);
@@ -193,7 +194,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
         // adds a candidate, active when nothing is yet and it is the saved choice (or none was saved, first found;
         // ApplyCategoryFallbacks corrects to the flagged default)
-        // guard; OnSensorDiscovered reruns for a known sensor, which must not add a second candidate
+        // guarded, since OnSensorDiscovered reruns for a known sensor, which must not add a second candidate
         private void RegisterCategoryCandidate(
             LhmNetworkInstanceViewModel adapter,
             string category,
