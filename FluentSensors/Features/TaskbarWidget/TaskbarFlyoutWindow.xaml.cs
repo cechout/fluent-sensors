@@ -261,6 +261,8 @@ namespace FluentSensors.Features.TaskbarWidget
         private int _resourcesDrawerPx; // the drawer row when open
         private int _resourcesReservePx; // how far the card grows; less than the drawer under the height cap
         private int _closedCardHeightPx;
+        private bool _isScrollingClosed; // the closed card hits the height cap
+        private bool _isScrollingOpen; // the open card hits the height cap
         private bool _isResourcesGrowingUp; // away from a horizontal taskbar; beside a vertical one, away from the anchor
         private RectInt32 _openCardRectPx; // in window px
 
@@ -1104,7 +1106,9 @@ namespace FluentSensors.Features.TaskbarWidget
             _resourcesDrawerPx = (int)Math.Round(MeasureResourcesPanelHeight() * scale);
             int closedHeightPx = CalculateFlyoutDefaultHeight(sensorCount, scale);
             int openHeightPx = closedHeightPx + _resourcesDrawerPx;
-            bool isScrolling = (_isResourcesExpanded ? openHeightPx : closedHeightPx) > maxHeightPx;
+            _isScrollingClosed = closedHeightPx > maxHeightPx;
+            _isScrollingOpen = openHeightPx > maxHeightPx;
+            bool isScrolling = _isResourcesExpanded ? _isScrollingOpen : _isScrollingClosed;
             closedHeightPx = Math.Min(closedHeightPx, maxHeightPx);
             openHeightPx = Math.Min(openHeightPx, maxHeightPx);
 
@@ -1499,6 +1503,10 @@ namespace FluentSensors.Features.TaskbarWidget
                 return;
             }
 
+            // the scroll mode follows the drawer: switched on before an opening drawer squeezes the graphs, switched
+            // off once a closing one has given their room back
+            if (_isResourcesExpanded ? _isScrollingOpen : _isScrollingClosed) ApplyGraphsScrollMode(true);
+
             _resourcesFromProgress = _resourcesProgress;
             _resourcesAnimationClock.Restart();
 
@@ -1532,6 +1540,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnResourcesDrawerFrame;
                 _isResourcesAnimating = false;
                 if (!_isResourcesExpanded) ResourcesViewModel.Stop();
+                ApplyGraphsScrollMode(_isResourcesExpanded ? _isScrollingOpen : _isScrollingClosed);
             }
 
             _resourcesProgress = _resourcesFromProgress + ((target - _resourcesFromProgress) * eased);
