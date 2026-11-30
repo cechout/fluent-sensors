@@ -239,7 +239,7 @@ namespace FluentSensors.Persistence.Services
                     if (!isValid) return false;
                 }
 
-                // valid; no pending save may overwrite the extracted files
+                // the zip is valid: every pending save is dropped first, so none overwrites the extracted files
                 _settingsTimer?.Dispose(); _settingsTimer = null; _pendingSettings = null;
                 _windowStateTimer?.Dispose(); _windowStateTimer = null; _pendingWindowStates = null;
                 _sensorStateTimer?.Dispose(); _sensorStateTimer = null; _pendingSensorStates = null;
@@ -308,7 +308,8 @@ namespace FluentSensors.Persistence.Services
                 if (string.IsNullOrEmpty(appFolder)) return UseLocalAppData(localAppData);
                 if (!AppDistribution.IsPortableBuild) return UseLocalAppData(localAppData);
 
-                // also checks the app folder is writable; a zip unpacked somewhere read-only would drop every save
+                // creating the folder also checks the app folder is writable; a zip unpacked somewhere read-only would
+                // drop every save, so it falls back to the per-user location below
                 string portableFolder = Path.Combine(appFolder, PortableFolderName);
                 Directory.CreateDirectory(portableFolder);
                 return portableFolder;
@@ -396,7 +397,7 @@ namespace FluentSensors.Persistence.Services
             }
             catch (Exception)
             {
-                // corrupt: quarantined, the defaults load
+                // a corrupt file is quarantined and the defaults load
                 try
                 {
                     Directory.CreateDirectory(QuarantineFolder);

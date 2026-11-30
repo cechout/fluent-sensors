@@ -10,13 +10,15 @@ namespace FluentSensors.Persistence.Services
     // https://learn.microsoft.com/en-us/uwp/api/windows.storage.pickers.filesavepicker
     // https://github.com/microsoft/WindowsAppSDK/issues/2504
     // https://github.com/microsoft/WindowsAppSDK/issues/2731
+    //
     // the classic COM dialogs (IFileSaveDialog, IFileOpenDialog) run in-process, the documented fallback, by
     // ComImport rather than CsWin32
     public static class Win32FileDialogHelper
     {
         // === public api ===
 
-        // synchronous wrappers; the picked path or null (cancelled or failed), the COM object released right after
+        // the dialogs, synchronous: each returns the picked path or null (cancelled or failed) and releases its COM
+        // object right after
 
         public static string PickSaveFile(IntPtr ownerHwnd, string title, string suggestedFileName, string filterName, string filterExtension)
         {

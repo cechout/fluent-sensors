@@ -17,8 +17,10 @@ namespace FluentSensors.Persistence.Models
         // WidgetWindow only, reopened on the next launch; its sensors come from SensorSelectionService
         public bool WasOpen { get; set; }
 
-        // WidgetWindow only, per window; null for a window that never picked a range, it starts on the
-        // GraphTimeSpanSeconds setting
+        // WidgetWindow only, per window:
+        // - ZOrder, the choice of its z-order button
+        // - GraphTimeSpanSeconds, null for a window that never picked a range; it starts on the GraphTimeSpanSeconds
+        //   setting
         public WindowZOrder ZOrder { get; set; } = WindowZOrder.AlwaysOnTop;
         public double? GraphTimeSpanSeconds { get; set; }
 

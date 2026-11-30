@@ -12,6 +12,7 @@ namespace FluentSensors.Core.Startup
     // autostart:
     // the scheduled task that starts the app at sign-in; not an HKCU Run entry, which under requireAdministrator fails
     // with ERROR_ELEVATION_REQUIRED (740) instead of prompting
+    //
     // HighestAvailable with InteractiveToken starts elevated without a prompt or a stored password, only
     // while the user is signed in
     public static class WinAutostartService
@@ -20,7 +21,7 @@ namespace FluentSensors.Core.Startup
 
         private const string TaskName = "FluentSensors";
 
-        // the delayed start; the sign-in settles before discovery and the driver load compete with it
+        // the delay of the delayed start, so the sign-in settles before discovery and the driver load compete with it
         private const string StartupDelay = "PT30S";
 
         // marks a sign-in launch, the only one start minimized applies to
@@ -29,7 +30,7 @@ namespace FluentSensors.Core.Startup
 
         // === public api ===
 
-        // not for a portable copy, the task would outlive a deleted folder
+        // autostart is not offered for a portable copy, since the task would outlive a deleted folder;
         // a packaged build keeps the task too: the StartupTask extension activates with the normal token, which
         // requireAdministrator refuses; (RapidDev.Radiograph ships this shape from the store)
         public static bool IsSupported => !AppDistribution.IsPortableBuild;
@@ -80,9 +81,9 @@ namespace FluentSensors.Core.Startup
 
         // === private helpers ===
 
-        // a full definition, since /SC ONLOGON cannot express these: DisallowStartIfOnBatteries and
-        // StopIfGoingOnBatteries default to true (no start on battery, killed on unplugging),
-        // ExecutionTimeLimit to three days
+        // writes a full task definition, since /SC ONLOGON cannot override these defaults:
+        // - DisallowStartIfOnBatteries and StopIfGoingOnBatteries are true (no start on battery, killed on unplugging)
+        // - ExecutionTimeLimit is 3 days
         private static bool CreateTask(bool delayed)
         {
             string? exePath = Environment.ProcessPath;
@@ -224,7 +225,7 @@ namespace FluentSensors.Core.Startup
 
         private static int RunSchTasks(params string[] arguments) => RunSchTasks(null, arguments);
 
-        // already elevated, so no further consent
+        // runs schtasks; the app is already elevated, so it asks for no further consent
         private static int RunSchTasks(Action<string>? collectOutput, params string[] arguments)
         {
             try

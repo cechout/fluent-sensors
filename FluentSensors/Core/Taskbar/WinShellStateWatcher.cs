@@ -6,14 +6,14 @@ using System.Threading.Tasks;
 namespace FluentSensors.Core.Taskbar
 {
     // the shell state watcher:
-    // explorer.exe restarts and fullscreen apps; StartWatching on the UI thread, a thread pool thread has no
-    // message pump for TaskbarCreated
+    // watches for explorer.exe restarts and fullscreen apps;
+    // StartWatching runs on the UI thread, since a thread pool thread has no message pump for TaskbarCreated
     // https://learn.microsoft.com/en-us/windows/win32/shell/taskbar#taskbar-creation-notification
     public class WinShellStateWatcher
     {
         // === fields ===
 
-        // lets explorer.exe finish its new taskbar windows
+        // the wait after TaskbarCreated, so explorer.exe can finish its new taskbar windows
         private const int StabilizationDelayMs = 1500;
 
         private const string MessageWindowClassName = "FluentSensorsShellStateWatcher";
@@ -36,7 +36,7 @@ namespace FluentSensors.Core.Taskbar
 
         // === public api ===
 
-        // a message-only window for the TaskbarCreated broadcast
+        // creates a message-only window for the TaskbarCreated broadcast
         public void StartWatching()
         {
             if (_messageWindowHwnd != IntPtr.Zero) return;
@@ -69,7 +69,7 @@ namespace FluentSensors.Core.Taskbar
             _wndProcDelegate = null;
         }
 
-        // fresh on every call: the foreground window covers its monitor (not the desktop, not a taskbar)
+        // whether the foreground window covers its monitor (not the desktop, not a taskbar); asked fresh on every call
         public bool IsFullscreenAppActive()
         {
             var foreground = NativeMethods.GetForegroundWindow();

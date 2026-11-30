@@ -19,7 +19,8 @@ namespace FluentSensors.Core.Taskbar
 
         // === public methods ===
 
-        // the caller keeps the monitor in a field for the life of the window
+        // makes hwnd clickable without activation; the caller keeps the returned monitor in a field for the life of
+        // the window
         internal static WindowMessageMonitor Apply(IntPtr hwnd)
         {
             int exStyle = NativeMethods.GetWindowLong(hwnd, NativeMethods.GWL_EXSTYLE);

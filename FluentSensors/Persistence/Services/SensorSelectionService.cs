@@ -9,13 +9,11 @@ using FluentSensors.Persistence.Models;
 namespace FluentSensors.Persistence.Services
 {
     // the sensor selections:
-    // the ordered selection profiles in memory:
-    // - widget windows
+    // the ordered sensor list of every selection profile, in memory; knows nothing of checkboxes, view models or windows
+    // - widget windows; widgetIndex picks one (0 based) and is ignored by the other profiles
     // - csv
     // - taskbar
     // - widgets board
-    // knows nothing of checkboxes, view models or windows
-    // widgetIndex picks the widget window (0 based) and is ignored by the other profiles
     public class SensorSelectionService
     {
         // === fields ===
@@ -42,8 +40,8 @@ namespace FluentSensors.Persistence.Services
         public bool IsSelected(SensorSelectionProfile profile, string sensorId, int widgetIndex = 0) =>
             GetList(profile, widgetIndex).Contains(sensorId);
 
-        // one sensor in or out, live on every checkbox toggle, so nothing waits on a commit
-        // step; a new one goes to the end
+        // one sensor in or out, live on every checkbox toggle, so nothing waits on a commit step;
+        // a new one goes to the end
         public void SetMembership(SensorSelectionProfile profile, string sensorId, bool isMember, int widgetIndex = 0)
         {
             var list = GetList(profile, widgetIndex);

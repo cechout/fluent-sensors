@@ -131,7 +131,8 @@ namespace FluentSensors.Core.Update
             _ = CheckAsync();
         }
 
-        // ignoreSkippedVersion, from the start page button when the user asks for a skipped version
+        // asks for a newer release, through the store or GitHub;
+        // ignoreSkippedVersion comes from the start page button when the user asks for a skipped version
         public async Task<UpdateCheckResult> CheckAsync(bool ignoreSkippedVersion = false)
         {
             _dispatcherQueue ??= DispatcherQueue.GetForCurrentThread();
@@ -255,7 +256,8 @@ namespace FluentSensors.Core.Update
                 Debug.WriteLine($"[UpdateService] release lookup failed: {ex.Message}");
             }
 
-            // an unreachable store fails the check, so this one throws
+            // the store check is awaited unguarded: an unreachable store has to fail the whole check, unlike a failed
+            // GitHub lookup above
             bool hasUpdate = await storeCheck;
 
             if (!hasUpdate) return (isNewer ? null : release, false);

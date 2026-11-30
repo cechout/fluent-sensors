@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace FluentSensors.Core.StaticInfo
 {
-    // one active display;
+    // one active display:
     // the adapter that scans it out, its monitor name and refresh rate
     public record WinDisplay(
         long AdapterLuid,

@@ -14,18 +14,18 @@ namespace FluentSensors.Persistence.Models
         public double GraphTimeSpanSeconds { get; set; } = 35;
         public int GraphWidthDip { get; set; } = 100; // along the taskbar, the height on a side one
 
-        // left and right edge only:
-        // - "RightToLeft" (as horizontal)
-        // - "TopToBottom" (enters at the top)
-        // - "BottomToTop", the way values run
+        // the way the values run on a left or right edge:
+        // - "RightToLeft", as on a horizontal edge
+        // - "TopToBottom", entering at the top
+        // - "BottomToTop"
         public string SideGraphDirection { get; set; } = "RightToLeft";
         public int SideTitleLines { get; set; } = 1; // 1 or 2
 
         // name and value text:
         // - size in DIP (9 to 12) and a SemiBold value
-        // - arrangement and position (top and bottom edge only): "SideBySide" (name left, value right) or "Stacked",
-        // - at the "Top", in the "Center" or at the "Bottom" of the graph
-        // - alignment: "Left" or "Right": stacked text on a top or bottom edge, always on a side edge
+        // - arrangement, top and bottom edge only: "SideBySide" (name left, value right) or "Stacked"
+        // - position, top and bottom edge only: "Top", "Center" or "Bottom" of the graph
+        // - alignment, "Left" or "Right"; stacked text on a top or bottom edge, always on a side edge
         // - side position: where name and value sit on a side edge
         public double LabelFontSize { get; set; } = 10;
         public bool ValueSemiBold { get; set; } = false;

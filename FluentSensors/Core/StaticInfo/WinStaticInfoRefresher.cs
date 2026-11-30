@@ -23,9 +23,10 @@ namespace FluentSensors.Core.StaticInfo
         private const uint WM_DEVICECHANGE = 0x0219;
         private const ulong DBT_DEVNODES_CHANGED = 0x0007; // broadcast to every top level window, no registration
 
-        // the timer; only while the main window is shown, nothing reads these values from the tray
-        // network: link speed has no event
-        // displays: neither Dynamic Refresh Rate nor the HDR switch has one
+        // the poll timer runs only while the main window is shown, nothing reads these values from the tray;
+        // it covers what has no event:
+        // - network: the link speed
+        // - displays: Dynamic Refresh Rate and the HDR switch
         private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(10);
 
         // a WMI round trip to each drive; (unmeasured whether reading the counters this often keeps a sleeping hdd awake)
@@ -104,8 +105,8 @@ namespace FluentSensors.Core.StaticInfo
             _messageMonitor = new WindowMessageMonitor(WinRT.Interop.WindowNative.GetWindowHandle(mainWindow));
             _messageMonitor.WindowMessageReceived += OnWindowMessageReceived;
 
-            // back from the tray or from another window; the timer stood still or the values are up to a tick old,
-            // and it is the moment a user returns from installing what a hint asked for
+            // the main window is back from the tray or from another window: the timer stood still or the values are up
+            // to a tick old, and it is the moment a user returns from installing what a hint asked for
             mainWindow.Activated += (s, e) =>
             {
                 if (e.WindowActivationState == WindowActivationState.Deactivated) return;
@@ -118,7 +119,8 @@ namespace FluentSensors.Core.StaticInfo
 
         // === event handlers ===
 
-        // only looks, never handles; the messages go on to the window
+        // a message of the main window: a device or display change restarts its settle timer;
+        // only looked at, never handled, so every message goes on to the window
         private void OnWindowMessageReceived(object? sender, WindowMessageEventArgs e)
         {
             if (e.Message.MessageId == WM_DEVICECHANGE && (ulong)e.Message.WParam == DBT_DEVNODES_CHANGED)

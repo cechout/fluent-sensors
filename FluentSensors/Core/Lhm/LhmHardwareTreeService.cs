@@ -81,7 +81,8 @@ namespace FluentSensors.Core.Lhm
             });
         }
 
-        // queued behind the payload it came with, like OnHardwareRemoved; the entry stays, see LhmSensorEntry.IsActive
+        // sensors LHM deactivated: queued behind the payload they came with, like OnHardwareRemoved;
+        // the entry stays, see LhmSensorEntry.IsActive
         private void OnSensorsRemoved(List<string> sensorIds)
         {
             _dispatcherQueue.TryEnqueue(() =>
@@ -100,7 +101,8 @@ namespace FluentSensors.Core.Lhm
             });
         }
 
-        // queued behind the payload it came with, so the order of the polling thread holds on the UI thread
+        // hardware that left: its instance is removed, queued behind the payload it came with, so the order of the
+        // polling thread holds on the UI thread
         private void OnHardwareRemoved(List<string> hardwareNames)
         {
             _dispatcherQueue.TryEnqueue(() =>

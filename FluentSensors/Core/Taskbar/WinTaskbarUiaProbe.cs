@@ -175,7 +175,8 @@ namespace FluentSensors.Core.Taskbar
             }
         }
 
-        // the probe and the tray tracker ask from different workers
+        // the automation object, created once under _lock, since the probe and the tray tracker ask from different
+        // workers
         private IUIAutomation2 GetOrCreateAutomation()
         {
             lock (_lock)

@@ -7,13 +7,13 @@ namespace FluentSensors.Core.Taskbar
 {
     // the taskbar embedder:
     // makes a window a child of Shell_TrayWnd, inside the taskbar; a topmost WS_EX_NOACTIVATE window never activates,
-    // so it sank below the other topmost windows (taskbar, start menu, thumbnails) and every correction flickered
+    // so it sinks below the other topmost windows (taskbar, start menu, thumbnails) and every correction flickers
     // https://github.com/zhongyang219/TrafficMonitor (the same embedding in production)
     // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setparent
     //
     // risks:
-    // cross-process SetParent joins both input queues; a UI thread hang freezes the taskbar, so long work stays off it
-    // UIPI blocks messages from the unelevated explorer.exe to our elevated child; TrafficMonitor ships it fine
+    // - cross-process SetParent joins both input queues; a UI thread hang freezes the taskbar, so long work stays off it
+    // - UIPI blocks messages from the unelevated explorer.exe to our elevated child; TrafficMonitor ships it fine
     internal static class WinTaskbarEmbedder
     {
         // === public methods ===
@@ -28,7 +28,7 @@ namespace FluentSensors.Core.Taskbar
                 return false;
             }
 
-            // out of the topmost band first, a topmost child is invalid
+            // WS_EX_TOPMOST comes off first, since a topmost child is invalid
             int exStyle = NativeMethods.GetWindowLong(hwnd, NativeMethods.GWL_EXSTYLE);
             NativeMethods.SetWindowLong(hwnd, NativeMethods.GWL_EXSTYLE, exStyle & ~NativeMethods.WS_EX_TOPMOST);
 
@@ -36,7 +36,7 @@ namespace FluentSensors.Core.Taskbar
             int style = NativeMethods.GetWindowLong(hwnd, NativeMethods.GWL_STYLE);
             NativeMethods.SetWindowLong(hwnd, NativeMethods.GWL_STYLE, (style & ~NativeMethods.WS_POPUP) | NativeMethods.WS_CHILD | NativeMethods.WS_CLIPSIBLINGS);
 
-            // style change first, then reparent
+            // the styles change before the reparent
             if (NativeMethods.SetParent(hwnd, taskbarHwnd) == IntPtr.Zero)
             {
                 errorCode = Marshal.GetLastWin32Error();

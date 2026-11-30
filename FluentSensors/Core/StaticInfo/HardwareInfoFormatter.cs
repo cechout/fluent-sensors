@@ -235,13 +235,14 @@ namespace FluentSensors.Core.StaticInfo
 
         public static string FormatMillivolts(uint millivolts) => millivolts > 0 ? $"{millivolts / 1000.0:0.##} V" : "-";
 
-        // combined; x:Bind cannot mix several calls with literal text in one attribute
+        // configured, minimum and maximum in one string, since x:Bind cannot mix several calls with literal text in one
+        // attribute
         public static string FormatVoltageRange(uint configuredMillivolts, uint minMillivolts, uint maxMillivolts)
         {
             return $"{FormatMillivolts(configuredMillivolts)} / {FormatMillivolts(minMillivolts)} / {FormatMillivolts(maxMillivolts)}";
         }
 
-        // combined, like FormatVoltageRange
+        // configured and rated speed in one string, like FormatVoltageRange
         public static string FormatSpeedPair(uint configuredSpeedMhz, uint ratedSpeedMhz) =>
             $"{FormatMemorySpeed(configuredSpeedMhz)} / {FormatMemorySpeed(ratedSpeedMhz)}";
 

@@ -37,7 +37,7 @@ namespace FluentSensors.Core.Taskbar
                     object rawValue = key.GetValue(TaskbarDaValueName);
                     int currentValue = rawValue is int val ? val : 0;
 
-                    // to 1 (shown) and, if it was off, back to 0; that makes Explorer initialize its XAML host
+                    // TaskbarDa goes to 1 (shown) and, if it was off, back to 0; that makes Explorer initialize its XAML host
                     key.SetValue(TaskbarDaValueName, 1, RegistryValueKind.DWord);
                     SendNotifyMessage(HWND_BROADCAST, WM_SETTINGCHANGE, UIntPtr.Zero, "TraySettings");
 
@@ -55,7 +55,7 @@ namespace FluentSensors.Core.Taskbar
             }
             catch
             {
-                // the protocol launch below
+                // the registry toggle failed; the protocol launch below takes over
             }
 
             try

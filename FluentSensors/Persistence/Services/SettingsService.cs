@@ -17,11 +17,11 @@ namespace FluentSensors.Persistence.Services
     {
         // === singleton instance ===
 
-        // the defaults every field starts from, so a default is only written in AppSettingsData; (above _instance,
-        // static fields initialize in order)
+        // the defaults every field starts from, so a default is only written in AppSettingsData;
+        // declared above _instance, since static fields initialize in order and the constructor needs them
         private static readonly AppSettingsData Defaults = new AppSettingsData();
 
-        // the per edge keys, ScreenEdge names; above _instance too
+        // the keys of the per edge settings, ScreenEdge names; declared above _instance too
         private static readonly string[] TaskbarEdgeNames = { "Bottom", "Top", "Left", "Right" };
 
         private static readonly SettingsService _instance = new SettingsService();
@@ -516,7 +516,7 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
-        // the active taskbar card, see ActiveCard
+        // the decimals of the active taskbar card, see ActiveCard
         public int? TaskbarDecimalPlaces
         {
             get => ActiveCard.DecimalPlaces;
@@ -608,8 +608,8 @@ namespace FluentSensors.Persistence.Services
         }
 
         // the sensor order per surface:
-        // - true: for the saved sorted order
-        // - false: for the hardware order
+        // - true: the saved sorted order
+        // - false: the hardware order
         // the saved order stays either way
         private bool _widgetCustomSensorOrder = Defaults.WidgetCustomSensorOrder;
         public bool WidgetCustomSensorOrder
@@ -793,7 +793,7 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
-        // the active taskbar card, see ActiveCard; the color also reaches the flyout graphs
+        // the graph color of the active taskbar card, see ActiveCard; it also reaches the flyout graphs
         public GraphColorSource TaskbarGraphColorSource
         {
             get => ActiveCard.ColorSource;
@@ -1746,8 +1746,8 @@ namespace FluentSensors.Persistence.Services
 
         // --- persistence ---
 
-        // takes over the saved settings; straight into the backing fields, no change events and no save; at startup
-        // before any listener exists, and after an import right before the restart
+        // takes over the saved settings straight into the backing fields, with no change events and no save;
+        // called at startup before any listener exists, and after an import right before the restart
         public void LoadFromData(AppSettingsData data)
         {
             _appTheme = data.AppTheme;
@@ -1845,7 +1845,7 @@ namespace FluentSensors.Persistence.Services
             _lastSensorProfile = data.LastSensorProfile;
             _lastWidgetWindowIndex = data.LastWidgetWindowIndex;
 
-            // lives on HardwareMonitorService at runtime, shares this file
+            // the update interval lives on HardwareMonitorService at runtime and only shares this file
             HardwareMonitorService.Instance.UpdateIntervalMs = data.UpdateIntervalMs;
 
             // the engine switches, handed to the monitor and its Windows source before the loop starts

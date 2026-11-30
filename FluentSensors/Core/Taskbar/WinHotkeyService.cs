@@ -62,7 +62,8 @@ namespace FluentSensors.Core.Taskbar
             IsRegistered = false;
         }
 
-        // registers and releases at once; (the shortcut registered here counts as taken, so unregister before asking)
+        // whether a shortcut is free: registers it under the probe id and releases it at once;
+        // the shortcut registered here counts as taken, so unregister before asking
         public bool IsAvailable(uint modifiers, uint virtualKey)
         {
             EnsureMessageWindow();

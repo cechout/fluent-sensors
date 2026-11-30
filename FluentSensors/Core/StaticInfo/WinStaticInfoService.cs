@@ -19,12 +19,12 @@ using FluentSensors.Common.Localization;
 namespace FluentSensors.Core.StaticInfo
 {
     // static hardware info:
-    // facts from Windows itself (WMI and Win32), queried once on first access, unlike the live
-    // LHM sensors; a lazy singleton
-    // gpus, drives, network adapters and batteries can move while the app runs and are asked again, see the refresh
-    // section
-    // the constructor blocks the first thread that touches Instance through several WMI queries, so it is prewarmed at
-    // startup (see MainWindow.StartHardwareServiceAsync)
+    // facts from Windows itself (WMI and Win32), queried once on first access, unlike the live LHM sensors;
+    // a lazy singleton
+    // - gpus, drives, network adapters, batteries and displays can move while the app runs and are asked again, see
+    //   the refresh section
+    // - the constructor blocks the first thread that touches Instance through several WMI queries, so it is
+    //   prewarmed at startup (see MainWindow.StartHardwareServiceAsync)
     public class WinStaticInfoService
     {
         // the prewarm thread and a page on the UI thread can both ask; ExecutionAndPublication runs the constructor
@@ -54,14 +54,14 @@ namespace FluentSensors.Core.StaticInfo
 
         // === switches ===
 
-        // true starts with both prerequisites missing whatever the machine has, to look at the hints; coming back
-        // to the main window then finds the real ones and shows the restart state
+        // true reports both prerequisites missing whatever the machine has, to look at the hints;
+        // coming back to the main window then finds the real ones and shows the restart state
         private const bool PretendPrerequisitesMissing = false;
 
 
         // === public binding surface ===
-        // (no INotifyPropertyChanged; cpu, memory and motherboard never change after construction, the five lists
-        // are swapped whole by a refresh, which raises the matching event)
+        // (no INotifyPropertyChanged: cpu, memory and motherboard never change after construction (ideally);
+        // the five lists are swapped whole by a refresh, which raises the matching event)
 
         public WinCpuInfo Cpu { get; }
         public IReadOnlyList<WinGpuInfo> Gpus { get; private set; }
@@ -81,8 +81,9 @@ namespace FluentSensors.Core.StaticInfo
 
         // === refresh ===
 
-        // each asks Windows again off the calling thread, then swaps its list and raises its event back on it; called
-        // from the UI thread only (WinStaticInfoRefresher), so a consumer never sees a list change under it
+        // every Refresh...Async asks Windows again off the calling thread, then swaps its list and raises its event
+        // back on it;
+        // called from the UI thread only (WinStaticInfoRefresher), so a consumer never sees a list change under it
         // a device that is gone leaves its list, like its LHM instance leaves the hardware tree
 
         public event Action? GpusChanged;
@@ -174,7 +175,8 @@ namespace FluentSensors.Core.StaticInfo
                 return null; // a failed WMI query keeps the last list
             }
 
-            // by content; the records hold lists (addresses, displays), which their own equality compares by reference
+            // compared by content as json, since the records hold lists (addresses, displays) that their own equality
+            // compares by reference
             return JsonSerializer.Serialize(fresh) == JsonSerializer.Serialize(current.ToList()) ? null : fresh;
         }
 
@@ -234,7 +236,7 @@ namespace FluentSensors.Core.StaticInfo
                 );
             }
 
-            // no Win32_Processor row; the topology still goes back
+            // no Win32_Processor row: blank processor facts, the topology and the registry facts still go back
             return new WinCpuInfo(
                 0, 0, 0, "", false, false, "", QueryMicrocodeRevision(), QueryInstructionSets(), topology, new List<WinCpuCacheEntry>());
         }
@@ -293,7 +295,7 @@ namespace FluentSensors.Core.StaticInfo
                 string pnpDeviceId = item["PNPDeviceID"]?.ToString() ?? "";
 
                 // best-effort match against DXGI; its Description is near-identical to the WMI Name but not
-                // byte-identical, so HardwareNameMatcher
+                // byte-identical, so it goes through HardwareNameMatcher
                 var dxgiMatch = HardwareNameMatcher.FindBestMatch(name, dxgiAdapters, a => a.Description);
 
                 result.Add(new WinGpuInfo(
@@ -807,7 +809,7 @@ namespace FluentSensors.Core.StaticInfo
                     // no StandardCimv2 namespace; the adapters keep no driver line
                 }
 
-                // also an adapter the class does not list, so it is not asked for again
+                // an adapter MSFT_NetAdapter does not list is cached as null too, so it is not asked for again
                 if (!_networkDrivers.ContainsKey(adapterId)) _networkDrivers[adapterId] = null;
                 return _networkDrivers[adapterId];
             }
@@ -875,7 +877,7 @@ namespace FluentSensors.Core.StaticInfo
             }
             catch
             {
-                // stays unknown
+                // the chassis type stays unknown
             }
 
             return new WinMotherboardInfo(
@@ -921,7 +923,8 @@ namespace FluentSensors.Core.StaticInfo
 
         // --- prerequisites ---
 
-        // every reading that needs ring 0 goes through PawnIO (cpu temperature and power, motherboard and SuperIO
+        // whether the PawnIO driver is installed:
+        // every reading that needs ring 0 goes through it (cpu temperature and power, motherboard and SuperIO
         // sensors, memory timings); without the driver those are absent, the rest keeps working
         // asks LibreHardwareMonitorLib, the library that has to use it; the property is static and needs neither
         // Computer.Open nor elevation
@@ -961,8 +964,8 @@ namespace FluentSensors.Core.StaticInfo
             return false;
         }
 
-        // many LHM sensors (several CPU and GPU ones) only populate with a .NET Desktop Runtime 10 or newer installed
-        // system-wide, whatever the bundled runtime
+        // whether a .NET Desktop Runtime 10 or newer is installed system-wide:
+        // many LHM sensors (several CPU and GPU ones) only populate with it, whatever the bundled runtime
         // asks dotnet --list-runtimes, which reads the shared framework folders; the Setup/InstalledVersions registry
         // tree misses anything the Visual Studio Installer put there since VS2019 16.3
         private static bool QueryDotNetRuntimeInstalled()

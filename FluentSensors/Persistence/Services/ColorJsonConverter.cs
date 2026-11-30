@@ -6,7 +6,8 @@ using Windows.UI;
 
 namespace FluentSensors.Persistence.Services
 {
-    // Windows.UI.Color has fields, not properties, which System.Text.Json skips; written as "#AARRGGBB"
+    // writes a Windows.UI.Color as "#AARRGGBB";
+    // its channels are fields, not properties, which System.Text.Json skips
     public class ColorJsonConverter : JsonConverter<Color>
     {
         public override Color Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

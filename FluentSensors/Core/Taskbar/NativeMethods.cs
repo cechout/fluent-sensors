@@ -213,8 +213,8 @@ namespace FluentSensors.Core.Taskbar
 
         // === window styles (child embedding) ===
 
-        // a window handed to SetParent becomes a child instead of a popup, or it keeps acting top level; WS_EX_TOPMOST
-        // comes off too (a child is ordered inside its parent)
+        // a window handed to SetParent has to swap WS_POPUP for WS_CHILD, or it keeps acting top level;
+        // WS_EX_TOPMOST comes off too (a child is ordered inside its parent)
         internal const int GWL_STYLE = -16;
         internal const int WS_CHILD = 0x40000000;
         internal const int WS_CLIPSIBLINGS = 0x04000000;
