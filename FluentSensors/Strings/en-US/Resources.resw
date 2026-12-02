@@ -2002,7 +2002,7 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   </data>
   <data name="TaskbarFlyout_ShelfLayoutTitle.Text" xml:space="preserve">
     <value>Layout</value>
-    <comment>taskbar flyout drawer; section title above the graph size sliders</comment>
+    <comment>taskbar flyout drawer; section title above the layout settings</comment>
   </data>
   <data name="TaskbarFlyout_ShelfGraphHeightText.Text" xml:space="preserve">
     <value>Graph Height</value>
@@ -2019,6 +2019,14 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   <data name="TaskbarFlyout_ShelfGraphWidthSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Taskbar Graph Width</value>
     <comment>taskbar flyout drawer; screen reader name of the taskbar graph width slider</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfCompactCardsText.Text" xml:space="preserve">
+    <value>Compact Cards</value>
+    <comment>taskbar flyout drawer; label left of a switch, a level bar of the current value in place of the graph on the taskbar; keep short</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfCompactCardsToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Compact Taskbar Cards</value>
+    <comment>taskbar flyout drawer; screen reader name of the compact cards switch</comment>
   </data>
   <data name="TaskbarFlyout_ShowAppResources" xml:space="preserve">
     <value>Show App Resources</value>

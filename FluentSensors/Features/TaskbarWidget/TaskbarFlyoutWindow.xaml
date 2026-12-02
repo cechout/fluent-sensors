@@ -75,8 +75,8 @@
                 <x:Double x:Key="FlyoutTimeRangePickerHeight">22</x:Double>
 
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
-                <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
-                <x:Double x:Key="FlyoutShelfRowHeight">36</x:Double>
+                <Thickness x:Key="FlyoutResourcesPanelMargin">14,8,14,12</Thickness>
+                <x:Double x:Key="FlyoutShelfRowHeight">32</x:Double>
                 <x:Double x:Key="FlyoutShelfSliderWidth">170</x:Double>
             </Border.Resources>
 
@@ -331,8 +331,8 @@
                             x:Name="ResourcesPanel"
                             Margin="{StaticResource FlyoutResourcesPanelMargin}"
                             VerticalAlignment="Bottom"
-                            Spacing="8">
-                            <!--  layout: flyout graph height and taskbar graph width  -->
+                            Spacing="4">
+                            <!--  layout: flyout graph height, taskbar graph width and compact cards  -->
                             <!--  (the same settings as on the settings page, written on every drag step)  -->
                             <TextBlock x:Uid="TaskbarFlyout_ShelfLayoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
@@ -365,7 +365,7 @@
                                         TickFrequency="20" />
                                 </Grid>
 
-                                <!--  taskbar graph width  -->
+                                <!--  taskbar graph width; (follows the compact switch, each card keeps its own width)  -->
                                 <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -387,6 +387,28 @@
                                         Minimum="30"
                                         StepFrequency="5"
                                         TickFrequency="20" />
+                                </Grid>
+
+                                <!--  compact cards; (no on and off text, the label says what it switches)  -->
+                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        x:Uid="TaskbarFlyout_ShelfCompactCardsText"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <ToggleSwitch
+                                        x:Name="ShelfCompactCardsToggle"
+                                        x:Uid="TaskbarFlyout_ShelfCompactCardsToggle"
+                                        Grid.Column="1"
+                                        MinWidth="0"
+                                        VerticalAlignment="Center"
+                                        OffContent=""
+                                        OnContent="" />
                                 </Grid>
                             </StackPanel>
 

@@ -376,6 +376,8 @@ namespace FluentSensors.Features.TaskbarWidget
             ShelfGraphWidthSlider.Value = SettingsService.Instance.TaskbarGraphWidthDip;
             ShelfGraphHeightSlider.ValueChanged += ShelfGraphHeightSlider_ValueChanged;
             ShelfGraphWidthSlider.ValueChanged += ShelfGraphWidthSlider_ValueChanged;
+            ShelfCompactCardsToggle.IsOn = SettingsService.Instance.TaskbarCompactCards;
+            ShelfCompactCardsToggle.Toggled += ShelfCompactCardsToggle_Toggled;
             SettingsService.Instance.TaskbarGraphWidthChanged += OnTaskbarGraphWidthChanged;
 
             // the two time ranges; the pickers and the settings page write the same settings
@@ -1782,6 +1784,13 @@ namespace FluentSensors.Features.TaskbarWidget
             SettingsService.Instance.TaskbarGraphWidthDip = (int)e.NewValue;
         }
 
+        // the compact switch; the other card brings its own width, which the width slider takes over through
+        // OnTaskbarGraphWidthChanged
+        private void ShelfCompactCardsToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            SettingsService.Instance.TaskbarCompactCards = ShelfCompactCardsToggle.IsOn;
+        }
+
         // the taskbar time range changed; also raised on a taskbar move, since the active edge has its own range
         private void OnTaskbarGraphTimeSpanChanged(double newTimeSpanSeconds)
         {
@@ -1794,7 +1803,11 @@ namespace FluentSensors.Features.TaskbarWidget
         // the card of the taskbar switched; also raised on a taskbar move, since the active edge has its own card
         private void OnTaskbarCompactCardsChanged(bool isCompact)
         {
-            this.DispatcherQueue.TryEnqueue(() => ApplyTaskbarTimeRangeVisibility(isCompact));
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                ApplyTaskbarTimeRangeVisibility(isCompact);
+                if (ShelfCompactCardsToggle.IsOn != isCompact) ShelfCompactCardsToggle.IsOn = isCompact;
+            });
         }
 
         private void ApplyTaskbarTimeRangeVisibility(bool isCompact)
