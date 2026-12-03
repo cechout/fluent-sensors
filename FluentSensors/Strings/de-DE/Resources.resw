@@ -651,12 +651,14 @@ Einstellungen &gt; Datenschutz und Sicherheit &gt; Standort: Ortungsdienste und 
   </data>
   <data name="Settings_WidgetSensorOrderCard.Description" xml:space="preserve">
     <value>Eigene fügt jedem Widget eine Sortierschaltfläche hinzu</value>
+    <comment>desktop widget settings; Default is the hardware order, Custom the order sorted in each widget</comment>
   </data>
   <data name="Settings_WidgetSensorOrderCard.Header" xml:space="preserve">
     <value>Sensorreihenfolge</value>
   </data>
   <data name="Settings_TaskbarSensorOrderCard.Description" xml:space="preserve">
     <value>Eigene fügt dem Flyout eine Sortierschaltfläche hinzu</value>
+    <comment>taskbar widget settings; Custom sorts the taskbar and flyout graphs together</comment>
   </data>
   <data name="Settings_TaskbarSensorOrderCard.Header" xml:space="preserve">
     <value>Sensorreihenfolge</value>
