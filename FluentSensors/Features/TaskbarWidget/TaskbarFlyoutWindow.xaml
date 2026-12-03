@@ -390,54 +390,55 @@
                                 </Grid>
                             </StackPanel>
 
-                            <!--  revisit: parked lhm status; swapped out for the layout settings, bring it back by removing the comment markers  -->
-                            <!--  (title and info button as on the start page, the values packed like a hardware view info panel)  -->
-                            <!--
-                            <fhInfoPopup:InfoPopupControl
-                                x:Uid="TaskbarFlyout_LhmPopup"
-                                Title="LibreHardwareMonitor"
-                                PlacementMode="Above"
-                                TitleTextTrimming="CharacterEllipsis">
-                                <fhInfoPopup:InfoPopupControl.SourceLinks>
-                                    <fhInfoPopup:SourceLink x:Uid="Start_LhmGitHubSource" Url="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" />
-                                </fhInfoPopup:InfoPopupControl.SourceLinks>
-                            </fhInfoPopup:InfoPopupControl>
+                            <!--  lhm status under the layout settings, a section of its own  -->
+                            <!--  (title and info button as on the start page, the title in the style of Layout above, the values packed like a hardware view info panel)  -->
+                            <StackPanel Margin="0,12,0,0" Spacing="8">
+                                <fhInfoPopup:InfoPopupControl
+                                    x:Uid="TaskbarFlyout_LhmPopup"
+                                    Title="LibreHardwareMonitor"
+                                    PlacementMode="Above"
+                                    TitleStyle="{ThemeResource BodyStrongTextBlockStyle}"
+                                    TitleTextTrimming="CharacterEllipsis">
+                                    <fhInfoPopup:InfoPopupControl.SourceLinks>
+                                        <fhInfoPopup:SourceLink x:Uid="Start_LhmGitHubSource" Url="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" />
+                                    </fhInfoPopup:InfoPopupControl.SourceLinks>
+                                </fhInfoPopup:InfoPopupControl>
 
-                            <controls:WrapPanel HorizontalSpacing="20" VerticalSpacing="12">
-                                <StackPanel Spacing="2">
-                                    <TextBlock
-                                        x:Uid="Start_UpdateIntervalText"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind ResourcesViewModel.UpdateIntervalValue, Mode=OneWay}"
-                                        Typography.NumeralAlignment="Tabular" />
-                                </StackPanel>
+                                <controls:WrapPanel HorizontalSpacing="20" VerticalSpacing="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Start_UpdateIntervalText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        <TextBlock
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ResourcesViewModel.UpdateIntervalValue, Mode=OneWay}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
 
-                                <StackPanel Spacing="2">
-                                    <TextBlock
-                                        x:Uid="Start_ReadTimeText"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind ResourcesViewModel.ReadTimeValue, Mode=OneWay}"
-                                        Typography.NumeralAlignment="Tabular" />
-                                </StackPanel>
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Start_ReadTimeText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        <TextBlock
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ResourcesViewModel.ReadTimeValue, Mode=OneWay}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
 
-                                <StackPanel Spacing="2">
-                                    <TextBlock
-                                        x:Uid="Start_FoundSensorsText"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind ResourcesViewModel.SensorsFoundValue, Mode=OneWay}"
-                                        Typography.NumeralAlignment="Tabular" />
-                                </StackPanel>
-                            </controls:WrapPanel>
-                            -->
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Start_FoundSensorsText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        <TextBlock
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ResourcesViewModel.SensorsFoundValue, Mode=OneWay}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
+                                </controls:WrapPanel>
+                            </StackPanel>
 
                             <!--  revisit: parked app resources; swapped out for the lhm status, bring it back by swapping the two blocks  -->
                             <!--
