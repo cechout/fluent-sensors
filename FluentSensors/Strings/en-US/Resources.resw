@@ -2022,8 +2022,8 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
     <comment>taskbar flyout drawer; screen reader name of the graph height slider</comment>
   </data>
   <data name="TaskbarFlyout_ShelfGraphWidthText.Text" xml:space="preserve">
-    <value>Taskbar Width</value>
-    <comment>taskbar flyout drawer; label left of a slider, the width of each graph or card on the taskbar; keep short</comment>
+    <value>Widget Width</value>
+    <comment>taskbar flyout drawer; label left of a slider, the width of each graph or card of the taskbar widget; keep short</comment>
   </data>
   <data name="TaskbarFlyout_ShelfGraphWidthSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Taskbar Graph Width</value>
