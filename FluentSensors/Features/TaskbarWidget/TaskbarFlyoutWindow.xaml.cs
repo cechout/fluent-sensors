@@ -234,6 +234,11 @@ namespace FluentSensors.Features.TaskbarWidget
         private bool _isHiding;
         private bool _isGraphHeightUpdatePending; // one resize queued for the graph height setting
 
+        // set by the first step of the shelf height slider, until the flyout hides: the card window keeps the whole strip
+        // under the height cap, so the drag only moves the card inside it; a window resized per step shows each new
+        // frame at the old content position for a moment, which reads as a jitter
+        private bool _isHeightStripActive;
+
         // sensor count the slide is scaled by; (capped at what fits under the height cap)
         private int _animationSensorCount = AnimationReferenceSensorCount;
 
@@ -265,6 +270,8 @@ namespace FluentSensors.Features.TaskbarWidget
         private bool _isScrollingOpen; // the open card hits the height cap
         private bool _isResourcesGrowingUp; // away from a horizontal taskbar; beside a vertical one, away from the anchor
         private RectInt32 _openCardRectPx; // in window px
+        private int _cardShadowTopPx; // the window margins around the card, top and bottom
+        private int _cardShadowBottomPx;
 
         // the sort mode of the graphs, switched by SortToggleButton
         private ReorderDragController _graphReorder = null!;
@@ -738,6 +745,7 @@ namespace FluentSensors.Features.TaskbarWidget
             SlideOut(() =>
             {
                 _isHiding = false;
+                _isHeightStripActive = false;
                 SetGraphsRenderingActive(false);
                 ResourcesViewModel.Stop();
                 SaveWindowState();
@@ -1187,14 +1195,35 @@ namespace FluentSensors.Features.TaskbarWidget
             int shadowBottomPx = !_isCardWindow ? 0 : (int)Math.Round(
                 (edge == ScreenEdge.Bottom ? FlyoutShadowMarginDip : FlyoutShadowFalloffMarginDip) * scale);
 
+            // while the height slider is dragged the window spans the strip the card can take under the cap, on the
+            // side away from the taskbar, and the card sits inside it at its own place
+            int cardOffsetPx = 0;
+            int frameHeightPx = desiredHeightPx;
+            if (_isCardWindow && _isHeightStripActive)
+            {
+                int stripTopY = edge switch
+                {
+                    ScreenEdge.Top => bar.Y + bar.Height + marginPx,
+                    ScreenEdge.Left or ScreenEdge.Right => workArea.Y + edgeMarginPx,
+                    _ => bar.Y - marginPx - maxHeightPx
+                };
+                stripTopY = Math.Min(stripTopY, _targetY);
+                int stripBottomY = Math.Max(stripTopY + maxHeightPx, _targetY + desiredHeightPx);
+                cardOffsetPx = _targetY - stripTopY;
+                frameHeightPx = stripBottomY - stripTopY;
+                _targetY = stripTopY;
+            }
+
             _targetX -= shadowPx;
             _targetY -= shadowPx;
             int windowWidthPx = desiredWidthPx + (2 * shadowPx);
-            int windowHeightPx = desiredHeightPx + shadowPx + shadowBottomPx;
+            int windowHeightPx = frameHeightPx + shadowPx + shadowBottomPx;
 
             // the card inside it, as XAML margins in the same pixels, with its shadow and the window region
             _shadowWindowSizePx = new SizeInt32(windowWidthPx, windowHeightPx);
-            _openCardRectPx = new RectInt32(shadowPx, shadowPx, desiredWidthPx, desiredHeightPx);
+            _openCardRectPx = new RectInt32(shadowPx, shadowPx + cardOffsetPx, desiredWidthPx, desiredHeightPx);
+            _cardShadowTopPx = shadowPx;
+            _cardShadowBottomPx = shadowBottomPx;
             _shadowScale = scale;
             ApplyResourcesProgress();
 
@@ -1208,9 +1237,15 @@ namespace FluentSensors.Features.TaskbarWidget
             };
             _slideDistanceDip = (float)(SlideDistanceDip * AnimationScaleFactor(SlideDistancePerSensorFactor));
 
-            _isAdjustingPosition = true;
-            _appWindow.MoveAndResize(new RectInt32(_targetX, _targetY, windowWidthPx, windowHeightPx));
-            _isAdjustingPosition = false;
+            // an unchanged rect is not sent, so a drag inside the strip never touches the window
+            var windowRect = new RectInt32(_targetX, _targetY, windowWidthPx, windowHeightPx);
+            if (windowRect.X != _appWindow.Position.X || windowRect.Y != _appWindow.Position.Y
+                || windowRect.Width != _appWindow.Size.Width || windowRect.Height != _appWindow.Size.Height)
+            {
+                _isAdjustingPosition = true;
+                _appWindow.MoveAndResize(windowRect);
+                _isAdjustingPosition = false;
+            }
 
             UpdateShadowPolicy();
         }
@@ -1586,7 +1621,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 FlyoutShadowImage.NineGrid = new Thickness(0);
                 FlyoutShadowImage.Height = _shadowWindowSizePx.Height;
                 RenderCardShadow();
-                SetCardWindowRegion(_isCardWindow && _resourcesReservePx > 0 ? card : null);
+                SetCardWindowRegion(_isCardWindow && (_resourcesReservePx > 0 || _isHeightStripActive) ? card : null);
             }
         }
 
@@ -1608,8 +1643,8 @@ namespace FluentSensors.Features.TaskbarWidget
             FlyoutShadowImage.Height = _shadowWindowSizePx.Height - topDeltaPx + bottomDeltaPx;
         }
 
-        // clips the window to the card and its shadow margin, so the room kept for the open drawer lets clicks through
-        // to the desktop; null lifts it while the card grows into that room
+        // clips the window to the card and its shadow margin, so the room kept for the open drawer or the height strip
+        // lets clicks through to the desktop; null lifts it while the card grows into that room
         private void SetCardWindowRegion(RectInt32? card)
         {
             if (card is not RectInt32 rect)
@@ -1619,12 +1654,8 @@ namespace FluentSensors.Features.TaskbarWidget
             }
 
             // the margins of the window, the bottom one is the longer falloff unless the taskbar sits there
-            int topShadowPx = _openCardRectPx.Y;
-            int bottomShadowPx = _shadowWindowSizePx.Height - (_openCardRectPx.Y + _openCardRectPx.Height);
-            int top = _isResourcesGrowingUp ? Math.Max(0, rect.Y - topShadowPx) : 0;
-            int bottom = _isResourcesGrowingUp
-                ? _shadowWindowSizePx.Height
-                : Math.Min(_shadowWindowSizePx.Height, rect.Y + rect.Height + bottomShadowPx);
+            int top = Math.Max(0, rect.Y - _cardShadowTopPx);
+            int bottom = Math.Min(_shadowWindowSizePx.Height, rect.Y + rect.Height + _cardShadowBottomPx);
 
             // the window owns the region from here on
             SetWindowRgn(_hwnd, CreateRectRgn(0, top, _shadowWindowSizePx.Width, bottom), true);
@@ -1772,6 +1803,8 @@ namespace FluentSensors.Features.TaskbarWidget
         // with it; the window only grows up or down, which never changes the value under the pointer
         private void ShelfGraphHeightSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
         {
+            // (also raised by the sync from the settings page, which must not leave a hidden flyout in strip mode)
+            if (_appWindow.IsVisible) _isHeightStripActive = true;
             SettingsService.Instance.TaskbarFlyoutGraphHeightDip = e.NewValue;
         }
 
