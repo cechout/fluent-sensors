@@ -1299,19 +1299,21 @@
                 HeaderIcon="{toolkit:FontIcon Glyph=&#xE7F4;}"
                 IsExpanded="False" />
 
-            <!--  widget position: right before the system tray, following it, or the drag lock (no dragging while before the tray)  -->
+            <!--  widget position: right before the system tray, following it, or free; the drag lock only for free (no dragging while before the tray)  -->
             <controls:SettingsExpander
                 x:Uid="Settings_TaskbarWidgetPositionExpander"
                 fhUi:FocusGroup.IsEnabled="True"
                 HeaderIcon="{toolkit:FontIcon Glyph=&#xE90D;}"
                 IsExpanded="False">
+                <ComboBox
+                    x:Name="TaskbarWidgetPositionComboBox"
+                    x:Uid="Settings_TaskbarWidgetPositionComboBox"
+                    Width="160"
+                    SelectionChanged="TaskbarWidgetPositionComboBox_SelectionChanged">
+                    <ComboBoxItem x:Uid="Settings_TaskbarWidgetPositionComboBox_BeforeTray" Tag="BeforeTray" />
+                    <ComboBoxItem x:Uid="Settings_TaskbarWidgetPositionComboBox_Free" Tag="Free" />
+                </ComboBox>
                 <controls:SettingsExpander.Items>
-                    <controls:SettingsCard x:Uid="Settings_TaskbarWidgetBeforeTrayCard">
-                        <ToggleSwitch
-                            x:Name="TaskbarWidgetBeforeTrayToggle"
-                            x:Uid="Common_ToggleSwitch"
-                            Toggled="TaskbarWidgetBeforeTrayToggle_Toggled" />
-                    </controls:SettingsCard>
                     <controls:SettingsCard x:Name="LockTaskbarWidgetPositionCard" x:Uid="Settings_LockTaskbarWidgetPositionCard">
                         <ToggleSwitch
                             x:Name="LockWidgetPositionToggle"

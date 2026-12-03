@@ -832,8 +832,17 @@ Settings &gt; Privacy &amp; security &gt; Location: Location services and Let de
   <data name="Settings_TaskbarWidgetPositionExpander.Header" xml:space="preserve">
     <value>Taskbar Widget Position</value>
   </data>
-  <data name="Settings_TaskbarWidgetBeforeTrayCard.Header" xml:space="preserve">
-    <value>Place Before the System Tray</value>
+  <data name="Settings_TaskbarWidgetPositionComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Taskbar Widget Position</value>
+    <comment>settings page; screen reader name of the taskbar widget position box</comment>
+  </data>
+  <data name="Settings_TaskbarWidgetPositionComboBox_BeforeTray.Content" xml:space="preserve">
+    <value>Before System Tray</value>
+    <comment>settings page; the taskbar widget sits right before the system tray and follows it</comment>
+  </data>
+  <data name="Settings_TaskbarWidgetPositionComboBox_Free.Content" xml:space="preserve">
+    <value>Free</value>
+    <comment>settings page; the taskbar widget stays where it was dragged on the taskbar</comment>
   </data>
   <data name="Settings_LockTaskbarWidgetPositionCard.Header" xml:space="preserve">
     <value>Lock Position</value>
@@ -1991,6 +2000,34 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   </data>
   <data name="TaskbarFlyout_HideLhmStatus" xml:space="preserve">
     <value>Hide LibreHardwareMonitor Status</value>
+  </data>
+  <data name="TaskbarFlyout_ShowShelf" xml:space="preserve">
+    <value>Show Flyout Settings</value>
+    <comment>taskbar flyout; tooltip and screen reader name of the arrow that opens the settings drawer at the bottom</comment>
+  </data>
+  <data name="TaskbarFlyout_HideShelf" xml:space="preserve">
+    <value>Hide Flyout Settings</value>
+    <comment>taskbar flyout; tooltip and screen reader name of the arrow that closes the settings drawer</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfLayoutTitle.Text" xml:space="preserve">
+    <value>Layout</value>
+    <comment>taskbar flyout drawer; section title above the layout settings</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphHeightText.Text" xml:space="preserve">
+    <value>Graph Height</value>
+    <comment>taskbar flyout drawer; label left of a slider, the height of each graph in the flyout; keep short</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphHeightSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Flyout Graph Height</value>
+    <comment>taskbar flyout drawer; screen reader name of the graph height slider</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphWidthText.Text" xml:space="preserve">
+    <value>Widget Width</value>
+    <comment>taskbar flyout drawer; label left of a slider, the width of each graph or card of the taskbar widget; keep short</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfGraphWidthSlider.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Taskbar Graph Width</value>
+    <comment>taskbar flyout drawer; screen reader name of the taskbar graph width slider</comment>
   </data>
   <data name="TaskbarFlyout_ShowAppResources" xml:space="preserve">
     <value>Show App Resources</value>

@@ -216,7 +216,7 @@ namespace FluentSensors.Persistence.Models
 
         // taskbar flyout; fixed width, the height follows the pinned sensors
         // - windows notification center (Win+N) width: 336 dip
-        public const double TaskbarFlyoutWidthDip = 300;
+        public const double TaskbarFlyoutWidthDip = 336;
 
 
         // --- legacy, read once on load and never written back ---

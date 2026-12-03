@@ -75,7 +75,9 @@
                 <x:Double x:Key="FlyoutTimeRangePickerHeight">22</x:Double>
 
                 <!--  app resources drawer; (its height is measured, not a resource)  -->
-                <Thickness x:Key="FlyoutResourcesPanelMargin">14,2,14,12</Thickness>
+                <Thickness x:Key="FlyoutResourcesPanelMargin">14,8,14,12</Thickness>
+                <x:Double x:Key="FlyoutShelfRowHeight">32</x:Double>
+                <x:Double x:Key="FlyoutShelfSliderWidth">170</x:Double>
             </Border.Resources>
 
             <Grid x:Name="RootGrid" Background="Transparent">
@@ -316,7 +318,7 @@
                         </Button>
                     </Grid>
 
-                    <!--  status drawer: the lhm status, opened by the arrow above  -->
+                    <!--  shelf drawer: flyout settings, opened by the arrow above  -->
                     <!--
                         (the card grows by it inside the still window, see ApplyResourcesProgress; the panel sits on the
                         bottom, so the rows above slide up off it)
@@ -325,57 +327,118 @@
                         x:Name="ResourcesDrawerHost"
                         Grid.Row="4"
                         Height="0">
-                        <!--  (title and info button as on the start page, the values packed like a hardware view info panel)  -->
                         <StackPanel
                             x:Name="ResourcesPanel"
                             Margin="{StaticResource FlyoutResourcesPanelMargin}"
                             VerticalAlignment="Bottom"
-                            Spacing="8">
-                            <!--  lhm status  -->
-                            <fhInfoPopup:InfoPopupControl
-                                x:Uid="TaskbarFlyout_LhmPopup"
-                                Title="LibreHardwareMonitor"
-                                PlacementMode="Above"
-                                TitleTextTrimming="CharacterEllipsis">
-                                <fhInfoPopup:InfoPopupControl.SourceLinks>
-                                    <fhInfoPopup:SourceLink x:Uid="Start_LhmGitHubSource" Url="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" />
-                                </fhInfoPopup:InfoPopupControl.SourceLinks>
-                            </fhInfoPopup:InfoPopupControl>
+                            Spacing="4">
+                            <!--  layout: flyout graph height and taskbar graph width  -->
+                            <!--  (the same settings as on the settings page, written on every drag step)  -->
+                            <TextBlock x:Uid="TaskbarFlyout_ShelfLayoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
-                            <controls:WrapPanel HorizontalSpacing="20" VerticalSpacing="12">
-                                <StackPanel Spacing="2">
+                            <!--
+                                (one row per setting, label left and slider right, in a fixed row height, so the drawer
+                                measures the same before the slider templates exist; no FocusGroup, a slider takes the arrows)
+                            -->
+                            <StackPanel>
+                                <!--  flyout graph height  -->
+                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <TextBlock
-                                        x:Uid="Start_UpdateIntervalText"
+                                        x:Uid="TaskbarFlyout_ShelfGraphHeightText"
+                                        VerticalAlignment="Center"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind ResourcesViewModel.UpdateIntervalValue, Mode=OneWay}"
-                                        Typography.NumeralAlignment="Tabular" />
-                                </StackPanel>
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Slider
+                                        x:Name="ShelfGraphHeightSlider"
+                                        x:Uid="TaskbarFlyout_ShelfGraphHeightSlider"
+                                        Grid.Column="1"
+                                        Width="{StaticResource FlyoutShelfSliderWidth}"
+                                        VerticalAlignment="Center"
+                                        Maximum="180"
+                                        Minimum="90"
+                                        StepFrequency="5"
+                                        TickFrequency="20" />
+                                </Grid>
 
-                                <StackPanel Spacing="2">
+                                <!--  taskbar graph width  -->
+                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <TextBlock
-                                        x:Uid="Start_ReadTimeText"
+                                        x:Uid="TaskbarFlyout_ShelfGraphWidthText"
+                                        VerticalAlignment="Center"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind ResourcesViewModel.ReadTimeValue, Mode=OneWay}"
-                                        Typography.NumeralAlignment="Tabular" />
-                                </StackPanel>
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Slider
+                                        x:Name="ShelfGraphWidthSlider"
+                                        x:Uid="TaskbarFlyout_ShelfGraphWidthSlider"
+                                        Grid.Column="1"
+                                        Width="{StaticResource FlyoutShelfSliderWidth}"
+                                        VerticalAlignment="Center"
+                                        Maximum="180"
+                                        Minimum="30"
+                                        StepFrequency="5"
+                                        TickFrequency="20" />
+                                </Grid>
+                            </StackPanel>
 
-                                <StackPanel Spacing="2">
-                                    <TextBlock
-                                        x:Uid="Start_FoundSensorsText"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                    <TextBlock
-                                        Style="{ThemeResource BodyTextBlockStyle}"
-                                        Text="{x:Bind ResourcesViewModel.SensorsFoundValue, Mode=OneWay}"
-                                        Typography.NumeralAlignment="Tabular" />
-                                </StackPanel>
-                            </controls:WrapPanel>
+                            <!--  lhm status under the layout settings, a section of its own  -->
+                            <!--  (title and info button as on the start page, the title in the style of Layout above, the values packed like a hardware view info panel)  -->
+                            <StackPanel Margin="0,12,0,0" Spacing="8">
+                                <fhInfoPopup:InfoPopupControl
+                                    x:Uid="TaskbarFlyout_LhmPopup"
+                                    Title="LibreHardwareMonitor"
+                                    PlacementMode="Above"
+                                    TitleStyle="{ThemeResource BodyStrongTextBlockStyle}"
+                                    TitleTextTrimming="CharacterEllipsis">
+                                    <fhInfoPopup:InfoPopupControl.SourceLinks>
+                                        <fhInfoPopup:SourceLink x:Uid="Start_LhmGitHubSource" Url="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" />
+                                    </fhInfoPopup:InfoPopupControl.SourceLinks>
+                                </fhInfoPopup:InfoPopupControl>
+
+                                <controls:WrapPanel HorizontalSpacing="20" VerticalSpacing="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Start_UpdateIntervalText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        <TextBlock
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ResourcesViewModel.UpdateIntervalValue, Mode=OneWay}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Start_ReadTimeText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        <TextBlock
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ResourcesViewModel.ReadTimeValue, Mode=OneWay}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="2">
+                                        <TextBlock
+                                            x:Uid="Start_FoundSensorsText"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        <TextBlock
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ResourcesViewModel.SensorsFoundValue, Mode=OneWay}"
+                                            Typography.NumeralAlignment="Tabular" />
+                                    </StackPanel>
+                                </controls:WrapPanel>
+                            </StackPanel>
 
                             <!--  revisit: parked app resources; swapped out for the lhm status, bring it back by swapping the two blocks  -->
                             <!--

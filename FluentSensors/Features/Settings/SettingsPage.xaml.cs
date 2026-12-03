@@ -1698,7 +1698,7 @@ namespace FluentSensors.Features.Settings
         private void RestoreLockWidgetPositionSelection()
         {
             LockWidgetPositionToggle.IsOn = SettingsService.Instance.TaskbarWidgetPositionLocked;
-            TaskbarWidgetBeforeTrayToggle.IsOn = SettingsService.Instance.TaskbarWidgetBeforeTray;
+            TaskbarWidgetPositionComboBox.SelectedIndex = SettingsService.Instance.TaskbarWidgetBeforeTray ? 0 : 1;
             UpdateLockWidgetPositionAvailability();
         }
 
@@ -1786,16 +1786,19 @@ namespace FluentSensors.Features.Settings
         // --- widget before the tray ---
         // the tray sets the position then, so the drag lock has nothing to lock
 
-        private void TaskbarWidgetBeforeTrayToggle_Toggled(object sender, RoutedEventArgs e)
+        private void TaskbarWidgetPositionComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateLockWidgetPositionAvailability();
             if (_isLoading) return;
-            SettingsService.Instance.TaskbarWidgetBeforeTray = TaskbarWidgetBeforeTrayToggle.IsOn;
+            SettingsService.Instance.TaskbarWidgetBeforeTray = IsBeforeTraySelected;
         }
+
+        private bool IsBeforeTraySelected =>
+            TaskbarWidgetPositionComboBox.SelectedItem is ComboBoxItem { Tag: "BeforeTray" };
 
         private void UpdateLockWidgetPositionAvailability()
         {
-            LockTaskbarWidgetPositionCard.IsEnabled = !TaskbarWidgetBeforeTrayToggle.IsOn;
+            LockTaskbarWidgetPositionCard.IsEnabled = !IsBeforeTraySelected;
         }
 
 
