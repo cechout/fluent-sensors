@@ -966,6 +966,7 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         // on: no dragging, the widget moves to the tray; off: back to the saved drag offset
+        // the open flyout follows the widget, the switch also sits in its shelf
         private void OnTaskbarWidgetBeforeTrayChanged(bool isBeforeTray)
         {
             this.DispatcherQueue.TryEnqueue(() =>
@@ -977,8 +978,8 @@ namespace FluentSensors.Features.TaskbarWidget
 
                 if (_isEmbedded && _taskbarHwnd != IntPtr.Zero)
                 {
-                    TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
                     PositionOnTaskbar();
+                    TaskbarFlyoutWindow.ResetGeometry();
                 }
             });
         }

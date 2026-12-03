@@ -263,6 +263,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private int _closedCardHeightPx;
         private bool _isScrollingClosed; // the closed card hits the height cap
         private bool _isScrollingOpen; // the open card hits the height cap
+        private bool _isShelfAlignmentVertical; // the alignment items read Top and Bottom
         private bool _isResourcesGrowingUp; // away from a horizontal taskbar; beside a vertical one, away from the anchor
         private RectInt32 _openCardRectPx; // in window px
 
@@ -376,8 +377,15 @@ namespace FluentSensors.Features.TaskbarWidget
             ShelfGraphWidthSlider.Value = SettingsService.Instance.TaskbarGraphWidthDip;
             ShelfGraphHeightSlider.ValueChanged += ShelfGraphHeightSlider_ValueChanged;
             ShelfGraphWidthSlider.ValueChanged += ShelfGraphWidthSlider_ValueChanged;
-            ShelfCompactCardsToggle.IsOn = SettingsService.Instance.TaskbarCompactCards;
-            ShelfCompactCardsToggle.Toggled += ShelfCompactCardsToggle_Toggled;
+            ShelfBeforeTrayToggle.IsOn = SettingsService.Instance.TaskbarWidgetBeforeTray;
+            ShelfBeforeTrayToggle.Toggled += ShelfBeforeTrayToggle_Toggled;
+            SettingsService.Instance.TaskbarWidgetBeforeTrayChanged += OnTaskbarWidgetBeforeTrayChanged;
+            foreach (string tag in new[] { "Left", "Center", "Right" })
+            {
+                ShelfAlignmentComboBox.Items.Add(new ComboBoxItem { Tag = tag });
+            }
+            ApplyShelfAlignmentItems(isVertical: false);
+            ShelfAlignmentComboBox.SelectionChanged += ShelfAlignmentComboBox_SelectionChanged;
             SettingsService.Instance.TaskbarGraphWidthChanged += OnTaskbarGraphWidthChanged;
 
             // the two time ranges; the pickers and the settings page write the same settings
@@ -1124,6 +1132,13 @@ namespace FluentSensors.Features.TaskbarWidget
             _closedCardHeightPx = _isCardWindow ? closedHeightPx : desiredHeightPx;
             _isResourcesGrowingUp = edge != ScreenEdge.Top; // a vertical taskbar decides it below, from the anchor
 
+            bool isVerticalBar = edge is ScreenEdge.Left or ScreenEdge.Right;
+            if (isVerticalBar != _isShelfAlignmentVertical)
+            {
+                _isShelfAlignmentVertical = isVerticalBar;
+                ApplyShelfAlignmentItems(isVerticalBar);
+            }
+
             // a capped window stops growing, so the slide scaling stops too
             _animationSensorCount = isScrolling ? CountFittingGraphSlots(maxHeightPx, scale) : sensorCount;
             ApplyGraphsScrollMode(isScrolling);
@@ -1728,6 +1743,7 @@ namespace FluentSensors.Features.TaskbarWidget
         {
             this.DispatcherQueue.TryEnqueue(() =>
             {
+                SyncShelfAlignmentSelection();
                 var anchor = AnchorWidget;
                 if (anchor == null) return;
                 PositionNextToTaskbar(anchor);
@@ -1784,11 +1800,52 @@ namespace FluentSensors.Features.TaskbarWidget
             SettingsService.Instance.TaskbarGraphWidthDip = (int)e.NewValue;
         }
 
-        // the compact switch; the other card brings its own width, which the width slider takes over through
-        // OnTaskbarGraphWidthChanged
-        private void ShelfCompactCardsToggle_Toggled(object sender, RoutedEventArgs e)
+        // the widget moves to the tray or back to its dragged place, and the open flyout follows it there
+        private void ShelfBeforeTrayToggle_Toggled(object sender, RoutedEventArgs e)
         {
-            SettingsService.Instance.TaskbarCompactCards = ShelfCompactCardsToggle.IsOn;
+            SettingsService.Instance.TaskbarWidgetBeforeTray = ShelfBeforeTrayToggle.IsOn;
+        }
+
+        private void OnTaskbarWidgetBeforeTrayChanged(bool isBeforeTray)
+        {
+            this.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (ShelfBeforeTrayToggle.IsOn != isBeforeTray) ShelfBeforeTrayToggle.IsOn = isBeforeTray;
+            });
+        }
+
+        private void ShelfAlignmentComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (ShelfAlignmentComboBox.SelectedItem is ComboBoxItem { Tag: string tag })
+            {
+                SettingsService.Instance.TaskbarFlyoutAlignment = tag;
+            }
+        }
+
+        // the item texts follow the taskbar edge, the tags and the stored value stay Left, Center and Right
+        private void ApplyShelfAlignmentItems(bool isVertical)
+        {
+            foreach (ComboBoxItem item in ShelfAlignmentComboBox.Items)
+            {
+                item.Content = AppStrings.Get((string)item.Tag switch
+                {
+                    "Left" => isVertical ? "Settings_TaskbarFlyoutAlignmentTop" : "Settings_TaskbarFlyoutAlignmentComboBox_Left/Content",
+                    "Right" => isVertical ? "Settings_TaskbarFlyoutAlignmentBottom" : "Settings_TaskbarFlyoutAlignmentComboBox_Right/Content",
+                    _ => "Settings_TaskbarFlyoutAlignmentComboBox_Center/Content"
+                });
+            }
+
+            // a closed box keeps the old text of a renamed item until it is selected again
+            ShelfAlignmentComboBox.SelectedItem = null;
+            SyncShelfAlignmentSelection();
+        }
+
+        // selects the item of the stored alignment; the write back is a no op, the setting already holds it
+        private void SyncShelfAlignmentSelection()
+        {
+            string current = SettingsService.Instance.TaskbarFlyoutAlignment;
+            var item = ShelfAlignmentComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == current);
+            if (!ReferenceEquals(ShelfAlignmentComboBox.SelectedItem, item)) ShelfAlignmentComboBox.SelectedItem = item;
         }
 
         // the taskbar time range changed; also raised on a taskbar move, since the active edge has its own range
@@ -1806,7 +1863,6 @@ namespace FluentSensors.Features.TaskbarWidget
             this.DispatcherQueue.TryEnqueue(() =>
             {
                 ApplyTaskbarTimeRangeVisibility(isCompact);
-                if (ShelfCompactCardsToggle.IsOn != isCompact) ShelfCompactCardsToggle.IsOn = isCompact;
             });
         }
 

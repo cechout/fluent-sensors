@@ -2020,13 +2020,21 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
     <value>Taskbar Graph Width</value>
     <comment>taskbar flyout drawer; screen reader name of the taskbar graph width slider</comment>
   </data>
-  <data name="TaskbarFlyout_ShelfCompactCardsText.Text" xml:space="preserve">
-    <value>Compact Cards</value>
-    <comment>taskbar flyout drawer; label left of a switch, a level bar of the current value in place of the graph on the taskbar; keep short</comment>
+  <data name="TaskbarFlyout_ShelfAlignmentText.Text" xml:space="preserve">
+    <value>Alignment</value>
+    <comment>taskbar flyout drawer; label left of a box, where the flyout lines up relative to the taskbar widget; keep short</comment>
   </data>
-  <data name="TaskbarFlyout_ShelfCompactCardsToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Compact Taskbar Cards</value>
-    <comment>taskbar flyout drawer; screen reader name of the compact cards switch</comment>
+  <data name="TaskbarFlyout_ShelfAlignmentComboBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Flyout Alignment</value>
+    <comment>taskbar flyout drawer; screen reader name of the flyout alignment box</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfBeforeTrayText.Text" xml:space="preserve">
+    <value>Before System Tray</value>
+    <comment>taskbar flyout drawer; label left of a switch, the taskbar widget placed right before the system tray; keep short</comment>
+  </data>
+  <data name="TaskbarFlyout_ShelfBeforeTrayToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Place Before the System Tray</value>
+    <comment>taskbar flyout drawer; screen reader name of the before the system tray switch</comment>
   </data>
   <data name="TaskbarFlyout_ShowAppResources" xml:space="preserve">
     <value>Show App Resources</value>
