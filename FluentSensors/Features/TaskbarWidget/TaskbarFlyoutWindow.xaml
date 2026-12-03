@@ -332,7 +332,7 @@
                             Margin="{StaticResource FlyoutResourcesPanelMargin}"
                             VerticalAlignment="Bottom"
                             Spacing="4">
-                            <!--  layout: flyout graph height and alignment, then taskbar graph width and the place before the tray  -->
+                            <!--  layout: flyout graph height and taskbar graph width  -->
                             <!--  (the same settings as on the settings page, written on every drag step)  -->
                             <TextBlock x:Uid="TaskbarFlyout_ShelfLayoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
@@ -365,26 +365,6 @@
                                         TickFrequency="20" />
                                 </Grid>
 
-                                <!--  flyout alignment; (items filled in code, beside a vertical taskbar Left and Right read Top and Bottom)  -->
-                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock
-                                        x:Uid="TaskbarFlyout_ShelfAlignmentText"
-                                        VerticalAlignment="Center"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        TextTrimming="CharacterEllipsis" />
-                                    <ComboBox
-                                        x:Name="ShelfAlignmentComboBox"
-                                        x:Uid="TaskbarFlyout_ShelfAlignmentComboBox"
-                                        Grid.Column="1"
-                                        Width="{StaticResource FlyoutShelfSliderWidth}"
-                                        VerticalAlignment="Center" />
-                                </Grid>
-
                                 <!--  taskbar graph width  -->
                                 <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
@@ -407,28 +387,6 @@
                                         Minimum="30"
                                         StepFrequency="5"
                                         TickFrequency="20" />
-                                </Grid>
-
-                                <!--  widget before the system tray; (no on and off text, the label says what it switches)  -->
-                                <Grid Height="{StaticResource FlyoutShelfRowHeight}" ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock
-                                        x:Uid="TaskbarFlyout_ShelfBeforeTrayText"
-                                        VerticalAlignment="Center"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        TextTrimming="CharacterEllipsis" />
-                                    <ToggleSwitch
-                                        x:Name="ShelfBeforeTrayToggle"
-                                        x:Uid="TaskbarFlyout_ShelfBeforeTrayToggle"
-                                        Grid.Column="1"
-                                        MinWidth="0"
-                                        VerticalAlignment="Center"
-                                        OffContent=""
-                                        OnContent="" />
                                 </Grid>
                             </StackPanel>
 
