@@ -751,9 +751,6 @@ Einstellungen &gt; Datenschutz und Sicherheit &gt; Standort: Ortungsdienste und 
   <data name="Settings_TaskbarWidgetPositionExpander.Header" xml:space="preserve">
     <value>Position des Taskleisten-Widgets</value>
   </data>
-  <data name="Settings_TaskbarWidgetBeforeTrayCard.Header" xml:space="preserve">
-    <value>Vor dem Infobereich platzieren</value>
-  </data>
   <data name="Settings_LockTaskbarWidgetPositionCard.Header" xml:space="preserve">
     <value>Position sperren</value>
   </data>
