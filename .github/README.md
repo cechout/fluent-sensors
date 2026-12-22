@@ -50,8 +50,9 @@ Before opening the solution, make sure you have the following workloads installe
 
 ### 2. Clone the Repository
 ```ps
-git clone https://github.com/cechout/fluent-sensors.git
+git clone --recurse-submodules https://github.com/cechout/fluent-sensors.git
 ```
+The taskbar flyout comes from [FluentFlyout](https://github.com/cechout/fluent-flyout), a submodule. In a clone made without the flag, run `git submodule update --init` once.
 
 ### 3. Build and Run
 * Start Visual Studio **as administrator**. The app requires elevation, so a Visual Studio without it cannot launch it.
