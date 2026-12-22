@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Documents;
 using Windows.Foundation;
 
 using FluentSensors.Controls.SensorGraph;
-using FluentSensors.Core.Taskbar;
+using FluentFlyout.Taskbar;
 
 
 namespace FluentSensors.Features.TaskbarWidget
@@ -17,7 +17,7 @@ namespace FluentSensors.Features.TaskbarWidget
     // - the graph behind, in the picked direction; or a compact card with its level bar across the foot, or below
     //   the centered text
     // (the text never turns)
-    // TaskbarWidgetWindow pushes the layout through ApplyLayout on load and on every change
+    // TaskbarWidgetView pushes the layout through ApplyLayout on load and on every change
     public sealed partial class TaskbarSideSlot : UserControl
     {
         public SensorGraphViewModel? ViewModel

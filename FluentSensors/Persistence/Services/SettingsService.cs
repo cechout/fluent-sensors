@@ -914,7 +914,7 @@ namespace FluentSensors.Persistence.Services
         }
 
         // the monitors whose taskbar shows the widget, by WinDisplayMonitor.Key; null for the main display only, a
-        // choice that matches no connected monitor falls back to it too (TaskbarWidgetWindow.ResolveTargetTaskbars)
+        // choice that matches no connected monitor falls back to it too (TaskbarWidgetContent.ResolveTargetTaskbars)
         private List<string>? _taskbarWidgetMonitors = null;
         public IReadOnlyList<string>? TaskbarWidgetMonitors
         {

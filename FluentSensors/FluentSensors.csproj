@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
 	  <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
@@ -56,7 +56,7 @@
 		<None Remove="Features\TaskbarWidget\TaskbarFlyoutFooter.xaml" />
 		<None Remove="Features\TaskbarWidget\TaskbarFlyoutLayout.xaml" />
 		<None Remove="Features\TaskbarWidget\TaskbarFlyoutView.xaml" />
-		<None Remove="Features\TaskbarWidget\TaskbarWidgetWindow.xaml" />
+		<None Remove="Features\TaskbarWidget\TaskbarWidgetView.xaml" />
 		<None Remove="Features\Widget\WidgetWindow.xaml" />
 	</ItemGroup>
 
@@ -107,30 +107,6 @@
     <ProjectReference Include="..\FluentFlyout\FluentFlyout.csproj" />
   </ItemGroup>
   
-  <!--
-    UI Automation for WinTaskbarUiaProbe: tlbimp builds an interop assembly from the typelib every Windows
-    install registers, no WPF needed; UIA alongside, since UIAutomationClient.idl uses its types (UIA_PropertyIds)
-  -->
-  <ItemGroup>
-    <COMReference Include="UIAutomationClient">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>944de083-8fb8-45cf-bcb7-c477acb2f897</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-      <EmbedInteropTypes>false</EmbedInteropTypes>
-    </COMReference>
-    <COMReference Include="UIA">
-      <WrapperTool>tlbimp</WrapperTool>
-      <VersionMinor>0</VersionMinor>
-      <VersionMajor>1</VersionMajor>
-      <Guid>930299ce-9965-4dec-b0f4-a54848d4b667</Guid>
-      <Lcid>0</Lcid>
-      <Isolated>false</Isolated>
-      <EmbedInteropTypes>false</EmbedInteropTypes>
-    </COMReference>
-  </ItemGroup>
   <ItemGroup>
     <Content Update="Assets\Icon\Icon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

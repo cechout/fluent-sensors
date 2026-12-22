@@ -234,7 +234,7 @@ namespace FluentSensors.Features.TaskbarWidget
             order.Insert(to, moved);
 
             SensorSelectionService.Instance.SetOrder(SensorSelectionProfile.Taskbar, order);
-            TaskbarWidgetWindow.RefreshAvailability();
+            TaskbarWidgetContent.RefreshAvailability();
         }
 
         // starts or ends the snapshot; the flyout and the taskbar graphs stand still together

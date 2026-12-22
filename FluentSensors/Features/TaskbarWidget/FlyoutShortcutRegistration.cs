@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-using FluentSensors.Core.Taskbar;
+using FluentFlyout.Taskbar;
 using FluentSensors.Persistence.Services;
 
 
@@ -37,7 +37,7 @@ namespace FluentSensors.Features.TaskbarWidget
             if (_isInitialized) return;
             _isInitialized = true;
 
-            TaskbarWidgetWindow.WidgetStateChanged += Update;
+            TaskbarWidgetContent.WidgetStateChanged += Update;
             SettingsService.Instance.TaskbarFlyoutShortcutChanged += Update;
             WinHotkeyService.Instance.Pressed += OnPressed;
         }
@@ -62,7 +62,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private static void Update()
         {
             var shortcut = SettingsService.Instance.TaskbarFlyoutShortcut;
-            bool shouldRegister = shortcut != null && !_isSuspended && TaskbarWidgetWindow.CurrentInstance != null;
+            bool shouldRegister = shortcut != null && !_isSuspended && TaskbarWidgetContent.CurrentInstance != null;
 
             if (shouldRegister)
             {
@@ -78,7 +78,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private static void OnPressed()
         {
-            var widget = TaskbarWidgetWindow.CurrentInstance;
+            var widget = TaskbarWidgetContent.CurrentInstance;
             if (widget != null) TaskbarFlyout.Toggle(widget);
         }
     }

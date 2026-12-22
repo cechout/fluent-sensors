@@ -16,70 +16,26 @@
 
                 <!--  === dark mode (default theme dictionary) ===  -->
 
-                <!--  base taskbar background: #202020 (32)  -->
                 <ResourceDictionary x:Key="Default">
-                    <!--  1. taskbar button hover and pressed (alpha white on #202020)  -->
-                    <!--  (hover, target #2D2D2D)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonHoverBackground" Color="#0FFFFFFF" />
-                    <!--  (pressed, target #2A2A2A)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonPressedBackground" Color="#0BFFFFFF" />
-
-                    <!--  2. taskbar button borders (dark mode)  -->
-                    <!--
-                        never transparent: the #1D top highlight lands ~#404040 like the native one, the sides take
-                        the fill brush and vanish; the gradients run over a fixed 43.5 DIP, the standard bottom
-                        button height, so the highlight keeps its height on every taskbar size and edge
-                    -->
-                    <!--  (the layers stay upright, the highlight belongs at the top)  -->
-                    <x:Double x:Key="TaskbarButtonBorderScaleY">1</x:Double>
-                    <LinearGradientBrush x:Key="TaskbarButtonBorderBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,43.5">
-                        <GradientStop Offset="0.0" Color="#1DFFFFFF" />
-                        <GradientStop Offset="0.10" Color="#0FFFFFFF" />
-                        <GradientStop Offset="1.0" Color="#0FFFFFFF" />
-                    </LinearGradientBrush>
-                    <!--
-                        normal pressed border, the only one in that state (StrokeBorder is off); top #3B3B3B,
-                        sides and bottom #2E2E2E
-                    -->
-                    <LinearGradientBrush x:Key="TaskbarButtonPressedBorderBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,43.5">
-                        <GradientStop Offset="0.0" Color="#1FFFFFFF" />
-                        <GradientStop Offset="0.12" Color="#10FFFFFF" />
-                        <GradientStop Offset="1.0" Color="#10FFFFFF" />
-                    </LinearGradientBrush>
-
-                    <!--  3. active flyout state (flyout open)  -->
-                    <!--  (active hover, target #323232)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonActiveHoverBackground" Color="#15FFFFFF" />
-                    <!--  active hover border; the normal hover highlight, the active hover fill on the sides  -->
-                    <LinearGradientBrush x:Key="TaskbarButtonActiveHoverBorderBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,43.5">
-                        <GradientStop Offset="0.0" Color="#1DFFFFFF" />
-                        <GradientStop Offset="0.10" Color="#15FFFFFF" />
-                        <GradientStop Offset="1.0" Color="#15FFFFFF" />
-                    </LinearGradientBrush>
-                    <!--  (active pressed, target #2A2A2A)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonActivePressedBackground" Color="#0BFFFFFF" />
-                    <!--  (no visible border here, so the fill brush, never Transparent)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonActivePressedBorderBrush" Color="#0BFFFFFF" />
-
-                    <!--  4. flyout window styling (dark mode)  -->
+                    <!--  1. flyout window styling (dark mode)  -->
                     <!--
                         the dark literals sit a few levels below the tone they show (dark values render lighter);
                         the second value on a line is what this display showed, not a spec
                     -->
-                    <!--  content area; reads as #292929, opaque (the bottom bar paints its own, see 6)  -->
+                    <!--  content area; reads as #292929, opaque (the bottom bar paints its own, see 3)  -->
                     <SolidColorBrush x:Key="FlyoutWindowBackground" Color="#242424" />
                     <!--  window border; the native window stroke (SurfaceStrokeColorDefault), about #464646 over the content area  -->
                     <SolidColorBrush x:Key="FlyoutWindowBorderBrush" Color="#66757575" />
 
-                    <!--  5. flyout graphs overlay (dark mode)  -->
+                    <!--  2. flyout graphs overlay (dark mode)  -->
                     <!--  (blur modes only, lifts the graphs area off the glass; the opaque mode has no overlay)  -->
                     <SolidColorBrush x:Key="FlyoutGraphsBackground" Color="#09FFFFFF" />
 
-                    <!--  6. flyout bottom bar (dark mode)  -->
+                    <!--  3. flyout bottom bar (dark mode)  -->
                     <!--  (reads as #222222, opaque, independent of the content area)  -->
                     <SolidColorBrush x:Key="FlyoutBottomBarBackground" Color="#1C1C1C" />
 
-                    <!--  7. flyout bottom bar separator (dark mode)  -->
+                    <!--  4. flyout bottom bar separator (dark mode)  -->
                     <!--  (the 1px line above the bar; black at 1 - 0x19/0x24, so over the content area it reads as #191919)  -->
                     <SolidColorBrush x:Key="FlyoutBottomBarSeparatorBrush" Color="#4E000000" />
                     <!--  (in the blur modes translucent like the native line, it darkens the material)  -->
@@ -89,64 +45,23 @@
 
                 <!--  === light mode theme dictionary ===  -->
 
-                <!--  base taskbar background: #EDEDED (237)  -->
                 <ResourceDictionary x:Key="Light">
-                    <!--  1. taskbar button hover and pressed (alpha white on #EDEDED)  -->
-                    <!--  (hover, target #F7F7F7)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonHoverBackground" Color="#8EFFFFFF" />
-                    <!--  (pressed, target #F3F3F3)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonPressedBackground" Color="#55FFFFFF" />
-
-                    <!--  2. taskbar button border (normal hover and pressed)  -->
-                    <!--
-                        alpha black, calibrated on the transparency-on bar (~#F0F0F0): top and sides #E7E7E7, bottom
-                        #DDDDDD; the layers are flipped here (TaskbarButtonBorderScaleY), so the gradients start at the
-                        bottom and the darker band keeps the height of the dark highlight
-                    -->
-                    <x:Double x:Key="TaskbarButtonBorderScaleY">-1</x:Double>
-                    <LinearGradientBrush x:Key="TaskbarButtonBorderBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,43.5">
-                        <GradientStop Offset="0.0" Color="#14000000" />
-                        <GradientStop Offset="0.10" Color="#0A000000" />
-                        <GradientStop Offset="1.0" Color="#0A000000" />
-                    </LinearGradientBrush>
-                    <!--  normal pressed border, the only one in that state; the values of TaskbarButtonBorderBrush  -->
-                    <LinearGradientBrush x:Key="TaskbarButtonPressedBorderBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,43.5">
-                        <GradientStop Offset="0.0" Color="#14000000" />
-                        <GradientStop Offset="0.12" Color="#0A000000" />
-                        <GradientStop Offset="1.0" Color="#0A000000" />
-                    </LinearGradientBrush>
-
-                    <!--  3. active flyout state (flyout open)  -->
-                    <!--  (active hover, target #FAFAFA)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonActiveHoverBackground" Color="#B8FFFFFF" />
-                    <!--  active hover border; on the transparency-on bar top and sides #E5E5E5, bottom #D4D4D4  -->
-                    <LinearGradientBrush x:Key="TaskbarButtonActiveHoverBorderBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,43.5">
-                        <GradientStop Offset="0.0" Color="#1E000000" />
-                        <GradientStop Offset="0.10" Color="#0C000000" />
-                        <GradientStop Offset="1.0" Color="#0C000000" />
-                    </LinearGradientBrush>
-
-                    <!--  (active pressed, target #F3F3F3)  -->
-                    <SolidColorBrush x:Key="TaskbarButtonActivePressedBackground" Color="#55FFFFFF" />
-                    <!--  active pressed border; alpha black over the bare bar, #E7E7E7 on all four sides  -->
-                    <SolidColorBrush x:Key="TaskbarButtonActivePressedBorderBrush" Color="#0A000000" />
-
-                    <!--  4. flyout window styling (light mode)  -->
+                    <!--  1. flyout window styling (light mode)  -->
                     <!--  (light needs barely any correction, under one level above roughly 230)  -->
-                    <!--  content area; opaque (the bottom bar paints its own, see 6)  -->
+                    <!--  content area; opaque (the bottom bar paints its own, see 3)  -->
                     <SolidColorBrush x:Key="FlyoutWindowBackground" Color="#F2F2F2" />
                     <!--  window border; the native window stroke (SurfaceStrokeColorDefault), #C0C0C0 over the content area  -->
                     <SolidColorBrush x:Key="FlyoutWindowBorderBrush" Color="#66757575" />
 
-                    <!--  5. flyout graphs overlay (light mode)  -->
+                    <!--  2. flyout graphs overlay (light mode)  -->
                     <!--  (blur modes only, lifts the graphs area off the glass; the opaque mode has no overlay)  -->
                     <SolidColorBrush x:Key="FlyoutGraphsBackground" Color="#41FFFFFF" />
 
-                    <!--  6. flyout bottom bar (light mode)  -->
+                    <!--  3. flyout bottom bar (light mode)  -->
                     <!--  (opaque, independent of the content area)  -->
                     <SolidColorBrush x:Key="FlyoutBottomBarBackground" Color="#EEEEEE" />
 
-                    <!--  7. flyout bottom bar separator (light mode)  -->
+                    <!--  4. flyout bottom bar separator (light mode)  -->
                     <!--  (the 1px line above the bar; black at 1 - 0xE0/0xF2, so over the content area it reads as #E0E0E0)  -->
                     <SolidColorBrush x:Key="FlyoutBottomBarSeparatorBrush" Color="#13000000" />
                     <!--  (in the blur modes translucent like the native line, it darkens the material)  -->
