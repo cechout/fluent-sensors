@@ -55,6 +55,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          submodules: true # the flyout library, FluentFlyout
 
       - name: setup dotnet
         uses: actions/setup-dotnet@v6
@@ -115,6 +117,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          submodules: true # the flyout library, FluentFlyout
 
       # no cache; format does not reliably fill the packages folder the cache saves
       - name: setup dotnet

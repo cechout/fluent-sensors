@@ -79,7 +79,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private static void OnPressed()
         {
             var widget = TaskbarWidgetWindow.CurrentInstance;
-            if (widget != null) TaskbarFlyoutWindow.Toggle(widget);
+            if (widget != null) TaskbarFlyout.Toggle(widget);
         }
     }
 }

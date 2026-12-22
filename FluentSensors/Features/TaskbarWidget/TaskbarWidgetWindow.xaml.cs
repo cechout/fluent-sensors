@@ -30,7 +30,7 @@ namespace FluentSensors.Features.TaskbarWidget
 {
     // the taskbar widget:
     // a child of Shell_TrayWnd (WS_CHILD via SetParent) rather than a window floating above it, so there is no z-order
-    // contest and no flicker; its button toggles the TaskbarFlyoutWindow next to it
+    // contest and no flicker; its button toggles the TaskbarFlyout next to it
     // one window per chosen monitor (TaskbarWidgetMonitors): CurrentInstance, the lead, sits on the first chosen
     // taskbar and owns the followers on the others, which share its ViewModel, so data, pause and sensors stay in step
     //
@@ -193,7 +193,7 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         // rebuild path: takes over the ViewModel of the window it replaces, so the graphs keep their history and no
-        // second HardwareDataUpdated subscription is left; (why it rebuilds: TaskbarFlyoutWindow.ScheduleRecreation)
+        // second HardwareDataUpdated subscription is left; (why it rebuilds: TaskbarFlyout.ScheduleRecreation)
         private TaskbarWidgetWindow(TaskbarWidgetViewModel viewModel, bool restoreFlyout)
         {
             ViewModel = viewModel;
@@ -414,7 +414,7 @@ namespace FluentSensors.Features.TaskbarWidget
             {
                 window.SlotsItemsControl.RefreshDisplayOrder();
             }
-            TaskbarFlyoutWindow.CurrentInstance?.InvalidateGraphOrder();
+            TaskbarFlyout.CurrentInstance?.InvalidateGraphOrder();
 
             if (isReorder)
             {
@@ -437,7 +437,7 @@ namespace FluentSensors.Features.TaskbarWidget
             }
 
             // the flyout follows the new sensor count
-            TaskbarFlyoutWindow.ResetGeometry();
+            TaskbarFlyout.ResetGeometry();
         }
 
         private bool _isClosed = false;
@@ -450,7 +450,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // problem: WinUI 3 never releases a closed secondary Window (confirmed, still open, even with empty content):
         // https://github.com/microsoft/microsoft-ui-xaml/issues/9063
         // fix: none here; this is the one place that destroys for real, since an OS theme or transparency change only
-        // reaches a window built after it (see TaskbarFlyoutWindow.ScheduleRecreation); one leaked CCW per change,
+        // reaches a window built after it (see TaskbarFlyout.ScheduleRecreation); one leaked CCW per change,
         // knowingly paid
         public void SafeDestroy(bool disposeViewModel)
         {
@@ -706,11 +706,11 @@ namespace FluentSensors.Features.TaskbarWidget
                 if (_restoreFlyoutAfterEmbed)
                 {
                     _restoreFlyoutAfterEmbed = false;
-                    TaskbarFlyoutWindow.ShowFlyout(this);
+                    TaskbarFlyout.ShowFlyout(this);
                 }
                 else
                 {
-                    TaskbarFlyoutWindow.Preload(this);
+                    TaskbarFlyout.Preload(this);
                 }
 
                 SyncFollowers();
@@ -977,7 +977,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
                 if (_isEmbedded && _taskbarHwnd != IntPtr.Zero)
                 {
-                    TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
+                    TaskbarFlyout.CurrentInstance?.HideFlyout();
                     PositionOnTaskbar();
                 }
             });
@@ -1098,7 +1098,7 @@ namespace FluentSensors.Features.TaskbarWidget
             if (_isEmbedded && !_isOrphaned && HasLength(_currentScreenRect) && !_isContentFadedOut)
             {
                 _isClosingAnimated = true;
-                TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
+                TaskbarFlyout.CurrentInstance?.HideFlyout();
 
                 foreach (var follower in _followers)
                 {
@@ -1132,7 +1132,7 @@ namespace FluentSensors.Features.TaskbarWidget
 
         private void CloseWidgetNow()
         {
-            TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
+            TaskbarFlyout.CurrentInstance?.HideFlyout();
 
             // hidden while explorer.exe is down: a dead window cannot be hidden or reused, so it is dropped
             if (_isOrphaned)
@@ -1407,12 +1407,12 @@ namespace FluentSensors.Features.TaskbarWidget
             {
                 if (_isFollower) return;
 
-                TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
+                TaskbarFlyout.CurrentInstance?.HideFlyout();
                 RecreateWindow(restoreFlyout: false);
                 return;
             }
 
-            TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
+            TaskbarFlyout.CurrentInstance?.HideFlyout();
             PositionOnTaskbar();
         }
 
@@ -1484,7 +1484,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 var targetTaskbar = FindTargetTaskbar(WinTaskbarService.Instance.DiscoverNow());
                 if (targetTaskbar != null && targetTaskbar.Hwnd != _taskbarHwnd)
                 {
-                    TaskbarFlyoutWindow.CurrentInstance?.HideFlyout();
+                    TaskbarFlyout.CurrentInstance?.HideFlyout();
                     RecreateWindow(restoreFlyout: false);
                     return;
                 }
@@ -2024,7 +2024,7 @@ namespace FluentSensors.Features.TaskbarWidget
                 return;
             }
 
-            TaskbarFlyoutWindow.Toggle(this);
+            TaskbarFlyout.Toggle(this);
         }
 
         private void ShowErrorMessage(string title, string message)

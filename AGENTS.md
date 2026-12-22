@@ -86,6 +86,10 @@ FluentSensors/
 NativeAOT COM server the board starts without elevation, fed by the running app over a named pipe, and
 packed into the MSIX build only.
 
+`FluentFlyout/` is the taskbar flyout window, a submodule (`cechout/fluent-flyout`) shared with Fluent G-Helper.
+A fresh clone needs `git submodule update --init` (or `git clone --recurse-submodules`). A change to the flyout
+window is made in `FluentFlyout/`, committed and pushed there, and the new submodule commit is committed here.
+
 `Setup/` holds the Inno Setup installer script, the MSIX packaging script and the Microsoft Store
 submission script. `.github/` holds the workflows, the issue and pull request templates and the public
 README.
