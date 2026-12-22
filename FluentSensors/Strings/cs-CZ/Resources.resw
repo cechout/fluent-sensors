@@ -751,9 +751,6 @@ Nastavení &gt; Soukromí a zabezpečení &gt; Poloha: Služby zjišťování po
   <data name="Settings_TaskbarWidgetPositionExpander.Header" xml:space="preserve">
     <value>Poloha widgetu na hlavním panelu</value>
   </data>
-  <data name="Settings_TaskbarWidgetBeforeTrayCard.Header" xml:space="preserve">
-    <value>Umístit před oznamovací oblast</value>
-  </data>
   <data name="Settings_LockTaskbarWidgetPositionCard.Header" xml:space="preserve">
     <value>Zamknout polohu</value>
   </data>
