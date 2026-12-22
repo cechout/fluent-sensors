@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          submodules: true # the flyout library, FluentFlyout
 
       - name: initialize codeql
         uses: github/codeql-action/init@v4

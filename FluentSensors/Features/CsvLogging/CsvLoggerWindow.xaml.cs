@@ -131,7 +131,7 @@ namespace FluentSensors.Features.CsvLogging
             try
             {
                 _uiSettings = new Windows.UI.ViewManagement.UISettings();
-                TaskbarFlyoutWindow.SeedSystemVisualsSnapshot(_uiSettings);
+                TaskbarFlyout.SeedSystemVisualsSnapshot(_uiSettings);
                 _uiSettings.AdvancedEffectsEnabledChanged += OnSystemVisualSettingsChanged;
                 _uiSettings.ColorValuesChanged += OnSystemVisualSettingsChanged;
             }
@@ -518,7 +518,7 @@ namespace FluentSensors.Features.CsvLogging
         // accent change refreshes in place
         private void OnSystemVisualSettingsChanged(Windows.UI.ViewManagement.UISettings sender, object args)
         {
-            TaskbarFlyoutWindow.RouteSystemVisualsChange(sender);
+            TaskbarFlyout.RouteSystemVisualsChange(sender);
         }
 
 

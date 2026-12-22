@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v7
+        with:
+          submodules: true # the flyout library, FluentFlyout
 
       - name: setup dotnet
         uses: actions/setup-dotnet@v6

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FluentSensors.Features.TaskbarWidget.TaskbarFlyoutFooter"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:animatedVisuals="using:Microsoft.UI.Xaml.Controls.AnimatedVisuals"
+    xmlns:fhUi="using:FluentSensors.Common.UI">
+
+    <!--
+        bottom bar of the taskbar flyout: navigation actions; the footer of the shared flyout window draws its
+        surface and the line above it
+    -->
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Features/TaskbarWidget/TaskbarFlyoutLayout.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid
+        x:Name="BottomBarContentGrid"
+        Padding="{StaticResource FlyoutBottomBarPadding}"
+        fhUi:FocusGroup.IsEnabled="True">
+
+        <!--  open the sensor list on main window  -->
+        <Button
+            x:Name="BackToDashboardButton"
+            x:Uid="TaskbarFlyout_BackToDashboardButton"
+            Height="{StaticResource FlyoutBarButtonHeight}"
+            Padding="7,0,7,0"
+            HorizontalAlignment="Left"
+            Click="BackToDashboard_Click"
+            FontSize="12"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource SubtleBarButtonStyle}" />
+
+        <!--  open settings page  -->
+        <Button
+            x:Name="TaskbarSettingsButton"
+            x:Uid="TaskbarFlyout_TaskbarSettingsButton"
+            Width="38"
+            Height="{StaticResource FlyoutBarButtonHeight}"
+            Margin="0,0,1,0"
+            Padding="8,0,8,0"
+            HorizontalAlignment="Right"
+            Click="TaskbarSettings_Click"
+            Style="{StaticResource SubtleBarButtonStyle}">
+            <!--
+                the gear of the native settings item, turning once on press (see TaskbarSettingsButton_PointerPressed);
+                the glyph stands in while animations are off
+            -->
+            <AnimatedIcon
+                x:Name="TaskbarSettingsIcon"
+                Width="14"
+                Height="14">
+                <AnimatedIcon.Source>
+                    <animatedVisuals:AnimatedSettingsVisualSource />
+                </AnimatedIcon.Source>
+                <AnimatedIcon.FallbackIconSource>
+                    <FontIconSource FontSize="14" Glyph="&#xE713;" />
+                </AnimatedIcon.FallbackIconSource>
+            </AnimatedIcon>
+        </Button>
+    </Grid>
+</UserControl>

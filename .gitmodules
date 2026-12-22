@@ -1,0 +1,3 @@
+[submodule "FluentFlyout"]
+	path = FluentFlyout
+	url = https://github.com/cechout/fluent-flyout.git
