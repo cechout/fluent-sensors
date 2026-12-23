@@ -262,7 +262,7 @@ namespace FluentSensors
             // _ = Task.Run(FluentSensors.Diagnostics.WinStaticInfoDebugDump.Dump);
 
             // TEMP: uncomment to dump the taskbar detection to the Debug output window
-            // _ = Task.Run(FluentSensors.Diagnostics.WinTaskbarDebugDump.Dump);
+            // _ = Task.Run(FluentFlyout.Taskbar.WinTaskbarDebugDump.Dump);
         }
 
 
@@ -408,7 +408,7 @@ namespace FluentSensors
 
             // from here they follow hardware that leaves or comes back
             SensorsViewModel.Instance.SensorAvailabilityChanged += WidgetWindow.RefreshAvailability;
-            SensorsViewModel.Instance.SensorAvailabilityChanged += FluentSensors.Features.TaskbarWidget.TaskbarWidgetWindow.RefreshAvailability;
+            SensorsViewModel.Instance.SensorAvailabilityChanged += FluentSensors.Features.TaskbarWidget.TaskbarWidgetContent.RefreshAvailability;
 
             if (hadForeground)
             {
@@ -457,7 +457,7 @@ namespace FluentSensors
             var pinnedSensors = SensorsViewModel.Instance.ResolveForDisplay(SensorSelectionProfile.Taskbar, pinnedSensorIds);
             if (pinnedSensors.Count == 0) return;
 
-            FluentSensors.Features.TaskbarWidget.TaskbarWidgetWindow.ShowWithSensors(pinnedSensors);
+            FluentSensors.Features.TaskbarWidget.TaskbarWidgetContent.ShowWithSensors(pinnedSensors);
         }
 
         // hands the foreground back after the readout windows took it with their Activate(); otherwise the main

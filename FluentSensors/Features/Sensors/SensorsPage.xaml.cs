@@ -234,7 +234,7 @@ namespace FluentSensors.Features.Sensors
             }
 
             // reuses an embedded or hidden taskbar widget
-            TaskbarWidgetWindow.ShowWithSensors(selectedSensors);
+            TaskbarWidgetContent.ShowWithSensors(selectedSensors);
         }
 
         // the only way to close the taskbar widget; (the flyout has no close button)
@@ -242,7 +242,7 @@ namespace FluentSensors.Features.Sensors
         {
             bool hadKeyboardFocus = TaskbarCloseButton.FocusState == FocusState.Keyboard;
 
-            TaskbarWidgetWindow.CurrentInstance?.CloseWidget();
+            TaskbarWidgetContent.CurrentInstance?.CloseWidget();
 
             // the pair leaves the bar, so keyboard focus moves on to the pin button instead of getting lost
             if (hadKeyboardFocus)

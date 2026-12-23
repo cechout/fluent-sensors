@@ -76,10 +76,10 @@ namespace FluentSensors.Features.Sensors
 
             // a widget may have reopened from its saved state before this view model existed
             IsWidgetOpen = WidgetWindow.GetOpenInstance(ActiveWidgetIndex) != null;
-            IsTaskbarWidgetOpen = TaskbarWidgetWindow.CurrentInstance != null;
+            IsTaskbarWidgetOpen = TaskbarWidgetContent.CurrentInstance != null;
             IsCsvLoggerOpen = CsvLoggerWindow.CurrentInstance != null;
             WidgetWindow.WidgetStateChanged += OnWidgetStateChanged;
-            TaskbarWidgetWindow.WidgetStateChanged += OnWidgetStateChanged;
+            TaskbarWidgetContent.WidgetStateChanged += OnWidgetStateChanged;
             CsvLoggerWindow.LoggerStateChanged += OnWidgetStateChanged;
 
             // never detached; this view model lives for the whole session
@@ -144,7 +144,7 @@ namespace FluentSensors.Features.Sensors
         public bool IsPinnedAvailable => ActiveProfile switch
         {
             SensorSelectionProfile.WidgetWindow => WidgetWindow.GetOpenInstance(ActiveWidgetIndex) != null,
-            SensorSelectionProfile.Taskbar => TaskbarWidgetWindow.CurrentInstance != null && TaskbarWidgetWindow.CurrentInstance.IsEmbedded,
+            SensorSelectionProfile.Taskbar => TaskbarWidgetContent.CurrentInstance != null && TaskbarWidgetContent.CurrentInstance.IsEmbedded,
             SensorSelectionProfile.WidgetBoard => WidgetBoardService.Instance.PinnedSensorIds.Count > 0,
             _ => false
         };
@@ -289,7 +289,7 @@ namespace FluentSensors.Features.Sensors
         private void OnWidgetStateChanged()
         {
             IsWidgetOpen = WidgetWindow.GetOpenInstance(ActiveWidgetIndex) != null;
-            IsTaskbarWidgetOpen = TaskbarWidgetWindow.CurrentInstance != null;
+            IsTaskbarWidgetOpen = TaskbarWidgetContent.CurrentInstance != null;
             IsCsvLoggerOpen = CsvLoggerWindow.CurrentInstance != null;
             OnPropertyChanged(nameof(IsPinnedAvailable));
         }
@@ -587,7 +587,7 @@ namespace FluentSensors.Features.Sensors
 
             if (ActiveProfile == SensorSelectionProfile.Taskbar)
             {
-                var taskbarViewModel = TaskbarWidgetWindow.CurrentInstance?.ViewModel;
+                var taskbarViewModel = TaskbarWidgetContent.CurrentViewModel;
                 if (taskbarViewModel == null) return;
                 pinnedIds = new HashSet<string>(taskbarViewModel.PinnedSensors.Select(s => s.SensorId));
             }

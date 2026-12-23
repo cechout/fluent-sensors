@@ -2,12 +2,11 @@ using System;
 using System.Linq;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
-using Windows.Graphics;
 using Windows.UI.ViewManagement;
 
 using FluentFlyout;
 using FluentSensors.Common.UI;
-using FluentSensors.Core.Taskbar;
+using FluentFlyout.Taskbar;
 using FluentSensors.Features.CsvLogging;
 using FluentSensors.Features.Widget;
 using FluentSensors.Features.WidgetBoard;
@@ -122,7 +121,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // stands in while that one is not embedded
         private static TaskbarWidgetWindow? _anchorWidget;
         private static TaskbarWidgetWindow? AnchorWidget =>
-            _anchorWidget is { IsEmbedded: true } widget ? widget : TaskbarWidgetWindow.CurrentInstance;
+            _anchorWidget is { IsEmbedded: true } widget ? widget : TaskbarWidgetContent.CurrentInstance;
 
         private static void SetAnchorWidget(TaskbarWidgetWindow widgetWindow)
         {
@@ -150,11 +149,11 @@ namespace FluentSensors.Features.TaskbarWidget
             // a flyout that outlived its widget takes the graphs of the new one
             if (CurrentInstance != null)
             {
-                CurrentInstance._view.BindViewModel(widgetWindow.ViewModel);
+                CurrentInstance._view.BindViewModel(TaskbarWidgetContent.ViewModelOf(widgetWindow));
                 return;
             }
 
-            var flyout = new TaskbarFlyout(widgetWindow.ViewModel);
+            var flyout = new TaskbarFlyout(TaskbarWidgetContent.ViewModelOf(widgetWindow));
             flyout._window.UpdatePlacement();
 
             if (TaskbarFlyoutView.KeepFlyoutGraphsActiveInBackground)
@@ -184,8 +183,8 @@ namespace FluentSensors.Features.TaskbarWidget
             if (widgetWindow == null) return;
             SetAnchorWidget(widgetWindow);
 
-            var flyout = CurrentInstance ?? new TaskbarFlyout(widgetWindow.ViewModel);
-            flyout._view.BindViewModel(widgetWindow.ViewModel);
+            var flyout = CurrentInstance ?? new TaskbarFlyout(TaskbarWidgetContent.ViewModelOf(widgetWindow));
+            flyout._view.BindViewModel(TaskbarWidgetContent.ViewModelOf(widgetWindow));
             flyout.ApplyTheme(SettingsService.Instance.AppTheme);
             flyout._view.SetGraphsRenderingActive(true);
 
@@ -232,8 +231,7 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         // light dismiss: a click on a taskbar widget is left to its own toggle
-        private static bool IsPointerOnTaskbarWidget() =>
-            NativeMethods.GetCursorPos(out var cursorPos) && TaskbarWidgetWindow.ContainsScreenPoint(cursorPos.X, cursorPos.Y);
+        private static bool IsPointerOnTaskbarWidget() => TaskbarWidgetContent.IsCursorOnWidget();
 
 
         // === anchor and card height ===
@@ -245,11 +243,9 @@ namespace FluentSensors.Features.TaskbarWidget
             var widgetWindow = AnchorWidget;
             if (widgetWindow == null) return null;
 
-            _view.BindViewModel(widgetWindow.ViewModel);
+            _view.BindViewModel(TaskbarWidgetContent.ViewModelOf(widgetWindow));
 
-            var widgetHwnd = WinRT.Interop.WindowNative.GetWindowHandle(widgetWindow);
-            NativeMethods.GetWindowRect(widgetHwnd, out var widgetRect);
-            var widget = new RectInt32(widgetRect.Left, widgetRect.Top, widgetRect.Right - widgetRect.Left, widgetRect.Bottom - widgetRect.Top);
+            var widget = widgetWindow.GetScreenRect();
 
             var taskbars = WinTaskbarService.Instance.DiscoverNow();
             var taskbar = taskbars.FirstOrDefault(t => t.Hwnd == widgetWindow.TaskbarHwnd) ?? taskbars.FirstOrDefault();
@@ -534,7 +530,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // ColorValuesChanged repeatedly)
         private static void ScheduleAccentRefresh()
         {
-            var queue = TaskbarWidgetWindow.CurrentInstance?.DispatcherQueue
+            var queue = TaskbarWidgetContent.CurrentInstance?.DispatcherQueue
                 ?? MainWindow.CurrentInstance?.DispatcherQueue
                 ?? DispatcherQueue.GetForCurrentThread();
 
@@ -568,7 +564,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // the flyout shares the taskbar widget ViewModel, so its graphs come along
         private static void ExecuteAccentRefresh()
         {
-            TaskbarWidgetWindow.CurrentInstance?.ViewModel.RefreshGraphColors();
+            TaskbarWidgetContent.CurrentViewModel?.RefreshGraphColors();
             WidgetBoardService.Instance.RefreshGraphColors();
 
             foreach (var widget in WidgetWindow.OpenInstances)
@@ -596,7 +592,7 @@ namespace FluentSensors.Features.TaskbarWidget
         // instead (an interrupted toggle persists its intermediate value)
         public static void ScheduleRecreation()
         {
-            var queue = TaskbarWidgetWindow.CurrentInstance?.DispatcherQueue
+            var queue = TaskbarWidgetContent.CurrentInstance?.DispatcherQueue
                 ?? MainWindow.CurrentInstance?.DispatcherQueue
                 ?? DispatcherQueue.GetForCurrentThread();
 
@@ -637,7 +633,7 @@ namespace FluentSensors.Features.TaskbarWidget
             WidgetWindow.RecreateWindows();
 
             // 3. TaskbarWidgetWindow; (the rebuilt widget reopens the flyout itself once embedded)
-            TaskbarWidgetWindow.RecreateWindow(restoreFlyout: flyoutWasVisible);
+            TaskbarWidgetContent.RecreateWindow(restoreFlyout: flyoutWasVisible);
 
             // 4. CsvLoggerWindow; (a running recording lives in CsvLoggingService and is unaffected)
             CsvLoggerWindow.RecreateWindow();
