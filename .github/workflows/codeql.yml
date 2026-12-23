@@ -43,19 +43,11 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: setup msbuild
-        uses: microsoft/setup-msbuild@v3
-
-      # --- workaround: dotnet build cannot resolve COMReference ---
-      # problem: ResolveComReference exists only in the .NET Framework MSBuild (msbuild.exe),
-      # dotnet build fails with MSB4803:
-      # https://aka.ms/msbuild/MSB4803
-      # fix: restore with the dotnet CLI, build with msbuild.exe from microsoft/setup-msbuild
       - name: restore
         run: dotnet restore FluentSensors/FluentSensors.csproj -p:Platform=x64 -r win-x64 -p:SelfContained=true
 
       - name: build win-x64
-        run: msbuild FluentSensors/FluentSensors.csproj -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
+        run: dotnet build FluentSensors/FluentSensors.csproj -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
 
       - name: perform codeql analysis
         uses: github/codeql-action/analyze@v4

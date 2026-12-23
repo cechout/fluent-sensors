@@ -96,15 +96,11 @@ README.
 
 ## Build
 
-Build with `msbuild.exe`, never `dotnet build`. `ResolveComReference` exists only in the full .NET
-Framework MSBuild, and the COM reference this project needs for UIAutomation makes `dotnet build` fail
-with `MSB4803`. Restore through the .NET CLI as usual, then hand the build to `msbuild.exe`.
-
 WinUI 3 has no `Any CPU` configuration, so always pass `-p:Platform=x64`.
 
 ```powershell
 dotnet restore FluentSensors/FluentSensors.csproj -p:Platform=x64 -r win-x64 -p:SelfContained=true
-msbuild FluentSensors/FluentSensors.csproj -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
+dotnet build FluentSensors/FluentSensors.csproj -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
 ```
 
 Publish only through the `FolderProfile` publish profile, and only after a full build pass. The XAML
@@ -113,7 +109,7 @@ compiler resolves `x:Bind` against project-local types in `MarkupCompilePass2`, 
 `WMC9999`.
 
 ```powershell
-msbuild FluentSensors/FluentSensors.csproj -t:Publish -p:Configuration=Release -p:Platform=x64 -p:PublishProfile=FolderProfile -p:NoBuild=true
+dotnet publish FluentSensors/FluentSensors.csproj -c Release -p:Platform=x64 -p:PublishProfile=FolderProfile -p:NoBuild=true
 ```
 
 ## Test
