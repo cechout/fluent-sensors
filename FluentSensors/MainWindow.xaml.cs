@@ -262,7 +262,7 @@ namespace FluentSensors
             // _ = Task.Run(FluentSensors.Diagnostics.WinStaticInfoDebugDump.Dump);
 
             // TEMP: uncomment to dump the taskbar detection to the Debug output window
-            // _ = Task.Run(FluentFlyout.Taskbar.WinTaskbarDebugDump.Dump);
+            // _ = Task.Run(FluentTaskbarKit.Taskbar.WinTaskbarDebugDump.Dump);
         }
 
 

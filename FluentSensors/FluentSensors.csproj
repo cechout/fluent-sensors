@@ -102,9 +102,9 @@
     <PackageReference Include="WinUIEx" Version="2.9.3" />
   </ItemGroup>
 
-  <!--  the taskbar flyout window, shared with Fluent G-Helper (submodule cechout/fluent-flyout)  -->
+  <!--  the taskbar widget and flyout windows, shared with Fluent G-Helper (submodule cechout/fluent-taskbar-kit)  -->
   <ItemGroup>
-    <ProjectReference Include="..\FluentFlyout\FluentFlyout.csproj" />
+    <ProjectReference Include="..\FluentTaskbarKit\FluentTaskbarKit.csproj" />
   </ItemGroup>
   
   <ItemGroup>

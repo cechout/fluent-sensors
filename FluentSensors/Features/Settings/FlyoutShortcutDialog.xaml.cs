@@ -10,7 +10,7 @@ using Windows.UI.Core;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.UI;
-using FluentFlyout.Taskbar;
+using FluentTaskbarKit.Taskbar;
 using FluentSensors.Persistence.Models;
 
 

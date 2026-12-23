@@ -4,9 +4,9 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Windows.UI.ViewManagement;
 
-using FluentFlyout;
+using FluentTaskbarKit;
 using FluentSensors.Common.UI;
-using FluentFlyout.Taskbar;
+using FluentTaskbarKit.Taskbar;
 using FluentSensors.Features.CsvLogging;
 using FluentSensors.Features.Widget;
 using FluentSensors.Features.WidgetBoard;
@@ -17,9 +17,9 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Features.TaskbarWidget
 {
     // the taskbar flyout:
-    // the live graphs of the taskbar profile in the shared flyout window of FluentFlyout (cechout/fluent-flyout),
-    // anchored next to the taskbar widget; the window brings the card, its slide, material, shadow and the card height
-    // change inside the still window, this brings:
+    // the live graphs of the taskbar profile in the shared flyout window of FluentTaskbarKit
+    // (cechout/fluent-taskbar-kit), anchored next to the taskbar widget; the window brings the card, its slide,
+    // material, shadow and the card height change inside the still window, this brings:
     // - the anchor (the widget and its taskbar) and the settings: alignment, theme, material, tint
     // - the card height of the graphs and the shelf drawer, capped by the window, with the scroll mode past the cap
     // - the slide distance scaled by the pinned sensors

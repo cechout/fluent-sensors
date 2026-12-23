@@ -5,7 +5,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
-using FluentFlyout.Taskbar;
+using FluentTaskbarKit.Taskbar;
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
@@ -17,9 +17,9 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Features.TaskbarWidget
 {
     // the taskbar widget of Fluent Sensors:
-    // the graphs of the taskbar profile in the shared taskbar widget (FluentFlyout.Taskbar.TaskbarWidgetHost), which
-    // embeds, places and animates the windows; this class gives it the content, the settings and the flyout, and keeps
-    // the static entry points the app calls
+    // the graphs of the taskbar profile in the shared taskbar widget (FluentTaskbarKit.Taskbar.TaskbarWidgetHost),
+    // which embeds, places and animates the windows; this class gives it the content, the settings and the flyout, and
+    // keeps the static entry points the app calls
     // one TaskbarWidgetViewModel for every window, so data, pause and sensors stay in step; a rebuild keeps it, so the
     // graphs keep their history and no second HardwareDataUpdated subscription is left
     public sealed class TaskbarWidgetContent : ITaskbarWidgetContent

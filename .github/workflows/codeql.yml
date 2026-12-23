@@ -30,7 +30,7 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
         with:
-          submodules: true # the flyout library, FluentFlyout
+          submodules: true # the taskbar library, FluentTaskbarKit
 
       - name: initialize codeql
         uses: github/codeql-action/init@v4
