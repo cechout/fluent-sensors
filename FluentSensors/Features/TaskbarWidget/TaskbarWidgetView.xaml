@@ -7,7 +7,7 @@
     xmlns:fhGraph="using:FluentSensors.Controls.SensorGraph"
     xmlns:local="using:FluentSensors.Features.TaskbarWidget">
 
-    <!--  the content of the taskbar widget button (FluentFlyout.Taskbar.TaskbarWidgetWindow)  -->
+    <!--  the content of the taskbar widget button (FluentTaskbarKit.Taskbar.TaskbarWidgetWindow)  -->
     <UserControl.Resources>
         <!--  slot panels and templates, picked by the taskbar orientation in ApplyEdgeLayout  -->
         <ItemsPanelTemplate x:Key="HorizontalSlotsPanel">

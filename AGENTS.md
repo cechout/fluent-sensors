@@ -72,7 +72,7 @@ FluentSensors/
 ├── Common/       cross-cutting helpers: Csv, Localization, Markdown, Sensors, UI
 ├── Controls/     reusable controls: InfoPopup, SensorGraph, SensorRow, SensorTile, Threshold,
 │                 TimeRange
-├── Core/         infrastructure: Lhm, Startup, StaticInfo, Taskbar, Update
+├── Core/         infrastructure: Lhm, Startup, StaticInfo, Update
 ├── Diagnostics/
 ├── Features/     one folder per screen or feature, view plus view model and any window it owns:
 │                 AppStatus, CsvLogging, Performance, Sensors, Settings, Start, TaskbarWidget,
@@ -86,9 +86,10 @@ FluentSensors/
 NativeAOT COM server the board starts without elevation, fed by the running app over a named pipe, and
 packed into the MSIX build only.
 
-`FluentFlyout/` is the taskbar flyout window, a submodule (`cechout/fluent-flyout`) shared with Fluent G-Helper.
-A fresh clone needs `git submodule update --init` (or `git clone --recurse-submodules`). A change to the flyout
-window is made in `FluentFlyout/`, committed and pushed there, and the new submodule commit is committed here.
+`FluentTaskbarKit/` holds the windows of the taskbar widget and its flyout, a submodule (`cechout/fluent-taskbar-kit`)
+shared with Fluent G-Helper. A fresh clone needs `git submodule update --init` (or `git clone --recurse-submodules`).
+A change to one of these windows is made in `FluentTaskbarKit/`, committed and pushed there, and the new submodule
+commit is committed here.
 
 `Setup/` holds the Inno Setup installer script, the MSIX packaging script and the Microsoft Store
 submission script. `.github/` holds the workflows, the issue and pull request templates and the public

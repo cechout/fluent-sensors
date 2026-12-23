@@ -16,7 +16,7 @@ using FluentSensors.Persistence.Models;
 using FluentSensors.Core;
 using FluentSensors.Core.Lhm;
 using FluentSensors.Core.Startup;
-using FluentFlyout.Taskbar;
+using FluentTaskbarKit.Taskbar;
 using FluentSensors.Common.Csv;
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;

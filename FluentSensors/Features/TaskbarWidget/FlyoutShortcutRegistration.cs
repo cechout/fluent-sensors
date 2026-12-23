@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-using FluentFlyout.Taskbar;
+using FluentTaskbarKit.Taskbar;
 using FluentSensors.Persistence.Services;
 
 

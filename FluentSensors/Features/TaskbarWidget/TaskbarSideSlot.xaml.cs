@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Documents;
 using Windows.Foundation;
 
 using FluentSensors.Controls.SensorGraph;
-using FluentFlyout.Taskbar;
+using FluentTaskbarKit.Taskbar;
 
 
 namespace FluentSensors.Features.TaskbarWidget
