@@ -60,6 +60,6 @@ The taskbar flyout comes from [FluentFlyout](https://github.com/cechout/fluent-f
 * In the top toolbar, set the Solution Platform to `x64` and the launch profile to `FluentSensors (Unpackaged)`. *Note: WinUI 3 projects do not support 'Any CPU' builds.*
 * Press `F5` to build and run the application.
 
-Building from the command line needs `msbuild.exe` instead of `dotnet build`, because a COM reference in the project is only supported by the full MSBuild. [AGENTS.md](../AGENTS.md) has the exact commands.
+Building from the command line works with `dotnet build`; [AGENTS.md](../AGENTS.md) has the exact commands.
 
 And now you're good to go!

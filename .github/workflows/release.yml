@@ -25,6 +25,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
+      # the msix package at the end needs the msix targets of Visual Studio, which only msbuild.exe has
       - name: setup msbuild
         uses: microsoft/setup-msbuild@v3
 
@@ -37,22 +38,17 @@ jobs:
           $version = $xml.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           "version=$version" >> $env:GITHUB_OUTPUT
 
-      # --- workaround: dotnet build cannot resolve COMReference ---
-      # problem: ResolveComReference exists only in the .NET Framework MSBuild (msbuild.exe), dotnet build
-      # and publish fail with MSB4803:
-      # https://aka.ms/msbuild/MSB4803
-      # fix: restore with the dotnet CLI, build and publish with msbuild.exe from microsoft/setup-msbuild
       - name: restore
         run: dotnet restore FluentSensors/FluentSensors.csproj -p:Platform=x64 -r win-x64 -p:SelfContained=true
 
       # a full build first: x:Bind on project types (SourceLink) resolves against the LocalAssembly in
       # MarkupCompilePass2, a fresh checkout fails with WMC0909 or WMC9999 otherwise
       - name: build win-x64
-        run: msbuild FluentSensors/FluentSensors.csproj -p:Configuration=Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
+        run: dotnet build FluentSensors/FluentSensors.csproj -c Release -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:SelfContained=true
 
       # the real FolderProfile.pubxml, so CI publishes like Visual Studio does (PublishTrimmed=false included)
       - name: publish win-x64
-        run: msbuild FluentSensors/FluentSensors.csproj -t:Publish -p:Configuration=Release -p:Platform=x64 -p:PublishProfile=FolderProfile -p:NoBuild=true
+        run: dotnet publish FluentSensors/FluentSensors.csproj -c Release -p:Platform=x64 -p:PublishProfile=FolderProfile -p:NoBuild=true
 
       - name: install inno setup
         run: choco install innosetup -y --no-progress
