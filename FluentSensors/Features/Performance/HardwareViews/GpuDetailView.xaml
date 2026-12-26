@@ -369,6 +369,7 @@
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
                                     IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
                                     ManualYMaxOverride="{x:Bind Gpu.MemoryTotal, Mode=OneWay}"
                                     PlaceholderSensorName="GPU Memory Used"
                                     PlaceholderUnit="MB"
@@ -421,6 +422,7 @@
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
                                     IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
                                     ManualYMaxOverride="{x:Bind Gpu.SharedMemoryTotal, Mode=OneWay}"
                                     PlaceholderSensorName="D3D Shared Memory Used"
                                     PlaceholderUnit="MB"

@@ -157,7 +157,7 @@ namespace FluentSensors.Features.Performance.Lhm
                     // scaled to the drive capacity; a live Func, Total Space may come later
                     RegisterCategoryCandidate(drive, "TotalActivity", entry,
                         d => d.TotalActivity, (d, v) => d.SetTotalActivityWithoutPersisting(v), drive.TotalActivityOptions,
-                        yMaxOverride: () => drive.TotalSpace > 0 ? drive.TotalSpace : (double?)null);
+                        yMaxOverride: () => drive.TotalSpace > 0 ? drive.TotalSpace : (double?)null, isYMaxComputed: true);
                     break;
 
                 case "Total Space":
@@ -197,11 +197,13 @@ namespace FluentSensors.Features.Performance.Lhm
                         d => d.UsedSpace, (d, v) => d.SetUsedSpaceWithoutPersisting(v), drive.UsedSpaceOptions,
                         isDefault: isPercent,
                         yMaxOverride: usedSpaceYMax,
+                        isYMaxComputed: !isPercent,
                         displayName: usedSpaceName,
                         followsActiveState: true);
                     RegisterCategoryCandidate(drive, "TotalActivity", entry,
                         d => d.TotalActivity, (d, v) => d.SetTotalActivityWithoutPersisting(v), drive.TotalActivityOptions,
                         yMaxOverride: usedSpaceYMax,
+                        isYMaxComputed: !isPercent,
                         displayName: usedSpaceName,
                         followsActiveState: true);
                     break;
@@ -251,6 +253,7 @@ namespace FluentSensors.Features.Performance.Lhm
             ObservableCollection<SensorSwitchCandidate> options,
             bool isDefault = false,
             Func<double?> yMaxOverride = null,
+            bool isYMaxComputed = false,
             string displayName = null,
             bool followsActiveState = false)
         {
@@ -260,13 +263,13 @@ namespace FluentSensors.Features.Performance.Lhm
             SensorGraphViewModel Resolve()
             {
                 if (cached != null) return cached;
-                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(cached, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(cached, entry, e);
                 return cached;
             }
 
-            var candidate = new SensorSwitchCandidate(entry.Id, displayName ?? entry.Name, Resolve, isDefault, yMaxOverride);
+            var candidate = new SensorSwitchCandidate(entry.Id, displayName ?? entry.Name, Resolve, isDefault, yMaxOverride, isYMaxComputed);
             if (entry.IsActive || !followsActiveState) options.Add(candidate);
 
             // a Windows sensor leaves the switch while its engine switch is off, and the slot falls back to what is left
@@ -309,7 +312,7 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             if (!_attachedSensorIds.Add(entry.Id)) return;
 
-            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
             PushDataPoint(graph, entry);
 
             entry.PropertyChanged += (s, e) =>

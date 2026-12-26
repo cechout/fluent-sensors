@@ -158,7 +158,7 @@ namespace FluentSensors.Features.Performance.Lhm
         // sensor deactivated
         private static void AttachGraph(LhmSensorEntry entry, Action<SensorGraphViewModel> setGraph)
         {
-            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
             PushDataPoint(graph, entry);
 
             entry.PropertyChanged += (s, e) =>
@@ -182,7 +182,7 @@ namespace FluentSensors.Features.Performance.Lhm
             SensorGraphViewModel Resolve()
             {
                 if (cached != null) return cached;
-                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(cached, entry);
                 entry.PropertyChanged += (s, e) =>
                 {
