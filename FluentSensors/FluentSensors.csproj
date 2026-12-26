@@ -244,8 +244,9 @@
   <!--
     binaries the self-contained publish carries but the app never loads: mscordaccore, mscordbi and
     DiaSymReader (debugger and dump readers only), clrgc and clrgcexp (only with System.GC.Name), msquic
-    (HTTP/3), Mono.Posix (the linux path of LibreHardwareMonitorLib); the pdb leaves the publish output only,
-    so it stays next to the build; after Publish, so the installer and the zip both get the smaller payload
+    (HTTP/3), Mono.Posix (the linux path of LibreHardwareMonitorLib), every pdb (the native ones of SkiaSharp
+    and HarfBuzz alone are 240 MB); a pdb leaves the publish output only, so ours stays next to the build;
+    after Publish, so the installer and the zip both get the smaller payload
 
     do NOT add the mui locale folders: Microsoft.ui.xaml.dll keeps its resources only there, no neutral copy,
     and the folder of the Windows UI language is the one loaded; without it the visual tree dies with
@@ -253,7 +254,7 @@
   -->
   <Target Name="CollectUnusedPublishPayload">
     <ItemGroup>
-      <_PrunedPublishFile Include="$(PublishDir)FluentSensors.pdb" />
+      <_PrunedPublishFile Include="$(PublishDir)*.pdb" />
       <_PrunedPublishFile Include="$(PublishDir)Mono.Posix.NETStandard.dll" />
       <_PrunedPublishFile Include="$(PublishDir)libMonoPosixHelper.dll" />
       <_PrunedPublishFile Include="$(PublishDir)MonoPosixHelper.dll" />
@@ -286,14 +287,14 @@
   <Target Name="PruneUnusedAppxPayload" AfterTargets="_ComputeAppxPackagePayload" DependsOnTargets="CollectUnusedPublishPayload" Condition="'$(WindowsPackageType)' != 'None'">
     <!--
       through a property, since an item and a batching qualifier in one condition batch against each other and
-      match nothing; the semicolons anchor the names (clrgc.dll never swallows gc.dll); mscordaccore by prefix,
-      its versioned name comes from a glob over a publish folder a previous prune may have emptied
+      match nothing; the semicolons anchor the names (clrgc.dll never swallows gc.dll); mscordaccore by prefix
+      and a pdb by extension, their names come from a glob over a publish folder a previous prune may have emptied
     -->
     <PropertyGroup>
       <_PrunedPayloadNames>;@(_PrunedPublishFile->'%(Filename)%(Extension)');</_PrunedPayloadNames>
     </PropertyGroup>
     <ItemGroup>
-      <_UnusedAppxPayload Include="@(AppxPackagePayload)" Condition="$(_PrunedPayloadNames.Contains(';%(Filename)%(Extension);')) or $([System.String]::Copy('%(Filename)').StartsWith('mscordaccore'))" />
+      <_UnusedAppxPayload Include="@(AppxPackagePayload)" Condition="$(_PrunedPayloadNames.Contains(';%(Filename)%(Extension);')) or $([System.String]::Copy('%(Filename)').StartsWith('mscordaccore')) or '%(Extension)' == '.pdb'" />
       <AppxPackagePayload Remove="@(_UnusedAppxPayload)" />
       <AppxUploadPackagePayload Remove="@(_UnusedAppxPayload)" />
     </ItemGroup>
