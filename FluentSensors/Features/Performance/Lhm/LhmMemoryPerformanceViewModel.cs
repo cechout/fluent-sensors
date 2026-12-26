@@ -181,7 +181,7 @@ namespace FluentSensors.Features.Performance.Lhm
             SensorGraphViewModel Resolve()
             {
                 if (cached != null) return cached;
-                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(cached, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(cached, entry, e);
                 return cached;
@@ -334,7 +334,7 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             if (entry.Name == "Memory Used")
             {
-                memory.Used = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                memory.Used = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(memory.Used, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(memory.Used, entry, e);
                 entry.PropertyChanged += (s, e) => RecalculateRoundedTotal(memory, instance, e);
@@ -342,7 +342,7 @@ namespace FluentSensors.Features.Performance.Lhm
             }
             else if (entry.Name == "Memory Available")
             {
-                memory.Available = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                memory.Available = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(memory.Available, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(memory.Available, entry, e);
                 entry.PropertyChanged += (s, e) => RecalculateRoundedTotal(memory, instance, e);
@@ -355,7 +355,7 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             if (entry.Name == "Memory Used")
             {
-                memory.VirtualMemoryUsed = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                memory.VirtualMemoryUsed = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(memory.VirtualMemoryUsed, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(memory.VirtualMemoryUsed, entry, e);
                 entry.PropertyChanged += (s, e) => RecalculateVirtualTotal(memory, instance, e);

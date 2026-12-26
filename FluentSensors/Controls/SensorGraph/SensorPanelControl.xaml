@@ -320,7 +320,8 @@
                         Padding="0"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="{x:Bind ViewModel.IncreaseYMax}">
+                        Click="{x:Bind ViewModel.IncreaseYMax}"
+                        IsEnabled="{x:Bind ViewModel.IsYMaxAdjustable, Mode=OneWay, FallbackValue=True}">
                         <FontIcon FontSize="12" Glyph="&#xE70E;" />
                     </RepeatButton>
 
@@ -330,7 +331,8 @@
                         Padding="0"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
-                        Click="{x:Bind ViewModel.DecreaseYMax}">
+                        Click="{x:Bind ViewModel.DecreaseYMax}"
+                        IsEnabled="{x:Bind ViewModel.IsYMaxAdjustable, Mode=OneWay, FallbackValue=True}">
                         <FontIcon FontSize="12" Glyph="&#xE70D;" />
                     </RepeatButton>
 
@@ -343,7 +345,8 @@
                         Content="A"
                         FontSize="12"
                         FontWeight="Normal"
-                        IsChecked="{x:Bind ViewModel.IsAutoScaled, Mode=TwoWay}" />
+                        IsChecked="{x:Bind ViewModel.IsAutoScaled, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.IsYMaxAdjustable, Mode=OneWay, FallbackValue=True}" />
                 </Grid>
             </Grid>
 

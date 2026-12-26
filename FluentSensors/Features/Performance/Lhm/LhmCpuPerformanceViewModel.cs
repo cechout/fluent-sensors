@@ -170,7 +170,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
                     var core = cpu.GetOrCreateCore(coreNumber, hasThreads);
 
-                    var threadGraph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    var threadGraph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     core.Threads.Add(threadGraph);
                     PushDataPoint(threadGraph, entry);
                     cpu.RecomputeLoadAverage(hasThreads); // first All Threads point
@@ -194,7 +194,7 @@ namespace FluentSensors.Features.Performance.Lhm
                     if (labelMatch.Success)
                     {
                         string label = labelMatch.Groups[1].Value;
-                        var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                        var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                         var core = cpu.MatchNextTemperature(graph, label);
                         PushDataPoint(graph, entry);
                         if (core != null) cpu.RecomputeTemperatureAverage(core.HasThreads); // first All Threads point
@@ -213,7 +213,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 if (labelMatch.Success)
                 {
                     string label = labelMatch.Groups[1].Value;
-                    var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     var core = cpu.MatchNextClock(graph, label);
                     PushDataPoint(graph, entry);
                     if (core != null) cpu.RecomputeClockAverage(core.HasThreads); // first All Threads point
@@ -252,7 +252,7 @@ namespace FluentSensors.Features.Performance.Lhm
             SensorGraphViewModel Resolve()
             {
                 if (cached != null) return cached;
-                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(cached, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(cached, entry, e);
                 return cached;

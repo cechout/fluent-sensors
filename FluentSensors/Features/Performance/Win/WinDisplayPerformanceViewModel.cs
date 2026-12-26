@@ -112,7 +112,7 @@ namespace FluentSensors.Features.Performance.Win
         // a graph in a fixed place; it leaves its place while the source has no value for the sensor
         private static void AttachGraph(LhmSensorEntry entry, Action<SensorGraphViewModel> setGraph)
         {
-            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
             PushDataPoint(graph, entry);
 
             entry.PropertyChanged += (s, e) =>

@@ -191,13 +191,13 @@ namespace FluentSensors.Features.Performance.Lhm
                     RegisterCategoryCandidate(gpu, "Load", entry,
                         g => g.CoreLoad, (g, v) => g.SetCoreLoadWithoutPersisting(v), gpu.CoreLoadOptions);
                     if (!gpu.IsDiscrete) break;
-                    gpu.ExtendedCoreLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.ExtendedCoreLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.ExtendedCoreLoad, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.ExtendedCoreLoad, entry, e);
                     break;
 
                 case ("GPU Core", "Clock"):
-                    gpu.CoreClock = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.CoreClock = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.CoreClock, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.CoreClock, entry, e);
                     break;
@@ -262,44 +262,44 @@ namespace FluentSensors.Features.Performance.Lhm
                     break;
 
                 case ("GPU Memory", "Clock") when gpu.IsDiscrete:
-                    gpu.MemoryClock = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.MemoryClock = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.MemoryClock, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.MemoryClock, entry, e);
                     break;
 
                 case ("GPU Memory Controller", "Load") when gpu.IsDiscrete:
-                    gpu.MemoryControllerLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.MemoryControllerLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.MemoryControllerLoad, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.MemoryControllerLoad, entry, e);
                     break;
 
                 // how full the vram is, in percent
                 case ("GPU Memory", "Load") when gpu.IsDiscrete:
-                    gpu.MemoryLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.MemoryLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.MemoryLoad, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.MemoryLoad, entry, e);
                     break;
 
                 case ("GPU PCIe Rx", "Throughput") when gpu.IsDiscrete:
-                    gpu.PcieRx = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.PcieRx = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.PcieRx, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.PcieRx, entry, e);
                     break;
 
                 case ("GPU PCIe Tx", "Throughput") when gpu.IsDiscrete:
-                    gpu.PcieTx = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.PcieTx = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.PcieTx, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.PcieTx, entry, e);
                     break;
 
                 case ("GPU Bus", "Load") when gpu.IsDiscrete:
-                    gpu.BusLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.BusLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.BusLoad, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.BusLoad, entry, e);
                     break;
 
                 case ("GPU Video Engine", "Load") when gpu.IsDiscrete:
-                    gpu.VideoEngineLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    gpu.VideoEngineLoad = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(gpu.VideoEngineLoad, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(gpu.VideoEngineLoad, entry, e);
                     break;
@@ -327,7 +327,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
         private void AddOtherSensor(LhmGpuInstanceViewModel gpu, LhmSensorEntry entry)
         {
-            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
             PushDataPoint(graph, entry);
             entry.PropertyChanged += (s, e) => OnEntryValueChanged(graph, entry, e);
             gpu.AddOtherSensor(graph);
@@ -349,7 +349,7 @@ namespace FluentSensors.Features.Performance.Lhm
             SensorGraphViewModel Resolve()
             {
                 if (cached != null) return cached;
-                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(cached, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(cached, entry, e);
                 return cached;
@@ -407,7 +407,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
             SensorGraphViewModel CreateGraph()
             {
-                var graph = new SensorGraphViewModel(entry.Id, displayName, entry.SensorType);
+                var graph = new SensorGraphViewModel(entry.Id, displayName, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(graph, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(graph, entry, e);
                 graphs.Add(graph);

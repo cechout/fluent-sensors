@@ -144,13 +144,13 @@ namespace FluentSensors.Features.Performance.Lhm
             {
                 case "Upload Speed":
                     // created once; OnSensorDiscovered reruns for a known sensor, which keeps its graph
-                    adapter.UploadSpeed ??= new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    adapter.UploadSpeed ??= new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(adapter.UploadSpeed, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(adapter.UploadSpeed, entry, e);
                     break;
 
                 case "Download Speed":
-                    adapter.DownloadSpeed ??= new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                    adapter.DownloadSpeed ??= new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                     PushDataPoint(adapter.DownloadSpeed, entry);
                     entry.PropertyChanged += (s, e) => OnEntryValueChanged(adapter.DownloadSpeed, entry, e);
                     break;
@@ -211,7 +211,7 @@ namespace FluentSensors.Features.Performance.Lhm
             SensorGraphViewModel Resolve()
             {
                 if (cached != null) return cached;
-                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+                cached = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(cached, entry);
                 entry.PropertyChanged += (s, e) => OnEntryValueChanged(cached, entry, e);
                 return cached;
@@ -235,7 +235,7 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             if (!_attachedSensorIds.Add(entry.Id)) return;
 
-            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType);
+            var graph = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
             PushDataPoint(graph, entry);
 
             entry.PropertyChanged += (s, e) =>

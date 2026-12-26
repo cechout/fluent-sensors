@@ -29,6 +29,7 @@ namespace FluentSensors.Controls.SensorGraph
         private readonly double _yMaxStep;
         private readonly double _yMaxDefault;
         private readonly bool _canYMaxBeNegative; // see SensorTypeProfile.CanBeNegative
+        private readonly bool _isFixedByDefault; // see SensorTypeProfile.IsFixedByDefault
 
         // a view override owns ManualYMax (see ApplyViewOverrides); a data unit switch leaves it alone
         private bool _hasManualYMaxOverride;
@@ -131,12 +132,11 @@ namespace FluentSensors.Controls.SensorGraph
             _yMaxStep = profile.YMaxStep;
             _yMaxDefault = profile.YMaxDefault;
             _canYMaxBeNegative = profile.CanBeNegative;
+            _isFixedByDefault = profile.IsFixedByDefault;
 
             // the saved Y-axis state of this scope
-            var existingState = SensorStateService.Instance.GetState(SensorId);
-            var yAxisState = existingState.GetYAxis(Scope);
-            _isAutoScaled = yAxisState.IsAutoScaled;
-            _manualYMax = yAxisState.ManualYMax ?? SensorUnitFormatter.ToRawValue(_yMaxDefault, sensorType);
+            var yAxisState = SensorStateService.Instance.GetState(SensorId).GetYAxis(Scope);
+            (_isAutoScaled, _manualYMax) = ResolveYAxis(yAxisState);
 
             UpdateYMaxDisplay();
         }
@@ -298,6 +298,19 @@ namespace FluentSensors.Controls.SensorGraph
         // threshold; the shared editor, for bindings like Threshold.Value
         public ThresholdEditorViewModel Threshold { get; }
 
+        // false while a computed y-max (see ApplyViewOverrides) holds the y-axis; greys out its buttons
+        private bool _isYMaxAdjustable = true;
+        public bool IsYMaxAdjustable
+        {
+            get => _isYMaxAdjustable;
+            private set
+            {
+                if (_isYMaxAdjustable == value) return;
+                _isYMaxAdjustable = value;
+                OnPropertyChanged();
+            }
+        }
+
         // y-axis
         private bool _isAutoScaled = true;
         public bool IsAutoScaled
@@ -365,6 +378,15 @@ namespace FluentSensors.Controls.SensorGraph
         {
             get => _currentValueColor;
             set { _currentValueColor = value; OnPropertyChanged(); }
+        }
+
+        // the saved y-axis of a scope, or the type default while the user never scaled it; ManualYMax is
+        // written with every click, so null means never scaled
+        private (bool IsAutoScaled, double ManualYMax) ResolveYAxis(SensorYAxisState state)
+        {
+            double defaultYMax = SensorUnitFormatter.ToRawValue(_yMaxDefault, SensorType);
+            if (state.ManualYMax.HasValue) return (state.IsAutoScaled, state.ManualYMax.Value);
+            return (state.IsAutoScaled && !_isFixedByDefault, defaultYMax);
         }
 
         // the Y-axis part of the state only; Threshold persists its own
@@ -500,11 +522,10 @@ namespace FluentSensors.Controls.SensorGraph
 
             void Apply()
             {
-                var yAxisState = state.GetYAxis(Scope);
-                double manualYMax = yAxisState.ManualYMax ?? SensorUnitFormatter.ToRawValue(_yMaxDefault, SensorType);
-                if (_isAutoScaled == yAxisState.IsAutoScaled && _manualYMax == manualYMax) return;
+                var (isAutoScaled, manualYMax) = ResolveYAxis(state.GetYAxis(Scope));
+                if (_isAutoScaled == isAutoScaled && _manualYMax == manualYMax) return;
 
-                _isAutoScaled = yAxisState.IsAutoScaled;
+                _isAutoScaled = isAutoScaled;
                 _manualYMax = manualYMax;
                 OnPropertyChanged(nameof(IsAutoScaled));
                 OnPropertyChanged(nameof(ManualYMax));
@@ -634,13 +655,24 @@ namespace FluentSensors.Controls.SensorGraph
             RecalculateColor();
         }
 
-        // view-specific time span and Y-axis, never persisted (the performance page fixes them per view)
-        public void ApplyViewOverrides(double? graphTimeSpanSecondsOverride, bool? isAutoScaled, double? manualYMax)
+        // view-specific time span and Y-axis, never persisted (the performance page sets them per view):
+        // - a computed y-max (the total memory) is forced and locks the y-axis buttons
+        // - any other y-axis override is only the default; once the user scaled this graph, the saved state wins
+        public void ApplyViewOverrides(double? graphTimeSpanSecondsOverride, bool? isAutoScaled, double? manualYMax, bool isYMaxComputed = false)
         {
             if (graphTimeSpanSecondsOverride.HasValue && graphTimeSpanSecondsOverride.Value != _timeSpanOverrideSeconds)
             {
                 _timeSpanOverrideSeconds = graphTimeSpanSecondsOverride; // the setting no longer resizes it
                 RecalculatePointCount();
+            }
+
+            IsYMaxAdjustable = !isYMaxComputed;
+
+            bool isCustomized = SensorStateService.Instance.GetState(SensorId).GetYAxis(Scope).ManualYMax.HasValue;
+            if (isCustomized && !isYMaxComputed)
+            {
+                UpdateYMaxDisplay();
+                return;
             }
 
             if (isAutoScaled.HasValue && _isAutoScaled != isAutoScaled.Value)

@@ -400,6 +400,19 @@ namespace FluentSensors.Controls.SensorGraph
                 typeof(SensorPanelControl),
                 new PropertyMetadata(double.NaN, OnOverrideChanged));
 
+        // ManualYMaxOverride is computed (the total memory), not a default: forced, and the y-axis buttons greyed out
+        public bool IsYMaxComputed
+        {
+            get => (bool)GetValue(IsYMaxComputedProperty);
+            set => SetValue(IsYMaxComputedProperty, value);
+        }
+        public static readonly DependencyProperty IsYMaxComputedProperty =
+            DependencyProperty.Register(
+                nameof(IsYMaxComputed),
+                typeof(bool),
+                typeof(SensorPanelControl),
+                new PropertyMetadata(false, OnOverrideChanged));
+
         // pass-through to SensorGraphControl.ThresholdLabelAlwaysVisible; visual only, never persisted
         public bool ThresholdLabelAlwaysVisible
         {
@@ -524,20 +537,21 @@ namespace FluentSensors.Controls.SensorGraph
             double? panelYMax = double.IsNaN(ManualYMaxOverride) ? (double?)null : ManualYMaxOverride;
 
             // a switch candidate can carry its own Y-axis max (Free Space scaling to the drive Total Space); for the
-            // active sensor that wins and forces manual scaling
-            double? candidateYMax = GetActiveCandidateYMax();
+            // active sensor that wins and turns manual scaling on
+            var candidate = GetActiveCandidate();
+            double? candidateYMax = candidate?.YMaxOverride;
             double? manualYMax = candidateYMax ?? panelYMax;
+            bool isYMaxComputed = candidateYMax.HasValue ? candidate.IsYMaxComputed : IsYMaxComputed && panelYMax.HasValue;
             if (candidateYMax.HasValue) isAutoScaled = false;
 
-            ViewModel?.ApplyViewOverrides(graphTimeSpanSeconds, isAutoScaled, manualYMax);
+            ViewModel?.ApplyViewOverrides(graphTimeSpanSeconds, isAutoScaled, manualYMax, isYMaxComputed);
         }
 
-        // the Y-axis max of the candidate matching the active ViewModel, if it has one
-        private double? GetActiveCandidateYMax()
+        // the candidate matching the active ViewModel, if there is one
+        private SensorSwitchCandidate GetActiveCandidate()
         {
             if (ViewModel == null || SwitchCandidates == null) return null;
-            var active = SwitchCandidates.FirstOrDefault(c => c.SensorId == ViewModel.SensorId);
-            return active?.YMaxOverride;
+            return SwitchCandidates.FirstOrDefault(c => c.SensorId == ViewModel.SensorId);
         }
 
 

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Localization;
+using FluentSensors.Common.Sensors;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -46,12 +47,12 @@ namespace FluentSensors.Features.Performance.Lhm
 
             // computed per-group averages for the All Threads tiles; the id is only unique per CPU instance
             // (identically named sockets are not a case seen)
-            AvgLoadWithThreads = new SensorGraphViewModel($"{hardwareName}-avg-load-with-threads", AppTerms.Get("Cpu_AverageLoad"), "Load");
-            AvgTemperatureWithThreads = new SensorGraphViewModel($"{hardwareName}-avg-temperature-with-threads", AppTerms.Get("Cpu_AverageTemperature"), "Temperature");
-            AvgClockWithThreads = new SensorGraphViewModel($"{hardwareName}-avg-clock-with-threads", AppTerms.Get("Cpu_AverageClock"), "Clock");
-            AvgLoadWithoutThreads = new SensorGraphViewModel($"{hardwareName}-avg-load-without-threads", AppTerms.Get("Cpu_AverageLoad"), "Load");
-            AvgTemperatureWithoutThreads = new SensorGraphViewModel($"{hardwareName}-avg-temperature-without-threads", AppTerms.Get("Cpu_AverageTemperature"), "Temperature");
-            AvgClockWithoutThreads = new SensorGraphViewModel($"{hardwareName}-avg-clock-without-threads", AppTerms.Get("Cpu_AverageClock"), "Clock");
+            AvgLoadWithThreads = new SensorGraphViewModel($"{hardwareName}-avg-load-with-threads", AppTerms.Get("Cpu_AverageLoad"), "Load", scope: SensorGraphScope.Performance);
+            AvgTemperatureWithThreads = new SensorGraphViewModel($"{hardwareName}-avg-temperature-with-threads", AppTerms.Get("Cpu_AverageTemperature"), "Temperature", scope: SensorGraphScope.Performance);
+            AvgClockWithThreads = new SensorGraphViewModel($"{hardwareName}-avg-clock-with-threads", AppTerms.Get("Cpu_AverageClock"), "Clock", scope: SensorGraphScope.Performance);
+            AvgLoadWithoutThreads = new SensorGraphViewModel($"{hardwareName}-avg-load-without-threads", AppTerms.Get("Cpu_AverageLoad"), "Load", scope: SensorGraphScope.Performance);
+            AvgTemperatureWithoutThreads = new SensorGraphViewModel($"{hardwareName}-avg-temperature-without-threads", AppTerms.Get("Cpu_AverageTemperature"), "Temperature", scope: SensorGraphScope.Performance);
+            AvgClockWithoutThreads = new SensorGraphViewModel($"{hardwareName}-avg-clock-without-threads", AppTerms.Get("Cpu_AverageClock"), "Clock", scope: SensorGraphScope.Performance);
         }
 
 

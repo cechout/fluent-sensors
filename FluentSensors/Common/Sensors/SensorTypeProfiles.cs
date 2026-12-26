@@ -15,6 +15,9 @@
 
         // the values lie below zero, so the y limit may be negative; the graph then hangs from the 0 line
         public bool CanBeNegative { get; init; }
+
+        // a fixed YMaxDefault until the user scales it, instead of auto scaling
+        public bool IsFixedByDefault { get; init; }
     }
 
     public static class SensorTypeProfiles
@@ -26,6 +29,16 @@
             ThresholdStep = 5,
             YMaxDefault = 100,
             YMaxStep = 10
+        };
+
+        // a fixed 100 degrees on every surface, so a warm part reads as warm at a glance
+        private static readonly SensorTypeProfile Temperature = new()
+        {
+            ThresholdDefault = 50,
+            ThresholdStep = 5,
+            YMaxDefault = 100,
+            YMaxStep = 10,
+            IsFixedByDefault = true
         };
 
         // thousands of MHz, the fallback step would need hundreds of clicks
@@ -125,6 +138,7 @@
         {
             return sensorType switch
             {
+                "Temperature" => Temperature,
                 "Energy" => Energy,
                 "TimeSpan" => TimeSpan,
                 "Current" => Current,
