@@ -138,6 +138,9 @@ GPU-Auslastung - die am stärksten ausgelastete GPU-Engine, auf der diese App l�
   <data name="Main_DocumentationItem.Text" xml:space="preserve">
     <value>Dokumentation</value>
   </data>
+  <data name="Main_RestartAppItem.Text" xml:space="preserve">
+    <value>App neu starten</value>
+  </data>
   <data name="Main_ExitAppItem.Text" xml:space="preserve">
     <value>App beenden</value>
   </data>
@@ -1098,6 +1101,9 @@ Wähle in den Windows-Grafikeinstellungen Energiesparmodus für FluentSensors un
   <data name="Start_GpuNotDisplayText.Text" xml:space="preserve">
     <value>Bildschirm über eine andere GPU</value>
     <comment>warning: the app renders on a different graphics processor than the one driving the screen</comment>
+  </data>
+  <data name="Start_RestartAppButton.Content" xml:space="preserve">
+    <value>App neu starten</value>
   </data>
   <data name="Start_GraphicsSettingsLink.Content" xml:space="preserve">
     <value>Windows-Grafikeinstellungen</value>

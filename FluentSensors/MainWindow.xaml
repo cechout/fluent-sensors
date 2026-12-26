@@ -464,7 +464,8 @@
 
                     <MenuFlyoutSeparator />
 
-                    <!--  fully exit app  -->
+                    <!--  restart and fully exit app  -->
+                    <MenuFlyoutItem x:Uid="Main_RestartAppItem" Command="{x:Bind RestartAppCommand}" />
                     <MenuFlyoutItem x:Uid="Main_ExitAppItem" Command="{x:Bind ExitAppCommand}" />
                 </MenuFlyout>
             </tb:TaskbarIcon.ContextFlyout>

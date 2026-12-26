@@ -150,6 +150,9 @@ GPU Usage - the busiest GPU engine this app runs on, like Task Manager</value>
   <data name="Main_DocumentationItem.Text" xml:space="preserve">
     <value>Documentation</value>
   </data>
+  <data name="Main_RestartAppItem.Text" xml:space="preserve">
+    <value>Restart App</value>
+  </data>
   <data name="Main_ExitAppItem.Text" xml:space="preserve">
     <value>Exit App</value>
   </data>
@@ -1211,6 +1214,9 @@ Choose Power saving for FluentSensors in the Windows graphics settings and resta
   <data name="Start_GpuNotDisplayText.Text" xml:space="preserve">
     <value>Display via another GPU</value>
     <comment>warning: the app renders on a different graphics processor than the one driving the screen</comment>
+  </data>
+  <data name="Start_RestartAppButton.Content" xml:space="preserve">
+    <value>Restart app</value>
   </data>
   <data name="Start_GraphicsSettingsLink.Content" xml:space="preserve">
     <value>Windows graphics settings</value>

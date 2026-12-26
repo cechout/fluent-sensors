@@ -138,6 +138,9 @@ Využití GPU - nejvytíženější engine GPU, na kterém tato aplikace běží
   <data name="Main_DocumentationItem.Text" xml:space="preserve">
     <value>Dokumentace</value>
   </data>
+  <data name="Main_RestartAppItem.Text" xml:space="preserve">
+    <value>Restartovat aplikaci</value>
+  </data>
   <data name="Main_ExitAppItem.Text" xml:space="preserve">
     <value>Ukončit aplikaci</value>
   </data>
@@ -1098,6 +1101,9 @@ V nastavení grafiky Windows zvolte pro FluentSensors úsporný režim a aplikac
   <data name="Start_GpuNotDisplayText.Text" xml:space="preserve">
     <value>Displej přes jinou GPU</value>
     <comment>warning: the app renders on a different graphics processor than the one driving the screen</comment>
+  </data>
+  <data name="Start_RestartAppButton.Content" xml:space="preserve">
+    <value>Restartovat aplikaci</value>
   </data>
   <data name="Start_GraphicsSettingsLink.Content" xml:space="preserve">
     <value>Nastavení grafiky Windows</value>
