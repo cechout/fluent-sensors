@@ -1822,6 +1822,24 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
     <value>Prozesse, die gerade Frames zeichnen. Ausgewählte werden aufgenommen, sobald sie laufen.</value>
   </data>
+  <data name="CsvLogger_FpsGamesExpander.Header" xml:space="preserve">
+    <value>Spiele</value>
+  </data>
+  <data name="CsvLogger_FpsGamesExpander.Description" xml:space="preserve">
+    <value>Direkt auf den Bildschirm gezeichnet, meist im Vollbild</value>
+  </data>
+  <data name="CsvLogger_FpsAppsExpander.Header" xml:space="preserve">
+    <value>Apps</value>
+  </data>
+  <data name="CsvLogger_FpsAppsExpander.Description" xml:space="preserve">
+    <value>Fenster, die mit dem Desktop zusammengesetzt werden: Browser, Player, Tools</value>
+  </data>
+  <data name="CsvLogger_FpsProcessColumn.Text" xml:space="preserve">
+    <value>Prozess</value>
+  </data>
+  <data name="CsvLogger_FpsRateColumn.Text" xml:space="preserve">
+    <value>Gerade</value>
+  </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: keine Prozesse</value>
   </data>

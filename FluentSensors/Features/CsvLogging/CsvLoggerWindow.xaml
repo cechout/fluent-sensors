@@ -12,6 +12,70 @@
     mc:Ignorable="d">
 
     <Grid x:Name="RootGrid" Background="{ThemeResource LayerFillColorDefaultBrush}">
+        <Grid.Resources>
+            <!--  the fps picker rows, in the look of the sensors list: a top stroke, the check box beside the name, values right aligned  -->
+            <!--  (the columns of the header and the rows, changed together)  -->
+            <DataTemplate x:Key="FpsColumnHeaderTemplate">
+                <Border Padding="16,12,16,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="90" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  (the left margin aligns the label with the process name, past the check box)  -->
+                        <TextBlock
+                            x:Uid="CsvLogger_FpsProcessColumn"
+                            Grid.Column="0"
+                            Margin="38,0,0,0"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                        <TextBlock
+                            x:Uid="CsvLogger_FpsRateColumn"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{ThemeResource CaptionTextBlockStyle}" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+
+            <DataTemplate x:Key="FpsProcessRowTemplate" x:DataType="local:FpsProcessItem">
+                <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                    <!--  (the check box spans the row, so a click anywhere on it ticks)  -->
+                    <CheckBox
+                        Margin="16,2,16,2"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind ExeName}"
+                        IsChecked="{x:Bind IsSelected, Mode=TwoWay}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="90" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ExeName}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                            <TextBlock
+                                Grid.Column="1"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind RateText, Mode=OneWay}"
+                                TextWrapping="NoWrap"
+                                Typography.NumeralAlignment="Tabular" />
+                        </Grid>
+                    </CheckBox>
+                </Border>
+            </DataTemplate>
+        </Grid.Resources>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -381,47 +445,60 @@
                     </Grid>
 
                     <Button.Flyout>
-                        <Flyout Placement="Bottom">
-                            <StackPanel Width="280" Spacing="8">
-                                <StackPanel Spacing="2">
-                                    <TextBlock x:Uid="CsvLogger_FpsFlyoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                    <TextBlock
-                                        x:Uid="CsvLogger_FpsFlyoutHint"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        TextWrapping="Wrap" />
+                        <!--  (not held inside the window, which is far narrower than the list)  -->
+                        <Flyout Placement="Bottom" ShouldConstrainToRootBounds="False">
+                            <Flyout.FlyoutPresenterStyle>
+                                <Style BasedOn="{StaticResource DefaultFlyoutPresenterStyle}" TargetType="FlyoutPresenter">
+                                    <Setter Property="MaxWidth" Value="600" />
+                                </Style>
+                            </Flyout.FlyoutPresenterStyle>
+
+                            <ScrollViewer
+                                Width="{x:Bind FpsFlyoutWidth}"
+                                MaxHeight="{x:Bind FpsFlyoutMaxHeight}"
+                                HorizontalScrollBarVisibility="Disabled"
+                                VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Margin="0,0,0,4" Spacing="2">
+                                        <TextBlock x:Uid="CsvLogger_FpsFlyoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                        <TextBlock
+                                            x:Uid="CsvLogger_FpsFlyoutHint"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <!--  games: drawn straight to the screen  -->
+                                    <controls:SettingsExpander x:Uid="CsvLogger_FpsGamesExpander" IsExpanded="True">
+                                        <controls:SettingsExpander.HeaderIcon>
+                                            <FontIcon Glyph="&#xE7FC;" />
+                                        </controls:SettingsExpander.HeaderIcon>
+
+                                        <!--  (the items in ItemsHeader, as in HiddenSensorsWindow: an ItemsSource item that is no SettingsCard crashes the toolkit expander)  -->
+                                        <controls:SettingsExpander.ItemsHeader>
+                                            <StackPanel>
+                                                <ContentControl HorizontalContentAlignment="Stretch" ContentTemplate="{StaticResource FpsColumnHeaderTemplate}" />
+                                                <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.FpsGames}" />
+                                            </StackPanel>
+                                        </controls:SettingsExpander.ItemsHeader>
+                                    </controls:SettingsExpander>
+
+                                    <!--  apps: composed with the desktop  -->
+                                    <controls:SettingsExpander x:Uid="CsvLogger_FpsAppsExpander" IsExpanded="True">
+                                        <controls:SettingsExpander.HeaderIcon>
+                                            <FontIcon Glyph="&#xE737;" />
+                                        </controls:SettingsExpander.HeaderIcon>
+
+                                        <!--  (the items in ItemsHeader, as in HiddenSensorsWindow: an ItemsSource item that is no SettingsCard crashes the toolkit expander)  -->
+                                        <controls:SettingsExpander.ItemsHeader>
+                                            <StackPanel>
+                                                <ContentControl HorizontalContentAlignment="Stretch" ContentTemplate="{StaticResource FpsColumnHeaderTemplate}" />
+                                                <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.FpsApps}" />
+                                            </StackPanel>
+                                        </controls:SettingsExpander.ItemsHeader>
+                                    </controls:SettingsExpander>
                                 </StackPanel>
-
-                                <!--  one check box per process: the exe name, its present rate on the right  -->
-                                <ScrollViewer MaxHeight="240">
-                                    <ItemsControl ItemsSource="{x:Bind ViewModel.FpsProcesses}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="local:FpsProcessItem">
-                                                <CheckBox
-                                                    HorizontalAlignment="Stretch"
-                                                    HorizontalContentAlignment="Stretch"
-                                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}">
-                                                    <Grid ColumnSpacing="12">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <TextBlock
-                                                            Grid.Column="0"
-                                                            Text="{x:Bind ExeName}"
-                                                            TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock
-                                                            Grid.Column="1"
-                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                            Text="{x:Bind RateText, Mode=OneWay}" />
-                                                    </Grid>
-                                                </CheckBox>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </StackPanel>
+                            </ScrollViewer>
                         </Flyout>
                     </Button.Flyout>
                 </Button>

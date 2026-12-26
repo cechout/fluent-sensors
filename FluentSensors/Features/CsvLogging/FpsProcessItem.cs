@@ -11,9 +11,14 @@ namespace FluentSensors.Features.CsvLogging
     {
         public string ExeName { get; }
 
-        public FpsProcessItem(string exeName, string rateText, bool isSelected)
+        // drawn straight to the screen (full screen, independent flip), not composed by the desktop window manager;
+        // what makes a game in the picker
+        public bool IsGame { get; }
+
+        public FpsProcessItem(string exeName, bool isGame, string rateText, bool isSelected)
         {
             ExeName = exeName;
+            IsGame = isGame;
             _rateText = rateText;
             _isSelected = isSelected;
         }

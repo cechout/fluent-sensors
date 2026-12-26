@@ -46,6 +46,10 @@ namespace FluentSensors.Features.CsvLogging
         // the status line under the main bar; off
         private const bool ShowStatusLine = false;
 
+        // the fps picker flyout; first cut, it reaches past the narrow window
+        public double FpsFlyoutWidth => 420;
+        public double FpsFlyoutMaxHeight => 520;
+
         // the lower region (readout and save location); view state only
         private bool _isExpanded = true;
 

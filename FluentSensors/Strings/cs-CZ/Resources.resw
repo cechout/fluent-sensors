@@ -1822,6 +1822,24 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
     <value>Procesy, které právě vykreslují snímky. Vybrané se zaznamenají, kdykoli běží.</value>
   </data>
+  <data name="CsvLogger_FpsGamesExpander.Header" xml:space="preserve">
+    <value>Hry</value>
+  </data>
+  <data name="CsvLogger_FpsGamesExpander.Description" xml:space="preserve">
+    <value>Vykreslované přímo na obrazovku, obvykle na celou obrazovku</value>
+  </data>
+  <data name="CsvLogger_FpsAppsExpander.Header" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="CsvLogger_FpsAppsExpander.Description" xml:space="preserve">
+    <value>Okna skládaná s plochou: prohlížeče, přehrávače, nástroje</value>
+  </data>
+  <data name="CsvLogger_FpsProcessColumn.Text" xml:space="preserve">
+    <value>Proces</value>
+  </data>
+  <data name="CsvLogger_FpsRateColumn.Text" xml:space="preserve">
+    <value>Právě</value>
+  </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: žádné procesy</value>
   </data>

@@ -1959,6 +1959,24 @@ Type - its medium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
     <value>Processes that draw frames right now. Picked ones are recorded whenever they run.</value>
   </data>
+  <data name="CsvLogger_FpsGamesExpander.Header" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="CsvLogger_FpsGamesExpander.Description" xml:space="preserve">
+    <value>Drawn straight to the screen, usually full screen</value>
+  </data>
+  <data name="CsvLogger_FpsAppsExpander.Header" xml:space="preserve">
+    <value>Apps</value>
+  </data>
+  <data name="CsvLogger_FpsAppsExpander.Description" xml:space="preserve">
+    <value>Windows composed with the desktop: browsers, players, tools</value>
+  </data>
+  <data name="CsvLogger_FpsProcessColumn.Text" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="CsvLogger_FpsRateColumn.Text" xml:space="preserve">
+    <value>Right now</value>
+  </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: no processes</value>
     <comment>the fps picker button of the csv logger while nothing is picked</comment>

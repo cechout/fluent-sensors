@@ -192,15 +192,17 @@ namespace FluentSensors.Features.CsvLogging
         }
 
         // --- fps ---
-        // the processes of the fps picker, presenting ones by rate, picked ones that are not running after them
-        public ObservableCollection<FpsProcessItem> FpsProcesses { get; } = new();
+        // the processes of the fps picker, split by how they reach the screen; presenting ones by rate, picked ones
+        // that are not running after them
+        public ObservableCollection<FpsProcessItem> FpsGames { get; } = new();
+        public ObservableCollection<FpsProcessItem> FpsApps { get; } = new();
 
         // the picker button: how many processes are picked
         public string FpsSelectionText
         {
             get
             {
-                int count = FpsProcesses.Count(p => p.IsSelected);
+                int count = FpsGames.Concat(FpsApps).Count(p => p.IsSelected);
                 return count == 0 ? AppStrings.Get("CsvLogger_FpsNoProcesses") : AppStrings.Plural("CsvLogger_FpsProcessCount", count);
             }
         }
@@ -312,17 +314,18 @@ namespace FluentSensors.Features.CsvLogging
         // a first cut of the picker to judge its look; the list comes from the PresentMon capture once it is wired
         private void FillSampleFpsProcesses()
         {
-            void Add(string exe, string rate, bool isSelected)
+            void Add(string exe, bool isGame, string rate, bool isSelected)
             {
-                var item = new FpsProcessItem(exe, rate, isSelected);
+                var item = new FpsProcessItem(exe, isGame, rate, isSelected);
                 item.SelectionChanged += (s, e) => OnPropertyChanged(nameof(FpsSelectionText));
-                FpsProcesses.Add(item);
+                (isGame ? FpsGames : FpsApps).Add(item);
             }
 
-            Add("Cyberpunk2077.exe", AppStrings.Format("CsvLogger_FpsRate", 142), true);
-            Add("devenv.exe", AppStrings.Format("CsvLogger_FpsRate", 11), false);
-            Add("chrome.exe", AppStrings.Format("CsvLogger_FpsRate", 6), false);
-            Add("eldenring.exe", AppStrings.Get("CsvLogger_FpsNotRunning"), true);
+            Add("Cyberpunk2077.exe", true, AppStrings.Format("CsvLogger_FpsRate", 142), true);
+            Add("eldenring.exe", true, AppStrings.Get("CsvLogger_FpsNotRunning"), true);
+            Add("vlc.exe", false, AppStrings.Format("CsvLogger_FpsRate", 60), false);
+            Add("devenv.exe", false, AppStrings.Format("CsvLogger_FpsRate", 11), false);
+            Add("chrome.exe", false, AppStrings.Format("CsvLogger_FpsRate", 6), false);
             OnPropertyChanged(nameof(FpsSelectionText));
         }
 
