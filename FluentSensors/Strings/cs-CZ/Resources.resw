@@ -138,6 +138,9 @@ Využití GPU - nejvytíženější engine GPU, na kterém tato aplikace běží
   <data name="Main_DocumentationItem.Text" xml:space="preserve">
     <value>Dokumentace</value>
   </data>
+  <data name="Main_RestartAppItem.Text" xml:space="preserve">
+    <value>Restartovat aplikaci</value>
+  </data>
   <data name="Main_ExitAppItem.Text" xml:space="preserve">
     <value>Ukončit aplikaci</value>
   </data>

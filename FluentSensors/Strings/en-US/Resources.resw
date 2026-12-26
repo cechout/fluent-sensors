@@ -150,6 +150,9 @@ GPU Usage - the busiest GPU engine this app runs on, like Task Manager</value>
   <data name="Main_DocumentationItem.Text" xml:space="preserve">
     <value>Documentation</value>
   </data>
+  <data name="Main_RestartAppItem.Text" xml:space="preserve">
+    <value>Restart App</value>
+  </data>
   <data name="Main_ExitAppItem.Text" xml:space="preserve">
     <value>Exit App</value>
   </data>

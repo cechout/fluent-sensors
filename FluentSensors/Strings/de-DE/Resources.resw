@@ -138,6 +138,9 @@ GPU-Auslastung - die am st√§rksten ausgelastete GPU-Engine, auf der diese App l√
   <data name="Main_DocumentationItem.Text" xml:space="preserve">
     <value>Dokumentation</value>
   </data>
+  <data name="Main_RestartAppItem.Text" xml:space="preserve">
+    <value>App neu starten</value>
+  </data>
   <data name="Main_ExitAppItem.Text" xml:space="preserve">
     <value>App beenden</value>
   </data>

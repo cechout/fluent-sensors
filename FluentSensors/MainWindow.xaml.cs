@@ -108,6 +108,7 @@ namespace FluentSensors
         public XamlUICommand ShowCsvWindowCommand { get; } = new XamlUICommand(); // the csv logger only
         private readonly MenuFlyoutItem[] _widgetTrayItems = new MenuFlyoutItem[WidgetWindow.MaxWidgetWindows]; // each its own widget window only
         public XamlUICommand OpenDocumentationCommand { get; } = new XamlUICommand(); // the project page in the browser
+        public XamlUICommand RestartAppCommand { get; } = new XamlUICommand();
         public XamlUICommand ExitAppCommand { get; } = new XamlUICommand();
         public XamlUICommand TrayLeftClickCommand { get; } = new XamlUICommand(); // single click; open readouts
         public XamlUICommand TrayDoubleClickCommand { get; } = new XamlUICommand(); // double click; main window
@@ -255,6 +256,7 @@ namespace FluentSensors
                 CsvLoggerWindow.RestoreIfOpen();
             };
             TrayDoubleClickCommand.ExecuteRequested += (s, e) => OpenDashboard();
+            RestartAppCommand.ExecuteRequested += (s, e) => RestartApp(); // tray menu "Restart"
             ExitAppCommand.ExecuteRequested += (s, e) => QuitAppNow(); // tray menu "Exit"
 
 
@@ -1002,6 +1004,22 @@ namespace FluentSensors
             SaveWindowState();
             PersistenceService.Instance.FlushAll();
             Process.GetCurrentProcess().Kill();
+        }
+
+        // a fresh process of our own exe, same channel and elevation, so no UAC prompt; it kills every older instance
+        // on start (see App.KillOtherInstances), this one ends right away all the same
+        // - by hand (tray, start page): the window state is saved like on a tray Exit
+        // - after a settings reset or import: ForceExit, so the window state on disk is not overwritten
+        public void RestartApp(bool saveWindowState = true)
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = Environment.ProcessPath,
+                UseShellExecute = true
+            });
+
+            if (saveWindowState) QuitAppNow();
+            else ForceExit();
         }
 
         // controlled tear-down for paths that bypass the normal closing (a settings reset or import restart)
