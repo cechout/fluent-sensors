@@ -46,10 +46,6 @@ namespace FluentSensors.Features.CsvLogging
         // the status line under the main bar; off
         private const bool ShowStatusLine = false;
 
-        // the fps picker flyout; first cut, it reaches past the narrow window
-        public double FpsFlyoutWidth => 420;
-        public double FpsFlyoutMaxHeight => 520;
-
         // the lower region (readout and save location); view state only
         private bool _isExpanded = true;
 
@@ -438,6 +434,14 @@ namespace FluentSensors.Features.CsvLogging
                 });
             }
             catch { /* no handler registered for the path, nothing to do about that from here */ }
+        }
+
+        // one instance for the session, hidden on close (see FpsProcessesWindow)
+        private void PickFpsProcesses_Click(object sender, RoutedEventArgs e)
+        {
+            var window = FpsProcessesWindow.CurrentInstance
+                ?? new FpsProcessesWindow(ViewModel, WinRT.Interop.WindowNative.GetWindowHandle(this));
+            window.ShowAndActivate();
         }
 
         private void PickLogFolder_Click(object sender, RoutedEventArgs e)

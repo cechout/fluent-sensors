@@ -1953,29 +1953,29 @@ Type - its medium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pauses</value>
   </data>
-  <data name="CsvLogger_FpsFlyoutTitle.Text" xml:space="preserve">
-    <value>FPS in the recording</value>
+  <data name="FpsProcesses_TitleText.Text" xml:space="preserve">
+    <value>FPS Processes</value>
   </data>
-  <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
-    <value>Processes that draw frames right now. Picked ones are recorded whenever they run.</value>
-  </data>
-  <data name="CsvLogger_FpsGamesExpander.Header" xml:space="preserve">
-    <value>Games</value>
-  </data>
-  <data name="CsvLogger_FpsGamesExpander.Description" xml:space="preserve">
-    <value>Drawn straight to the screen, usually full screen</value>
-  </data>
-  <data name="CsvLogger_FpsAppsExpander.Header" xml:space="preserve">
-    <value>Apps</value>
-  </data>
-  <data name="CsvLogger_FpsAppsExpander.Description" xml:space="preserve">
-    <value>Windows composed with the desktop: browsers, players, tools</value>
-  </data>
-  <data name="CsvLogger_FpsProcessColumn.Text" xml:space="preserve">
+  <data name="FpsProcesses_ProcessColumn" xml:space="preserve">
     <value>Process</value>
   </data>
-  <data name="CsvLogger_FpsRateColumn.Text" xml:space="preserve">
-    <value>Right now</value>
+  <data name="FpsProcesses_RateColumn" xml:space="preserve">
+    <value>FPS</value>
+  </data>
+  <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="FpsProcesses_GamesExpander.Header" xml:space="preserve">
+    <value>Games</value>
+  </data>
+  <data name="FpsProcesses_GamesExpander.Description" xml:space="preserve">
+    <value>Drawn straight to the screen, usually full screen</value>
+  </data>
+  <data name="FpsProcesses_AppsExpander.Header" xml:space="preserve">
+    <value>Apps</value>
+  </data>
+  <data name="FpsProcesses_AppsExpander.Description" xml:space="preserve">
+    <value>Windows composed with the desktop: browsers, players, tools</value>
   </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: no processes</value>
@@ -1992,14 +1992,6 @@ Type - its medium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
     <value>FPS: {0} processes</value>
     <comment>the fps picker button; {0} the number of picked processes; count form for everything else</comment>
-  </data>
-  <data name="CsvLogger_FpsRate" xml:space="preserve">
-    <value>{0} fps</value>
-    <comment>the present rate of a process right now; {0} the frames per second</comment>
-  </data>
-  <data name="CsvLogger_FpsNotRunning" xml:space="preserve">
-    <value>not running</value>
-    <comment>a picked process that is not running right now</comment>
   </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Open in File Explorer</value>

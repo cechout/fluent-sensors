@@ -14,6 +14,9 @@ namespace FluentSensors.Controls.SensorRow
         public SensorRowHeaderControl()
         {
             this.InitializeComponent();
+
+            // after the x:Bind labels are set, which would overwrite an earlier override
+            this.Loaded += (s, e) => ApplyHeaderTexts();
         }
 
 
@@ -39,7 +42,47 @@ namespace FluentSensors.Controls.SensorRow
         }
 
 
+        // the name and unit labels of a list that holds no sensors (the fps processes window); the sensor terms
+        // when not set
+        public static readonly DependencyProperty NameHeaderTextProperty =
+            DependencyProperty.Register(
+                nameof(NameHeaderText),
+                typeof(string),
+                typeof(SensorRowHeaderControl),
+                new PropertyMetadata(null, OnHeaderTextChanged));
+
+        public string NameHeaderText
+        {
+            get => (string)GetValue(NameHeaderTextProperty);
+            set => SetValue(NameHeaderTextProperty, value);
+        }
+
+        public static readonly DependencyProperty UnitHeaderTextProperty =
+            DependencyProperty.Register(
+                nameof(UnitHeaderText),
+                typeof(string),
+                typeof(SensorRowHeaderControl),
+                new PropertyMetadata(null, OnHeaderTextChanged));
+
+        public string UnitHeaderText
+        {
+            get => (string)GetValue(UnitHeaderTextProperty);
+            set => SetValue(UnitHeaderTextProperty, value);
+        }
+
+        private static void OnHeaderTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is SensorRowHeaderControl header) header.ApplyHeaderTexts();
+        }
+
+
         // === private helpers ===
+
+        private void ApplyHeaderTexts()
+        {
+            if (NameHeaderText != null) NameLabel.Text = NameHeaderText;
+            if (UnitHeaderText != null) UnitLabel.Text = UnitHeaderText;
+        }
 
         // the name-only collapse of SensorRowControl.UpdateDisplayState, label for column
         private void UpdateColumns()

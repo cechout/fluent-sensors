@@ -1816,29 +1816,29 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pauzy</value>
   </data>
-  <data name="CsvLogger_FpsFlyoutTitle.Text" xml:space="preserve">
-    <value>FPS v záznamu</value>
+  <data name="FpsProcesses_TitleText.Text" xml:space="preserve">
+    <value>Procesy pro FPS</value>
   </data>
-  <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
-    <value>Procesy, které právě vykreslují snímky. Vybrané se zaznamenají, kdykoli běží.</value>
-  </data>
-  <data name="CsvLogger_FpsGamesExpander.Header" xml:space="preserve">
-    <value>Hry</value>
-  </data>
-  <data name="CsvLogger_FpsGamesExpander.Description" xml:space="preserve">
-    <value>Vykreslované přímo na obrazovku, obvykle na celou obrazovku</value>
-  </data>
-  <data name="CsvLogger_FpsAppsExpander.Header" xml:space="preserve">
-    <value>Aplikace</value>
-  </data>
-  <data name="CsvLogger_FpsAppsExpander.Description" xml:space="preserve">
-    <value>Okna skládaná s plochou: prohlížeče, přehrávače, nástroje</value>
-  </data>
-  <data name="CsvLogger_FpsProcessColumn.Text" xml:space="preserve">
+  <data name="FpsProcesses_ProcessColumn" xml:space="preserve">
     <value>Proces</value>
   </data>
-  <data name="CsvLogger_FpsRateColumn.Text" xml:space="preserve">
-    <value>Právě</value>
+  <data name="FpsProcesses_RateColumn" xml:space="preserve">
+    <value>FPS</value>
+  </data>
+  <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
+    <value>Hotovo</value>
+  </data>
+  <data name="FpsProcesses_GamesExpander.Header" xml:space="preserve">
+    <value>Hry</value>
+  </data>
+  <data name="FpsProcesses_GamesExpander.Description" xml:space="preserve">
+    <value>Vykreslované přímo na obrazovku, obvykle na celou obrazovku</value>
+  </data>
+  <data name="FpsProcesses_AppsExpander.Header" xml:space="preserve">
+    <value>Aplikace</value>
+  </data>
+  <data name="FpsProcesses_AppsExpander.Description" xml:space="preserve">
+    <value>Okna skládaná s plochou: prohlížeče, přehrávače, nástroje</value>
   </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: žádné procesy</value>
@@ -1851,12 +1851,6 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   </data>
   <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
     <value>FPS: {0} procesů</value>
-  </data>
-  <data name="CsvLogger_FpsRate" xml:space="preserve">
-    <value>{0} fps</value>
-  </data>
-  <data name="CsvLogger_FpsNotRunning" xml:space="preserve">
-    <value>neběží</value>
   </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Otevřít v Průzkumníkovi</value>

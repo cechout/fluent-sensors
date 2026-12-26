@@ -192,8 +192,8 @@ namespace FluentSensors.Features.CsvLogging
         }
 
         // --- fps ---
-        // the processes of the fps picker, split by how they reach the screen; presenting ones by rate, picked ones
-        // that are not running after them
+        // the processes of the fps processes window, split by how they reach the screen; presenting ones by rate,
+        // picked ones that are not running after them
         public ObservableCollection<FpsProcessItem> FpsGames { get; } = new();
         public ObservableCollection<FpsProcessItem> FpsApps { get; } = new();
 
@@ -311,21 +311,21 @@ namespace FluentSensors.Features.CsvLogging
         // === private helpers ===
 
         // --- revisit: sample processes ---
-        // a first cut of the picker to judge its look; the list comes from the PresentMon capture once it is wired
+        // a first cut of the window to judge its look; the list comes from the PresentMon capture once it is wired
         private void FillSampleFpsProcesses()
         {
-            void Add(string exe, bool isGame, string rate, bool isSelected)
+            void Add(string exe, bool isGame, double? rate, bool isSelected)
             {
                 var item = new FpsProcessItem(exe, isGame, rate, isSelected);
                 item.SelectionChanged += (s, e) => OnPropertyChanged(nameof(FpsSelectionText));
                 (isGame ? FpsGames : FpsApps).Add(item);
             }
 
-            Add("Cyberpunk2077.exe", true, AppStrings.Format("CsvLogger_FpsRate", 142), true);
-            Add("eldenring.exe", true, AppStrings.Get("CsvLogger_FpsNotRunning"), true);
-            Add("vlc.exe", false, AppStrings.Format("CsvLogger_FpsRate", 60), false);
-            Add("devenv.exe", false, AppStrings.Format("CsvLogger_FpsRate", 11), false);
-            Add("chrome.exe", false, AppStrings.Format("CsvLogger_FpsRate", 6), false);
+            Add("Cyberpunk2077.exe", true, 142, true);
+            Add("eldenring.exe", true, null, true);
+            Add("vlc.exe", false, 60, false);
+            Add("devenv.exe", false, 11, false);
+            Add("chrome.exe", false, 6, false);
             OnPropertyChanged(nameof(FpsSelectionText));
         }
 

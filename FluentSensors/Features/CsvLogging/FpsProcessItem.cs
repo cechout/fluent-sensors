@@ -1,58 +1,50 @@
 using System;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
+
+using FluentSensors.Controls.SensorRow;
 
 
 namespace FluentSensors.Features.CsvLogging
 {
-    // one process in the fps picker of the csv logger: a process that presents frames, or one picked earlier that
-    // is not running; picked by exe name, so a restarted game stays picked
-    public class FpsProcessItem : INotifyPropertyChanged
+    // one process in the fps processes window: a process that presents frames, or one picked earlier that is not
+    // running; picked by exe name, so a restarted game stays picked
+    public class FpsProcessItem
     {
         public string ExeName { get; }
 
         // drawn straight to the screen (full screen, independent flip), not composed by the desktop window manager;
-        // what makes a game in the picker
+        // what makes a game in the window
         public bool IsGame { get; }
 
-        public FpsProcessItem(string exeName, bool isGame, string rateText, bool isSelected)
+        // the row in the look of the sensors list: the exe name, the rate in the unit column
+        public SensorRowViewModel Row { get; }
+
+        public FpsProcessItem(string exeName, bool isGame, double? rate, bool isSelected)
         {
             ExeName = exeName;
             IsGame = isGame;
-            _rateText = rateText;
-            _isSelected = isSelected;
+
+            Row = new SensorRowViewModel(exeName) { IsSelected = isSelected };
+            Row.PropertyChanged += Row_PropertyChanged;
+            SetRate(rate);
         }
 
-        private bool _isSelected;
-        public bool IsSelected
-        {
-            get => _isSelected;
-            set
-            {
-                if (_isSelected == value) return;
-                _isSelected = value;
-                OnPropertyChanged();
-                SelectionChanged?.Invoke(this, EventArgs.Empty);
-            }
-        }
+        public bool IsSelected => Row.IsSelected;
 
-        // the present rate right now, or the not running text
-        private string _rateText;
-        public string RateText
+        // the present rate right now, whole frames per second; a dash while the process is not running
+        public void SetRate(double? rate)
         {
-            get => _rateText;
-            set
-            {
-                if (_rateText == value) return;
-                _rateText = value;
-                OnPropertyChanged();
-            }
+            Row.SetUnitText(rate.HasValue ? Math.Round(rate.Value).ToString("0") : "-");
         }
 
         public event EventHandler SelectionChanged;
-        public event PropertyChangedEventHandler PropertyChanged;
 
-        private void OnPropertyChanged([CallerMemberName] string name = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        private void Row_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SensorRowViewModel.IsSelected))
+            {
+                SelectionChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
     }
 }
