@@ -1102,6 +1102,9 @@ Wähle in den Windows-Grafikeinstellungen Energiesparmodus für FluentSensors un
     <value>Bildschirm über eine andere GPU</value>
     <comment>warning: the app renders on a different graphics processor than the one driving the screen</comment>
   </data>
+  <data name="Start_RestartAppButton.Content" xml:space="preserve">
+    <value>App neu starten</value>
+  </data>
   <data name="Start_GraphicsSettingsLink.Content" xml:space="preserve">
     <value>Windows-Grafikeinstellungen</value>
   </data>

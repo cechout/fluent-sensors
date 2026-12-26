@@ -523,6 +523,13 @@
                                         Typography.NumeralAlignment="Tabular" />
                                 </StackPanel>
                             </controls:WrapPanel>
+
+                            <!--  restart, for a long running app whose memory crept up  -->
+                            <!--  (the top margin makes the gap to the values the 8 of the wrapped rows)  -->
+                            <Button
+                                x:Uid="Start_RestartAppButton"
+                                Margin="0,2,0,0"
+                                Click="RestartAppButton_Click" />
                         </StackPanel>
                     </Border>
 

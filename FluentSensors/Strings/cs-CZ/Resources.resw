@@ -1102,6 +1102,9 @@ V nastavení grafiky Windows zvolte pro FluentSensors úsporný režim a aplikac
     <value>Displej přes jinou GPU</value>
     <comment>warning: the app renders on a different graphics processor than the one driving the screen</comment>
   </data>
+  <data name="Start_RestartAppButton.Content" xml:space="preserve">
+    <value>Restartovat aplikaci</value>
+  </data>
   <data name="Start_GraphicsSettingsLink.Content" xml:space="preserve">
     <value>Nastavení grafiky Windows</value>
   </data>
