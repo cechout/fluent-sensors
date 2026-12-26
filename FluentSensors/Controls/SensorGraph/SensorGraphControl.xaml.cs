@@ -46,7 +46,7 @@ namespace FluentSensors.Controls.SensorGraph
         private const double LevelBarInset = 3; // from the top or bottom card edge, and the ends of a bar beside stacked text
         private const double LevelBarSideInset = 3; // a bar across the card, from its sides
         private const double LevelBarStackedSideGap = 2; // a bar beside stacked text, further in from the side than LevelBarInset
-        private const double LevelBarTextGap = 4; // between stacked text and the bar beside it
+        private const double LevelBarTextGap = 6; // between stacked text and the bar beside it
         internal const double LevelBarCenterGap = 6; // between centered text and the bar below it
         internal const double LevelBarFootInset = 3; // a bar alone at the foot (the side taskbar slot), from the foot
         private const byte LevelBarTrackAlpha = 70;
@@ -677,12 +677,12 @@ namespace FluentSensors.Controls.SensorGraph
                 _ => new Thickness(4, 1, 4, 0)
             };
 
-            // stacked text on a compact card keeps clear of the bar on its free side
+            // stacked text on a compact card moves in by the bar on its own side
             if (IsCompact && layout.IsStacked)
             {
                 double barRoom = LevelBarInset + LevelBarStackedSideGap + LevelBarThickness + LevelBarTextGap;
-                if (layout.IsRightAligned) margin.Left = barRoom;
-                else margin.Right = barRoom;
+                if (layout.IsRightAligned) margin.Right = barRoom;
+                else margin.Left = barRoom;
             }
 
             // one centered row on a compact card moves up by the bar below it, so both center together
@@ -721,7 +721,7 @@ namespace FluentSensors.Controls.SensorGraph
         }
 
         // the level bar of a compact card:
-        // - stacked text: top to bottom on the side the text leaves free
+        // - stacked text: top to bottom on the side the text is aligned to, outside the text
         // - one row: across the card at the edge the text leaves free
         // - one centered row: below it, LevelBarCenterGap apart, both centered together
         // - no label (the side taskbar slot draws its own text): across the foot, or below the centered slot text
@@ -737,7 +737,7 @@ namespace FluentSensors.Controls.SensorGraph
                 double side = LevelBarInset + LevelBarStackedSideGap;
                 LevelBar.Width = LevelBarThickness;
                 LevelBar.Height = double.NaN;
-                LevelBar.HorizontalAlignment = layout.IsRightAligned ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+                LevelBar.HorizontalAlignment = layout.IsRightAligned ? HorizontalAlignment.Right : HorizontalAlignment.Left;
                 LevelBar.VerticalAlignment = VerticalAlignment.Stretch;
                 LevelBar.Margin = new Thickness(side, LevelBarInset, side, LevelBarInset);
             }
