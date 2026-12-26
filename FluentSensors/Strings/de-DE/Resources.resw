@@ -1828,17 +1828,17 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
     <value>Fertig</value>
   </data>
-  <data name="FpsProcesses_GamesExpander.Header" xml:space="preserve">
-    <value>Spiele</value>
+  <data name="FpsProcesses_ListedOrTearingExpander.Header" xml:space="preserve">
+    <value>Windows-Spieleliste oder Tearing</value>
   </data>
-  <data name="FpsProcesses_GamesExpander.Description" xml:space="preserve">
-    <value>Direkt auf den Bildschirm gezeichnet, meist im Vollbild</value>
+  <data name="FpsProcesses_ListedOrTearingExpander.Description" xml:space="preserve">
+    <value>In der Spieleliste von Windows (Game Bar) oder mit erlaubtem Tearing gezeichnet</value>
   </data>
-  <data name="FpsProcesses_AppsExpander.Header" xml:space="preserve">
-    <value>Apps</value>
+  <data name="FpsProcesses_OtherExpander.Header" xml:space="preserve">
+    <value>Andere Prozesse</value>
   </data>
-  <data name="FpsProcesses_AppsExpander.Description" xml:space="preserve">
-    <value>Fenster, die mit dem Desktop zusammengesetzt werden: Browser, Player, Tools</value>
+  <data name="FpsProcesses_OtherExpander.Description" xml:space="preserve">
+    <value>Nicht in der Spieleliste von Windows, ohne Tearing gezeichnet</value>
   </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: keine Prozesse</value>

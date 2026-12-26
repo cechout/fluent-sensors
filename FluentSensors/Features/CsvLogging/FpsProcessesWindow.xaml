@@ -66,7 +66,7 @@
         </Border>
 
 
-        <!--  content: games and apps, laid out like the hardware groups of HiddenSensorsWindow  -->
+        <!--  content: the two groups, laid out like the hardware groups of HiddenSensorsWindow  -->
         <ScrollViewer
             Grid.Row="2"
             Padding="16,0,16,0"
@@ -75,9 +75,9 @@
 
             <StackPanel Margin="0,0,0,16" XYFocusKeyboardNavigation="Enabled">
 
-                <!--  games: drawn straight to the screen  -->
+                <!--  in the Windows game list, or tearing allowed  -->
                 <controls:SettingsExpander
-                    x:Uid="FpsProcesses_GamesExpander"
+                    x:Uid="FpsProcesses_ListedOrTearingExpander"
                     Margin="0,16,0,0"
                     fhUi:FocusGroup.IsEnabled="True"
                     IsExpanded="True">
@@ -99,14 +99,14 @@
                                     NameHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_ProcessColumn')}"
                                     UnitHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_RateColumn')}" />
                             </Border>
-                            <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.FpsGames}" />
+                            <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.ListedOrTearingProcesses}" />
                         </StackPanel>
                     </controls:SettingsExpander.ItemsHeader>
                 </controls:SettingsExpander>
 
-                <!--  apps: composed with the desktop  -->
+                <!--  every other process that presents  -->
                 <controls:SettingsExpander
-                    x:Uid="FpsProcesses_AppsExpander"
+                    x:Uid="FpsProcesses_OtherExpander"
                     Margin="0,16,0,0"
                     fhUi:FocusGroup.IsEnabled="True"
                     IsExpanded="True">
@@ -127,7 +127,7 @@
                                     NameHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_ProcessColumn')}"
                                     UnitHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_RateColumn')}" />
                             </Border>
-                            <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.FpsApps}" />
+                            <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.OtherProcesses}" />
                         </StackPanel>
                     </controls:SettingsExpander.ItemsHeader>
                 </controls:SettingsExpander>

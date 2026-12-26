@@ -11,7 +11,7 @@ using FluentSensors.Persistence.Services;
 namespace FluentSensors.Features.CsvLogging
 {
     // the list of FpsProcessesWindow:
-    // the processes that present frames right now and the picked ones, split into games and apps; the picks live in
+    // the processes that present frames right now and the picked ones, split into the Windows game list or tearing, and the rest; the picks live in
     // the settings, so they outlast the window and the session
     //
     // one instance for the app, on the UI thread, since the logger window that opens it can be rebuilt
@@ -49,8 +49,8 @@ namespace FluentSensors.Features.CsvLogging
         // === bindable state ===
 
         // presenting ones by rate when the window opens, new ones below them, picked ones that are not running last
-        public ObservableCollection<FpsProcessItem> FpsGames { get; } = new();
-        public ObservableCollection<FpsProcessItem> FpsApps { get; } = new();
+        public ObservableCollection<FpsProcessItem> ListedOrTearingProcesses { get; } = new();
+        public ObservableCollection<FpsProcessItem> OtherProcesses { get; } = new();
 
         // a pick changed; the logger updates its bar
         public event Action SelectionChanged;
@@ -58,7 +58,7 @@ namespace FluentSensors.Features.CsvLogging
 
         // === public api ===
 
-        public static int PickedCount => SettingsService.Instance.CsvFpsGames.Count + SettingsService.Instance.CsvFpsApps.Count;
+        public static int PickedCount => SettingsService.Instance.CsvFpsListedOrTearing.Count + SettingsService.Instance.CsvFpsOther.Count;
 
         // the window shows; the capture starts, the list fills as frames arrive
         public void Open()
@@ -87,20 +87,20 @@ namespace FluentSensors.Features.CsvLogging
 
         private void Rebuild()
         {
-            foreach (var item in FpsGames.Concat(FpsApps)) Detach(item);
-            FpsGames.Clear();
-            FpsApps.Clear();
+            foreach (var item in ListedOrTearingProcesses.Concat(OtherProcesses)) Detach(item);
+            ListedOrTearingProcesses.Clear();
+            OtherProcesses.Clear();
             _lastSeen.Clear();
 
             long now = Stopwatch.GetTimestamp();
             foreach (var process in FpsCaptureService.Instance.GetLiveProcesses().OrderByDescending(p => p.Fps))
             {
-                Add(process.ExeName, process.IsGame, process.Fps, IsPicked(process.ExeName));
+                Add(process.ExeName, process.IsListedOrTearing, process.Fps, IsPicked(process.ExeName));
                 _lastSeen[process.ExeName] = now;
             }
 
-            foreach (string exeName in SettingsService.Instance.CsvFpsGames) AddIfMissing(exeName, isGame: true);
-            foreach (string exeName in SettingsService.Instance.CsvFpsApps) AddIfMissing(exeName, isGame: false);
+            foreach (string exeName in SettingsService.Instance.CsvFpsListedOrTearing) AddIfMissing(exeName, isListedOrTearing: true);
+            foreach (string exeName in SettingsService.Instance.CsvFpsOther) AddIfMissing(exeName, isListedOrTearing: false);
         }
 
         // new rates; new processes join their group at the end, so the rows under the pointer never move
@@ -115,10 +115,10 @@ namespace FluentSensors.Features.CsvLogging
 
                 var item = Find(process.ExeName);
                 if (item != null) item.SetRate(process.Fps);
-                else Add(process.ExeName, process.IsGame, process.Fps, IsPicked(process.ExeName));
+                else Add(process.ExeName, process.IsListedOrTearing, process.Fps, IsPicked(process.ExeName));
             }
 
-            foreach (var item in FpsGames.Concat(FpsApps).ToList())
+            foreach (var item in ListedOrTearingProcesses.Concat(OtherProcesses).ToList())
             {
                 if (live.ContainsKey(item.ExeName)) continue;
 
@@ -129,22 +129,22 @@ namespace FluentSensors.Features.CsvLogging
                 if (isGone && !item.IsSelected)
                 {
                     Detach(item);
-                    (item.IsGame ? FpsGames : FpsApps).Remove(item);
+                    (item.IsListedOrTearing ? ListedOrTearingProcesses : OtherProcesses).Remove(item);
                     _lastSeen.Remove(item.ExeName);
                 }
             }
         }
 
-        private void AddIfMissing(string exeName, bool isGame)
+        private void AddIfMissing(string exeName, bool isListedOrTearing)
         {
-            if (Find(exeName) == null) Add(exeName, isGame, null, isSelected: true);
+            if (Find(exeName) == null) Add(exeName, isListedOrTearing, null, isSelected: true);
         }
 
-        private void Add(string exeName, bool isGame, double? rate, bool isSelected)
+        private void Add(string exeName, bool isListedOrTearing, double? rate, bool isSelected)
         {
-            var item = new FpsProcessItem(exeName, isGame, rate, isSelected);
+            var item = new FpsProcessItem(exeName, isListedOrTearing, rate, isSelected);
             item.SelectionChanged += Item_SelectionChanged;
-            (isGame ? FpsGames : FpsApps).Add(item);
+            (isListedOrTearing ? ListedOrTearingProcesses : OtherProcesses).Add(item);
         }
 
         private static void Detach(FpsProcessItem item)
@@ -154,18 +154,18 @@ namespace FluentSensors.Features.CsvLogging
         }
 
         private FpsProcessItem Find(string exeName) =>
-            FpsGames.Concat(FpsApps).FirstOrDefault(i => string.Equals(i.ExeName, exeName, StringComparison.OrdinalIgnoreCase));
+            ListedOrTearingProcesses.Concat(OtherProcesses).FirstOrDefault(i => string.Equals(i.ExeName, exeName, StringComparison.OrdinalIgnoreCase));
 
         private static bool IsPicked(string exeName) =>
-            SettingsService.Instance.CsvFpsGames.Concat(SettingsService.Instance.CsvFpsApps)
+            SettingsService.Instance.CsvFpsListedOrTearing.Concat(SettingsService.Instance.CsvFpsOther)
                 .Contains(exeName, StringComparer.OrdinalIgnoreCase);
 
         // the picks as listed, each in the group it is shown in
         private static void Item_SelectionChanged(object sender, EventArgs e)
         {
             var picker = Instance;
-            SettingsService.Instance.CsvFpsGames = picker.FpsGames.Where(i => i.IsSelected).Select(i => i.ExeName).ToList();
-            SettingsService.Instance.CsvFpsApps = picker.FpsApps.Where(i => i.IsSelected).Select(i => i.ExeName).ToList();
+            SettingsService.Instance.CsvFpsListedOrTearing = picker.ListedOrTearingProcesses.Where(i => i.IsSelected).Select(i => i.ExeName).ToList();
+            SettingsService.Instance.CsvFpsOther = picker.OtherProcesses.Where(i => i.IsSelected).Select(i => i.ExeName).ToList();
 
             picker.SelectionChanged?.Invoke();
         }

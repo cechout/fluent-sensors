@@ -1828,17 +1828,17 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
     <value>Hotovo</value>
   </data>
-  <data name="FpsProcesses_GamesExpander.Header" xml:space="preserve">
-    <value>Hry</value>
+  <data name="FpsProcesses_ListedOrTearingExpander.Header" xml:space="preserve">
+    <value>Seznam her Windows nebo tearing</value>
   </data>
-  <data name="FpsProcesses_GamesExpander.Description" xml:space="preserve">
-    <value>Vykreslované přímo na obrazovku, obvykle na celou obrazovku</value>
+  <data name="FpsProcesses_ListedOrTearingExpander.Description" xml:space="preserve">
+    <value>V seznamu her Windows (Game Bar), nebo vykreslují s povoleným tearingem</value>
   </data>
-  <data name="FpsProcesses_AppsExpander.Header" xml:space="preserve">
-    <value>Aplikace</value>
+  <data name="FpsProcesses_OtherExpander.Header" xml:space="preserve">
+    <value>Ostatní procesy</value>
   </data>
-  <data name="FpsProcesses_AppsExpander.Description" xml:space="preserve">
-    <value>Okna skládaná s plochou: prohlížeče, přehrávače, nástroje</value>
+  <data name="FpsProcesses_OtherExpander.Description" xml:space="preserve">
+    <value>Nejsou v seznamu her Windows, vykreslují bez tearingu</value>
   </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: žádné procesy</value>

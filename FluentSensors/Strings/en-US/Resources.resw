@@ -1965,17 +1965,17 @@ Type - its medium (Wi-Fi, Ethernet, ...)</value>
   <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
     <value>Done</value>
   </data>
-  <data name="FpsProcesses_GamesExpander.Header" xml:space="preserve">
-    <value>Games</value>
+  <data name="FpsProcesses_ListedOrTearingExpander.Header" xml:space="preserve">
+    <value>Windows game list or tearing</value>
   </data>
-  <data name="FpsProcesses_GamesExpander.Description" xml:space="preserve">
-    <value>Drawn straight to the screen, usually full screen</value>
+  <data name="FpsProcesses_ListedOrTearingExpander.Description" xml:space="preserve">
+    <value>In the Windows game list (Game Bar), or presenting with tearing allowed</value>
   </data>
-  <data name="FpsProcesses_AppsExpander.Header" xml:space="preserve">
-    <value>Apps</value>
+  <data name="FpsProcesses_OtherExpander.Header" xml:space="preserve">
+    <value>Other processes</value>
   </data>
-  <data name="FpsProcesses_AppsExpander.Description" xml:space="preserve">
-    <value>Windows composed with the desktop: browsers, players, tools</value>
+  <data name="FpsProcesses_OtherExpander.Description" xml:space="preserve">
+    <value>Not in the Windows game list, presenting without tearing</value>
   </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: no processes</value>

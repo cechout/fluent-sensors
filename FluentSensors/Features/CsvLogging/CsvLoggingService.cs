@@ -171,7 +171,7 @@ namespace FluentSensors.Features.CsvLogging
         // asks nothing, the folder is picked up front and the timestamp name never overwrites an earlier recording
         public bool Start()
         {
-            var fpsProcesses = SettingsService.Instance.CsvFpsGames.Concat(SettingsService.Instance.CsvFpsApps).ToArray();
+            var fpsProcesses = SettingsService.Instance.CsvFpsListedOrTearing.Concat(SettingsService.Instance.CsvFpsOther).ToArray();
             if (IsRunning || (_sensors.Count == 0 && fpsProcesses.Length == 0)) return false;
 
             var rowFormat = CsvRowFormat.Resolve();

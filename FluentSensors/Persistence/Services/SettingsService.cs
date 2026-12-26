@@ -1694,30 +1694,30 @@ namespace FluentSensors.Persistence.Services
 
         // the processes whose frame rate a recording measures, by exe name, split as the fps processes window lists
         // them; read at the start of a recording, no change event
-        private List<string> _csvFpsGames = new();
-        public IReadOnlyList<string> CsvFpsGames
+        private List<string> _csvFpsListedOrTearing = new();
+        public IReadOnlyList<string> CsvFpsListedOrTearing
         {
-            get => _csvFpsGames;
+            get => _csvFpsListedOrTearing;
             set
             {
                 var next = value.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                if (_csvFpsGames.SequenceEqual(next)) return;
+                if (_csvFpsListedOrTearing.SequenceEqual(next)) return;
 
-                _csvFpsGames = next;
+                _csvFpsListedOrTearing = next;
                 SaveDebounced();
             }
         }
 
-        private List<string> _csvFpsApps = new();
-        public IReadOnlyList<string> CsvFpsApps
+        private List<string> _csvFpsOther = new();
+        public IReadOnlyList<string> CsvFpsOther
         {
-            get => _csvFpsApps;
+            get => _csvFpsOther;
             set
             {
                 var next = value.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                if (_csvFpsApps.SequenceEqual(next)) return;
+                if (_csvFpsOther.SequenceEqual(next)) return;
 
-                _csvFpsApps = next;
+                _csvFpsOther = next;
                 SaveDebounced();
             }
         }
@@ -1867,8 +1867,8 @@ namespace FluentSensors.Persistence.Services
             _csvDecimalPlaces = data.CsvDecimalPlaces;
             _csvIncludeUnits = data.CsvIncludeUnits;
             _csvPauseSeam = data.CsvPauseSeam;
-            _csvFpsGames = data.CsvFpsGames?.ToList() ?? new();
-            _csvFpsApps = data.CsvFpsApps?.ToList() ?? new();
+            _csvFpsListedOrTearing = data.CsvFpsListedOrTearing?.ToList() ?? new();
+            _csvFpsOther = data.CsvFpsOther?.ToList() ?? new();
             _csvBackgroundMaterial = data.CsvBackgroundMaterial ?? _backgroundMaterial;
             _csvTintOpacity = data.CsvTintOpacity ?? _tintOpacity;
             _csvLuminosityOpacity = data.CsvLuminosityOpacity ?? _luminosityOpacity;
@@ -1972,8 +1972,8 @@ namespace FluentSensors.Persistence.Services
                 CsvDecimalPlaces = _csvDecimalPlaces,
                 CsvIncludeUnits = _csvIncludeUnits,
                 CsvPauseSeam = _csvPauseSeam,
-                CsvFpsGames = _csvFpsGames.ToList(),
-                CsvFpsApps = _csvFpsApps.ToList(),
+                CsvFpsListedOrTearing = _csvFpsListedOrTearing.ToList(),
+                CsvFpsOther = _csvFpsOther.ToList(),
                 CsvBackgroundMaterial = _csvBackgroundMaterial,
                 CsvTintOpacity = _csvTintOpacity,
                 CsvLuminosityOpacity = _csvLuminosityOpacity,

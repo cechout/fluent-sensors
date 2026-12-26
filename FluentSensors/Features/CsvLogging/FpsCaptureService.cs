@@ -15,8 +15,9 @@ namespace FluentSensors.Features.CsvLogging
     // the frame rate of one process over a stretch of time; FrametimeMaxMs is its slowest frame
     public readonly record struct FpsStats(double Fps, double OnePercentLowFps, double FrametimeMaxMs);
 
-    // a process that presented frames in the last second, for the fps processes window
-    public readonly record struct FpsLiveProcess(string ExeName, bool IsGame, double Fps);
+    // a process that presented frames in the last second, for the fps processes window; IsListedOrTearing: its exe is
+    // in the Windows game list (WinGameList), or its swap chain allows tearing
+    public readonly record struct FpsLiveProcess(string ExeName, bool IsListedOrTearing, double Fps);
 
 
     // the fps capture:
@@ -64,6 +65,10 @@ namespace FluentSensors.Features.CsvLogging
 
         // the newest present time seen, PresentMon time (ms since the session started)
         private double _newestTimeMs;
+
+        // the Windows game list, read at each start, and the exe path per process id, looked up once
+        private HashSet<string> _gameList = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<int, string> _exePaths = new();
 
         private Process _process;
         private nint _job;
@@ -138,7 +143,8 @@ namespace FluentSensors.Features.CsvLogging
                     var stats = busiest.Compute(_newestTimeMs - LiveWindowMs);
                     if (stats == null) continue;
 
-                    result.Add(new FpsLiveProcess(exeName, busiest.IsGame, stats.Value.Fps));
+                    bool isListed = _gameList.Contains(GetExePath(busiest.ProcessId));
+                    result.Add(new FpsLiveProcess(exeName, isListed || busiest.AllowsTearing, stats.Value.Fps));
                 }
             }
 
@@ -185,7 +191,9 @@ namespace FluentSensors.Features.CsvLogging
             if (!IsAvailable) return;
 
             _processes.Clear();
+            _exePaths.Clear();
             _newestTimeMs = 0;
+            _gameList = WinGameList.Read();
 
             // dwm presents the whole desktop and would top every list; input and gpu tracking are not needed for a rate
             var startInfo = new ProcessStartInfo(PresentMonPath)
@@ -288,7 +296,7 @@ namespace FluentSensors.Features.CsvLogging
         // one csv line per present; the columns are found by name in the header, since they change between versions
         private void ReadOutput(Process process, StreamReader reader)
         {
-            int application = -1, processId = -1, swapChain = -1, presentMode = -1, time = -1, between = -1;
+            int application = -1, processId = -1, swapChain = -1, tearing = -1, time = -1, between = -1;
             int linesSinceForget = 0;
 
             try
@@ -304,11 +312,11 @@ namespace FluentSensors.Features.CsvLogging
                         application = header.IndexOf("Application");
                         processId = header.IndexOf("ProcessID");
                         swapChain = header.IndexOf("SwapChainAddress");
-                        presentMode = header.IndexOf("PresentMode");
+                        tearing = header.IndexOf("AllowsTearing");
                         time = header.IndexOf("TimeInMs");
                         between = header.IndexOf("MsBetweenPresents");
 
-                        if (new[] { application, processId, swapChain, presentMode, time, between }.Contains(-1))
+                        if (new[] { application, processId, swapChain, tearing, time, between }.Contains(-1))
                         {
                             application = -1; // not the header yet
                         }
@@ -320,9 +328,11 @@ namespace FluentSensors.Features.CsvLogging
                     if (!double.TryParse(fields[between], NumberStyles.Float, CultureInfo.InvariantCulture, out double msBetween)) continue;
                     if (msBetween <= 0) continue; // the first present of a swap chain has no predecessor
 
-                    // drawn straight to the screen ("Hardware: Independent Flip", "Hardware: Legacy Flip"); a window on an
-                    // overlay plane ("Hardware Composed: Independent Flip", Visual Studio does it) or composed by dwm is an app
-                    bool isGame = fields[presentMode].StartsWith("Hardware:", StringComparison.Ordinal);
+                    if (!int.TryParse(fields[processId], NumberStyles.Integer, CultureInfo.InvariantCulture, out int pid)) continue;
+
+                    // the swap chain lets frames tear (presents without waiting for the refresh, for an uncapped rate or
+                    // variable refresh)
+                    bool allowsTearing = fields[tearing] == "1";
 
                     lock (_lock)
                     {
@@ -338,11 +348,11 @@ namespace FluentSensors.Features.CsvLogging
                         string key = fields[processId] + "/" + fields[swapChain];
                         if (!swapChains.TryGetValue(key, out var frames))
                         {
-                            frames = new SwapChainFrames();
+                            frames = new SwapChainFrames(pid);
                             swapChains[key] = frames;
                         }
 
-                        frames.Add(timeMs, msBetween, isGame);
+                        frames.Add(timeMs, msBetween, allowsTearing);
                         if (timeMs > _newestTimeMs) _newestTimeMs = timeMs;
 
                         frames.Trim(_newestTimeMs - HistoryMs);
@@ -364,6 +374,25 @@ namespace FluentSensors.Features.CsvLogging
 
         // === private helpers ===
 
+        // under _lock; the full path the game list is keyed by, empty when the process is gone or protected
+        private string GetExePath(int processId)
+        {
+            if (_exePaths.TryGetValue(processId, out string path)) return path;
+
+            try
+            {
+                using var process = Process.GetProcessById(processId);
+                path = process.MainModule?.FileName ?? "";
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
+            {
+                path = "";
+            }
+
+            _exePaths[processId] = path;
+            return path;
+        }
+
         // under _lock
         private void ForgetSilentSwapChains()
         {
@@ -382,6 +411,9 @@ namespace FluentSensors.Features.CsvLogging
 
                 if (swapChains.Count == 0) _processes.Remove(exeName);
             }
+
+            var livePids = _processes.Values.SelectMany(c => c.Values).Select(f => f.ProcessId).ToHashSet();
+            foreach (int pid in _exePaths.Keys.Where(pid => !livePids.Contains(pid)).ToList()) _exePaths.Remove(pid);
         }
 
         // the swap chain with the most frames in the window, among those still presenting; a game can own a second,
@@ -446,13 +478,18 @@ namespace FluentSensors.Features.CsvLogging
         {
             private readonly Queue<(double TimeMs, double MsBetween)> _frames = new();
 
-            public bool IsGame { get; private set; }
+            public SwapChainFrames(int processId) => ProcessId = processId;
+
+            public int ProcessId { get; }
+
+            // sticky: a swap chain that tore once keeps the flag, so a capped scene does not move the row
+            public bool AllowsTearing { get; private set; }
             public long LastReceived { get; private set; }
 
-            public void Add(double timeMs, double msBetween, bool isGame)
+            public void Add(double timeMs, double msBetween, bool allowsTearing)
             {
                 _frames.Enqueue((timeMs, msBetween));
-                IsGame = isGame;
+                AllowsTearing |= allowsTearing;
                 LastReceived = Stopwatch.GetTimestamp();
             }
 
