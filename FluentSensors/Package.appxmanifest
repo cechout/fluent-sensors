@@ -83,11 +83,20 @@
 											<Icons>
 												<Icon Path="Assets\Square44x44Logo1.png" />
 											</Icons>
+											<!--  the picker preview: the medium card, 300 x 304 with transparent rounded corners, one per theme  -->
 											<Screenshots>
-												<Screenshot Path="Assets\WideTile.png" DisplayAltText="Fluent Sensors" />
+												<Screenshot Path="Assets\WidgetPreviewLight.png" DisplayAltText="Fluent Sensors widget with two live sensor graphs" />
 											</Screenshots>
-											<DarkMode />
-											<LightMode />
+											<DarkMode>
+												<Screenshots>
+													<Screenshot Path="Assets\WidgetPreviewDark.png" DisplayAltText="Fluent Sensors widget with two live sensor graphs" />
+												</Screenshots>
+											</DarkMode>
+											<LightMode>
+												<Screenshots>
+													<Screenshot Path="Assets\WidgetPreviewLight.png" DisplayAltText="Fluent Sensors widget with two live sensor graphs" />
+												</Screenshots>
+											</LightMode>
 										</ThemeResources>
 									</Definition>
 								</Definitions>
