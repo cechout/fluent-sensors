@@ -22,11 +22,6 @@ namespace FluentSensors.Features.CsvLogging
         [DllImport("user32.dll")]
         private static extern uint GetDpiForWindow(nint hwnd);
 
-        // the owner of a top-level window
-        [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-        private static extern nint SetWindowLongPtr(nint hwnd, int index, nint value);
-        private const int GWLP_HWNDPARENT = -8;
-
         private AppWindow _appWindow;
         private const string WindowKey = "FpsProcesses";
 
@@ -41,21 +36,16 @@ namespace FluentSensors.Features.CsvLogging
 
         // public binding surface
         public static FpsProcessesWindow CurrentInstance { get; private set; }
-        public CsvLoggerViewModel ViewModel { get; }
+        public FpsPickerViewModel ViewModel => FpsPickerViewModel.Instance;
 
 
         // === constructor ===
 
-        public FpsProcessesWindow(CsvLoggerViewModel viewModel, nint ownerHwnd)
+        public FpsProcessesWindow()
         {
-            ViewModel = viewModel;
-
             this.InitializeComponent();
             this.AppWindow.SetIcon("Assets\\Icon\\Icon.ico");
             CurrentInstance = this;
-
-            // owned by the csv logger, so it stays above that always-on-top window
-            SetWindowLongPtr(WinRT.Interop.WindowNative.GetWindowHandle(this), GWLP_HWNDPARENT, ownerHwnd);
 
             // a click on empty space hides the keyboard focus rectangle again
             PointerFocusReset.Attach(Content);
@@ -65,7 +55,7 @@ namespace FluentSensors.Features.CsvLogging
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(CustomTitleBar);
             var presenter = OverlappedPresenter.Create();
-            presenter.IsAlwaysOnTop = false;
+            presenter.IsAlwaysOnTop = true; // opened from the always-on-top csv logger, it must not fall behind it
             presenter.IsMaximizable = false;
             presenter.IsMinimizable = false;
             presenter.IsResizable = true;
@@ -103,6 +93,7 @@ namespace FluentSensors.Features.CsvLogging
         // shows the hidden instance again
         public void ShowAndActivate()
         {
+            ViewModel.Open();
             _appWindow.Show();
             this.Activate();
         }
@@ -119,11 +110,13 @@ namespace FluentSensors.Features.CsvLogging
             args.Cancel = true;
             SaveWindowState();
             _appWindow.Hide();
+            ViewModel.Close();
         }
 
         private void FpsProcessesWindow_Closed(object sender, WindowEventArgs args)
         {
             SaveWindowState();
+            ViewModel.Close();
 
             SettingsService.Instance.ThemeChanged -= OnThemeChanged;
             _appWindow.Changed -= AppWindow_Changed;

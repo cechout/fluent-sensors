@@ -130,6 +130,8 @@ namespace FluentSensors.Persistence.Models
         public int CsvDecimalPlaces { get; set; } = 3; // 3 keeps an older settings file at the precision it recorded with
         public bool CsvIncludeUnits { get; set; } = false; // a value with a unit is text and no longer charts (the header has the unit anyway)
         public CsvPauseSeam CsvPauseSeam { get; set; } = CsvPauseSeam.Gap;
+        public List<string> CsvFpsGames { get; set; } = new(); // exe names picked for fps columns, drawn straight to the screen
+        public List<string> CsvFpsApps { get; set; } = new(); // the same, composed with the desktop
 
 
         // --- taskbar widget & flyout appearance ---

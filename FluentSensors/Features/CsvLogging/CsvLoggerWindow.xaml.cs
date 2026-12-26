@@ -439,8 +439,7 @@ namespace FluentSensors.Features.CsvLogging
         // one instance for the session, hidden on close (see FpsProcessesWindow)
         private void PickFpsProcesses_Click(object sender, RoutedEventArgs e)
         {
-            var window = FpsProcessesWindow.CurrentInstance
-                ?? new FpsProcessesWindow(ViewModel, WinRT.Interop.WindowNative.GetWindowHandle(this));
+            var window = FpsProcessesWindow.CurrentInstance ?? new FpsProcessesWindow();
             window.ShowAndActivate();
         }
 

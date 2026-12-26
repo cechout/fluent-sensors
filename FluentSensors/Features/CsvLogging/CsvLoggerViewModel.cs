@@ -45,7 +45,8 @@ namespace FluentSensors.Features.CsvLogging
 
             RefreshAll();
             UpdateTickTimer();
-            FillSampleFpsProcesses();
+
+            FpsPickerViewModel.Instance.SelectionChanged += OnFpsSelectionChanged;
         }
 
 
@@ -80,7 +81,9 @@ namespace FluentSensors.Features.CsvLogging
             }
         }
 
-        public bool CanStart => !CsvLoggingService.Instance.IsRunning && CsvLoggingService.Instance.SensorCount > 0;
+        // sensors, fps processes or both
+        public bool CanStart => !CsvLoggingService.Instance.IsRunning
+            && (CsvLoggingService.Instance.SensorCount > 0 || FpsPickerViewModel.PickedCount > 0);
         public bool CanStop => CsvLoggingService.Instance.IsRunning;
 
         // start and stop share one slot
@@ -192,17 +195,12 @@ namespace FluentSensors.Features.CsvLogging
         }
 
         // --- fps ---
-        // the processes of the fps processes window, split by how they reach the screen; presenting ones by rate,
-        // picked ones that are not running after them
-        public ObservableCollection<FpsProcessItem> FpsGames { get; } = new();
-        public ObservableCollection<FpsProcessItem> FpsApps { get; } = new();
-
-        // the picker button: how many processes are picked
+        // the fps bar: how many processes are picked
         public string FpsSelectionText
         {
             get
             {
-                int count = FpsGames.Concat(FpsApps).Count(p => p.IsSelected);
+                int count = FpsPickerViewModel.PickedCount;
                 return count == 0 ? AppStrings.Get("CsvLogger_FpsNoProcesses") : AppStrings.Plural("CsvLogger_FpsProcessCount", count);
             }
         }
@@ -280,6 +278,7 @@ namespace FluentSensors.Features.CsvLogging
         {
             CsvLoggingService.Instance.StateChanged -= OnLoggingStateChanged;
             HardwareMonitorService.Instance.UpdateIntervalChanged -= OnUpdateIntervalChanged;
+            FpsPickerViewModel.Instance.SelectionChanged -= OnFpsSelectionChanged;
 
             _isReadoutActive = false;
             UpdateTickTimer();
@@ -296,6 +295,13 @@ namespace FluentSensors.Features.CsvLogging
             UpdateTickTimer();
         }
 
+        private void OnFpsSelectionChanged()
+        {
+            OnPropertyChanged(nameof(FpsSelectionText));
+            OnPropertyChanged(nameof(CanStart));
+            StatusText = BuildStatusText();
+        }
+
         // the polling interval is a setting, so it is taken on change rather than per tick
         private void OnUpdateIntervalChanged(int newIntervalMs)
         {
@@ -309,25 +315,6 @@ namespace FluentSensors.Features.CsvLogging
 
 
         // === private helpers ===
-
-        // --- revisit: sample processes ---
-        // a first cut of the window to judge its look; the list comes from the PresentMon capture once it is wired
-        private void FillSampleFpsProcesses()
-        {
-            void Add(string exe, bool isGame, double? rate, bool isSelected)
-            {
-                var item = new FpsProcessItem(exe, isGame, rate, isSelected);
-                item.SelectionChanged += (s, e) => OnPropertyChanged(nameof(FpsSelectionText));
-                (isGame ? FpsGames : FpsApps).Add(item);
-            }
-
-            Add("Cyberpunk2077.exe", true, 142, true);
-            Add("eldenring.exe", true, null, true);
-            Add("vlc.exe", false, 60, false);
-            Add("devenv.exe", false, 11, false);
-            Add("chrome.exe", false, 6, false);
-            OnPropertyChanged(nameof(FpsSelectionText));
-        }
 
         // a timer only while a visible window shows a running recording
         private void UpdateTickTimer()
@@ -413,7 +400,7 @@ namespace FluentSensors.Features.CsvLogging
                 return AppStrings.Format("CsvLogger_StatusRecording", Path.GetFileName(service.CurrentFilePath));
             }
 
-            if (service.SensorCount == 0)
+            if (service.SensorCount == 0 && FpsPickerViewModel.PickedCount == 0)
             {
                 return AppStrings.Get("CsvLogger_StatusNoSensors");
             }

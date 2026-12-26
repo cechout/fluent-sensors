@@ -379,7 +379,6 @@
                         <FontIcon FontSize="14" Glyph="&#xED25;" />
                     </Button>
                 </Grid>
-
             </StackPanel>
         </Grid>
     </Grid>

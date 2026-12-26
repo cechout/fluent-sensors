@@ -1692,6 +1692,36 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
+        // the processes whose frame rate a recording measures, by exe name, split as the fps processes window lists
+        // them; read at the start of a recording, no change event
+        private List<string> _csvFpsGames = new();
+        public IReadOnlyList<string> CsvFpsGames
+        {
+            get => _csvFpsGames;
+            set
+            {
+                var next = value.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (_csvFpsGames.SequenceEqual(next)) return;
+
+                _csvFpsGames = next;
+                SaveDebounced();
+            }
+        }
+
+        private List<string> _csvFpsApps = new();
+        public IReadOnlyList<string> CsvFpsApps
+        {
+            get => _csvFpsApps;
+            set
+            {
+                var next = value.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (_csvFpsApps.SequenceEqual(next)) return;
+
+                _csvFpsApps = next;
+                SaveDebounced();
+            }
+        }
+
         // the last sensors page profile; read while the page builds, no change event
         private SensorSelectionProfile _lastSensorProfile = Defaults.LastSensorProfile;
         public SensorSelectionProfile LastSensorProfile
@@ -1837,6 +1867,8 @@ namespace FluentSensors.Persistence.Services
             _csvDecimalPlaces = data.CsvDecimalPlaces;
             _csvIncludeUnits = data.CsvIncludeUnits;
             _csvPauseSeam = data.CsvPauseSeam;
+            _csvFpsGames = data.CsvFpsGames?.ToList() ?? new();
+            _csvFpsApps = data.CsvFpsApps?.ToList() ?? new();
             _csvBackgroundMaterial = data.CsvBackgroundMaterial ?? _backgroundMaterial;
             _csvTintOpacity = data.CsvTintOpacity ?? _tintOpacity;
             _csvLuminosityOpacity = data.CsvLuminosityOpacity ?? _luminosityOpacity;
@@ -1940,6 +1972,8 @@ namespace FluentSensors.Persistence.Services
                 CsvDecimalPlaces = _csvDecimalPlaces,
                 CsvIncludeUnits = _csvIncludeUnits,
                 CsvPauseSeam = _csvPauseSeam,
+                CsvFpsGames = _csvFpsGames.ToList(),
+                CsvFpsApps = _csvFpsApps.ToList(),
                 CsvBackgroundMaterial = _csvBackgroundMaterial,
                 CsvTintOpacity = _csvTintOpacity,
                 CsvLuminosityOpacity = _csvLuminosityOpacity,
