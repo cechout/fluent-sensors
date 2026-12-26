@@ -50,6 +50,9 @@ namespace FluentSensors.Features.CsvLogging
         private const int MaxRestarts = 3;
         private const int RestartDelayMs = 3000;
 
+        // the longest wait for the session stop, also on the way out of the app
+        private const int TerminateTimeoutMs = 2000;
+
         private static readonly string PresentMonPath =
             Path.Combine(AppContext.BaseDirectory, "ThirdParty", "PresentMon", "PresentMon.exe");
 
@@ -97,6 +100,25 @@ namespace FluentSensors.Features.CsvLogging
         {
             _isRecording = isRecording;
             UpdateRunning();
+        }
+
+        // the app is about to end in Process.Kill (tray exit, restart), which would leave the ETW session running;
+        // stops it on the way out, bounded, and costs nothing while the capture is off
+        public void Shutdown()
+        {
+            lock (_lock)
+            {
+                _isWindowOpen = false;
+                _isRecording = false;
+                if (_process == null) return;
+
+                var process = _process;
+                _process = null;
+                try { process.Kill(); } catch { /* already gone */ }
+                process.Dispose();
+            }
+
+            TerminateSession();
         }
 
         // every process with a frame in the last second, its busiest swap chain counted; for the window
@@ -252,7 +274,7 @@ namespace FluentSensors.Features.CsvLogging
                 startInfo.ArgumentList.Add(SessionName);
 
                 using var process = Process.Start(startInfo);
-                process?.WaitForExit(5000);
+                process?.WaitForExit(TerminateTimeoutMs);
             }
             catch
             {
@@ -298,8 +320,9 @@ namespace FluentSensors.Features.CsvLogging
                     if (!double.TryParse(fields[between], NumberStyles.Float, CultureInfo.InvariantCulture, out double msBetween)) continue;
                     if (msBetween <= 0) continue; // the first present of a swap chain has no predecessor
 
-                    // drawn straight to the screen (independent flip, also hardware composed); a composed window is an app
-                    bool isGame = fields[presentMode].StartsWith("Hardware", StringComparison.Ordinal);
+                    // drawn straight to the screen ("Hardware: Independent Flip", "Hardware: Legacy Flip"); a window on an
+                    // overlay plane ("Hardware Composed: Independent Flip", Visual Studio does it) or composed by dwm is an app
+                    bool isGame = fields[presentMode].StartsWith("Hardware:", StringComparison.Ordinal);
 
                     lock (_lock)
                     {
