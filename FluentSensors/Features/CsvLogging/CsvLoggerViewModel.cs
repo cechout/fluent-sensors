@@ -1,7 +1,9 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -43,6 +45,7 @@ namespace FluentSensors.Features.CsvLogging
 
             RefreshAll();
             UpdateTickTimer();
+            FillSampleFpsProcesses();
         }
 
 
@@ -188,6 +191,20 @@ namespace FluentSensors.Features.CsvLogging
             }
         }
 
+        // --- fps ---
+        // the processes of the fps picker, presenting ones by rate, picked ones that are not running after them
+        public ObservableCollection<FpsProcessItem> FpsProcesses { get; } = new();
+
+        // the picker button: how many processes are picked
+        public string FpsSelectionText
+        {
+            get
+            {
+                int count = FpsProcesses.Count(p => p.IsSelected);
+                return count == 0 ? AppStrings.Get("CsvLogger_FpsNoProcesses") : AppStrings.Plural("CsvLogger_FpsProcessCount", count);
+            }
+        }
+
         private string _statusText = "";
         public string StatusText
         {
@@ -290,6 +307,24 @@ namespace FluentSensors.Features.CsvLogging
 
 
         // === private helpers ===
+
+        // --- revisit: sample processes ---
+        // a first cut of the picker to judge its look; the list comes from the PresentMon capture once it is wired
+        private void FillSampleFpsProcesses()
+        {
+            void Add(string exe, string rate, bool isSelected)
+            {
+                var item = new FpsProcessItem(exe, rate, isSelected);
+                item.SelectionChanged += (s, e) => OnPropertyChanged(nameof(FpsSelectionText));
+                FpsProcesses.Add(item);
+            }
+
+            Add("Cyberpunk2077.exe", AppStrings.Format("CsvLogger_FpsRate", 142), true);
+            Add("devenv.exe", AppStrings.Format("CsvLogger_FpsRate", 11), false);
+            Add("chrome.exe", AppStrings.Format("CsvLogger_FpsRate", 6), false);
+            Add("eldenring.exe", AppStrings.Get("CsvLogger_FpsNotRunning"), true);
+            OnPropertyChanged(nameof(FpsSelectionText));
+        }
 
         // a timer only while a visible window shows a running recording
         private void UpdateTickTimer()

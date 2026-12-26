@@ -1816,6 +1816,30 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pausen</value>
   </data>
+  <data name="CsvLogger_FpsFlyoutTitle.Text" xml:space="preserve">
+    <value>FPS in der Aufnahme</value>
+  </data>
+  <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
+    <value>Prozesse, die gerade Frames zeichnen. Ausgewählte werden aufgenommen, sobald sie laufen.</value>
+  </data>
+  <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
+    <value>FPS: keine Prozesse</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
+    <value>FPS: {0} Prozess</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
+    <value>FPS: {0} Prozesse</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
+    <value>FPS: {0} Prozesse</value>
+  </data>
+  <data name="CsvLogger_FpsRate" xml:space="preserve">
+    <value>{0} fps</value>
+  </data>
+  <data name="CsvLogger_FpsNotRunning" xml:space="preserve">
+    <value>läuft nicht</value>
+  </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Im Explorer öffnen</value>
   </data>

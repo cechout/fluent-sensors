@@ -6,6 +6,7 @@
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:fhUi="using:FluentSensors.Common.UI"
+    xmlns:local="using:FluentSensors.Features.CsvLogging"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Title="Fluent Sensors"
     mc:Ignorable="d">
@@ -349,6 +350,81 @@
                         <FontIcon FontSize="14" Glyph="&#xED25;" />
                     </Button>
                 </Grid>
+
+                <!--  fps: the processes whose frame rate the recording measures  -->
+                <!--  (a flyout, so the window keeps its height however long the list gets)  -->
+                <Button
+                    MinHeight="32"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon
+                            Grid.Column="0"
+                            FontSize="14"
+                            Glyph="&#xE7FC;" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.FpsSelectionText, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis" />
+                        <FontIcon
+                            Grid.Column="2"
+                            FontSize="12"
+                            Glyph="&#xE70D;" />
+                    </Grid>
+
+                    <Button.Flyout>
+                        <Flyout Placement="Bottom">
+                            <StackPanel Width="280" Spacing="8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock x:Uid="CsvLogger_FpsFlyoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock
+                                        x:Uid="CsvLogger_FpsFlyoutHint"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <!--  one check box per process: the exe name, its present rate on the right  -->
+                                <ScrollViewer MaxHeight="240">
+                                    <ItemsControl ItemsSource="{x:Bind ViewModel.FpsProcesses}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="local:FpsProcessItem">
+                                                <CheckBox
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}">
+                                                    <Grid ColumnSpacing="12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock
+                                                            Grid.Column="0"
+                                                            Text="{x:Bind ExeName}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Grid.Column="1"
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Text="{x:Bind RateText, Mode=OneWay}" />
+                                                    </Grid>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
             </StackPanel>
         </Grid>
     </Grid>

@@ -1816,6 +1816,30 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pauzy</value>
   </data>
+  <data name="CsvLogger_FpsFlyoutTitle.Text" xml:space="preserve">
+    <value>FPS v záznamu</value>
+  </data>
+  <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
+    <value>Procesy, které právě vykreslují snímky. Vybrané se zaznamenají, kdykoli běží.</value>
+  </data>
+  <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
+    <value>FPS: žádné procesy</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
+    <value>FPS: {0} proces</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
+    <value>FPS: {0} procesy</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
+    <value>FPS: {0} procesů</value>
+  </data>
+  <data name="CsvLogger_FpsRate" xml:space="preserve">
+    <value>{0} fps</value>
+  </data>
+  <data name="CsvLogger_FpsNotRunning" xml:space="preserve">
+    <value>neběží</value>
+  </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Otevřít v Průzkumníkovi</value>
   </data>

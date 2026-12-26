@@ -1953,6 +1953,36 @@ Type - its medium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pauses</value>
   </data>
+  <data name="CsvLogger_FpsFlyoutTitle.Text" xml:space="preserve">
+    <value>FPS in the recording</value>
+  </data>
+  <data name="CsvLogger_FpsFlyoutHint.Text" xml:space="preserve">
+    <value>Processes that draw frames right now. Picked ones are recorded whenever they run.</value>
+  </data>
+  <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
+    <value>FPS: no processes</value>
+    <comment>the fps picker button of the csv logger while nothing is picked</comment>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
+    <value>FPS: {0} process</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for exactly one</comment>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
+    <value>FPS: {0} processes</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for two to four; a language without a separate few form repeats the many text</comment>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
+    <value>FPS: {0} processes</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for everything else</comment>
+  </data>
+  <data name="CsvLogger_FpsRate" xml:space="preserve">
+    <value>{0} fps</value>
+    <comment>the present rate of a process right now; {0} the frames per second</comment>
+  </data>
+  <data name="CsvLogger_FpsNotRunning" xml:space="preserve">
+    <value>not running</value>
+    <comment>a picked process that is not running right now</comment>
+  </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Open in File Explorer</value>
   </data>
