@@ -22,17 +22,18 @@ namespace FluentSensors.Controls.SensorBar
     // - fixed: Value, Maximum and ValueText from the consumer (the info panel facts)
     // the bar takes the color of the graphs page: the sensor type color while that setting is on, else the hardware
     // color; the threshold color while one is breached
+    // like a graph card, the control ends at its content (the bar, or the text under it): the gaps around it belong to
+    // the page, the same as between its graphs
     public sealed partial class SensorBarControl : UserControl
     {
         // first cut
-        private const double CardBarHeight = 32; // in the content area of a page; the info panel keeps the platform height
-        private const double TitleInset = 4; // the compact status row of a graph card: its first text 4 in
-        private const double ValueInset = 7.4; // and its value 7.4 in from the right, as SensorPanelControl
-        private const double TrackCornerRadius = 4; // the corner of a graph card
-        private const byte AreaAlpha = 35; // the flat area fill of a graph
-        private const byte EdgeAlpha = 204; // the line of a graph
+        private const double CardBarHeight = 32;
+        private const double TitleInset = 7.4; // exactly like in the sensor graph control
+        private const double ValueInset = 7.4;
+        private const double TrackCornerRadius = 4;
+        private const byte AreaAlpha = 35;
+        private const byte EdgeAlpha = 204;
         private const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
-        private const double BottomGap = 4; // room under the whole bar, with or without a text under it
 
         private SensorGraphViewModel _subscribedViewModel;
 
@@ -194,7 +195,6 @@ namespace FluentSensors.Controls.SensorBar
 
         private double GetCardBarHeight() => CardBarHeight;
         private CornerRadius GetTrackCornerRadius() => new(TrackCornerRadius);
-        private Thickness GetRootPadding() => new(0, 0, 0, BottomGap);
 
         // the status row of the content area is 18 high with the caption centered, 3 above the bar: 4 from its text box
         private Thickness GetStatusRowMargin() => new(0, 0, 0, TextGap - 1);

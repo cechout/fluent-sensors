@@ -94,18 +94,21 @@
                         Grid.Row="0"
                         Margin="0,0,0,8"
                         Spacing="12">
-                        <fhBar:SensorBarControl
-                            Title="{x:Bind Display.Brightness.SensorName, Mode=OneWay}"
-                            HardwareKind="Display"
-                            Maximum="100"
-                            ViewModel="{x:Bind Display.Brightness, Mode=OneWay}" />
+                        <!--  (the bars 8 apart, as the graphs of an overview)  -->
+                        <StackPanel Spacing="8">
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Display.Brightness.SensorName, Mode=OneWay}"
+                                HardwareKind="Display"
+                                Maximum="100"
+                                ViewModel="{x:Bind Display.Brightness, Mode=OneWay}" />
 
-                        <fhBar:SensorBarControl
-                            Title="{x:Bind Display.RefreshRate.SensorName, Mode=OneWay}"
-                            HardwareKind="Display"
-                            Maximum="{x:Bind Display.RefreshRateMaximum, Mode=OneWay}"
-                            ReferenceText="{x:Bind Display.RefreshRateReferenceText, Mode=OneWay}"
-                            ViewModel="{x:Bind Display.RefreshRate, Mode=OneWay}" />
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Display.RefreshRate.SensorName, Mode=OneWay}"
+                                HardwareKind="Display"
+                                Maximum="{x:Bind Display.RefreshRateMaximum, Mode=OneWay}"
+                                ReferenceText="{x:Bind Display.RefreshRateReferenceText, Mode=OneWay}"
+                                ViewModel="{x:Bind Display.RefreshRate, Mode=OneWay}" />
+                        </StackPanel>
 
                         <!--  current value tiles as on every page, then the mode beside them  -->
                         <controls:WrapPanel

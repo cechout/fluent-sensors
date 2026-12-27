@@ -352,23 +352,26 @@
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Storage_SectionSpace')}" />
-                            <!--  how full the drive is, then read and written against one round end, no line under them  -->
-                            <fhBar:SensorBarControl
-                                Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
-                                HardwareKind="Storage"
-                                Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
-                                ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
-                                ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
-                            <fhBar:SensorBarControl
-                                Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
-                                HardwareKind="Storage"
-                                Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
-                                ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
-                            <fhBar:SensorBarControl
-                                Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
-                                HardwareKind="Storage"
-                                Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
-                                ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
+                            <!--  (the bars 12 apart, as the graphs of an extended group)  -->
+                            <StackPanel Spacing="12">
+                                <!--  how full the drive is, then read and written against one round end, no line under them  -->
+                                <fhBar:SensorBarControl
+                                    Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
+                                    HardwareKind="Storage"
+                                    Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
+                                    ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
+                                    ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
+                                <fhBar:SensorBarControl
+                                    Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
+                                    HardwareKind="Storage"
+                                    Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
+                                    ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
+                                <fhBar:SensorBarControl
+                                    Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
+                                    HardwareKind="Storage"
+                                    Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
+                                    ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
