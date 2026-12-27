@@ -98,20 +98,32 @@
                         Margin="0,0,0,8"
                         RowSpacing="4">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
+                        <!--  the composition of the memory, a bar on top; collapsed while its sensors are switched off  -->
+                        <fhBar:CompositionBarControl
+                            x:Name="CompositionBar"
+                            x:Uid="Memory_CompositionBar"
+                            Grid.Row="0"
+                            Margin="0,0,0,4"
+                            HardwareKind="Ram"
+                            Segments="{x:Bind Memory.CompositionSegments, Mode=OneWay}"
+                            Visibility="{x:Bind BoolToVisibility(Memory.HasComposition), Mode=OneWay}" />
+
                         <!--
-                            physical memory above virtual memory, then the temperature of a module
+                            physical memory used and available, virtual memory, then the temperature of a module
                             (the third row has no height until a module reports one, see ApplyModuleTemperatureLayout;
                             the gaps are margins, a row spacing would leave one below the last graph)
                         -->
                         <Grid
                             x:Name="GraphsAreaGrid"
-                            Grid.Row="0"
-                            MinHeight="300">
+                            Grid.Row="1"
+                            MinHeight="450">
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="*" />
                                 <RowDefinition x:Name="ModuleTemperatureRow" Height="0" />
@@ -137,6 +149,21 @@
                                 GraphHardwareKind="Ram"
                                 IsAutoScaledOverride="False"
                                 IsYMaxComputed="True"
+                                ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
+                                PlaceholderSensorName="Memory Available"
+                                PlaceholderUnit="GB"
+                                ShowStatusRow="True"
+                                ShowThresholdControls="True"
+                                ShowYAxisControls="True"
+                                ThresholdLabelAlwaysVisible="False"
+                                ViewModel="{x:Bind Memory.Available, Mode=OneWay}" />
+
+                            <fhGraph:SensorPanelControl
+                                Grid.Row="2"
+                                Margin="0,8,0,0"
+                                GraphHardwareKind="Ram"
+                                IsAutoScaledOverride="False"
+                                IsYMaxComputed="True"
                                 ManualYMaxOverride="{x:Bind Memory.VirtualMemoryTotal, Mode=OneWay}"
                                 PlaceholderSensorName="Memory Used (Virtual)"
                                 PlaceholderUnit="GB"
@@ -148,7 +175,7 @@
 
                             <fhGraph:SensorPanelControl
                                 x:Name="ModuleTemperaturePanel"
-                                Grid.Row="2"
+                                Grid.Row="3"
                                 Margin="0,8,0,0"
                                 GraphHardwareKind="Ram"
                                 IsHitTestVisible="False"
@@ -166,7 +193,7 @@
                         <!--  current value tiles  -->
                         <Grid
                             x:Name="TilesGrid"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -190,6 +217,10 @@
                                     Title="{x:Bind loc:AppTerms.Get('Memory_MemoryUsedPhysical')}"
                                     Width="Auto"
                                     ViewModel="{x:Bind Memory.Used, Mode=OneWay}" />
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind Memory.Available.SensorName, Mode=OneWay}"
+                                    Width="Auto"
+                                    ViewModel="{x:Bind Memory.Available, Mode=OneWay}" />
                                 <fhTile:SensorTileControl
                                     x:Uid="Memory_MemoryUsedVirtualTile"
                                     Title="{x:Bind loc:AppTerms.Get('Memory_MemoryUsedVirtual')}"

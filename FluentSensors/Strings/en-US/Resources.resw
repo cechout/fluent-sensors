@@ -2443,4 +2443,8 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
   <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
     <value>Adds the memory split of the Task Manager: in use, modified, standby, free</value>
   </data>
+  <data name="Memory_CompositionBar.Title" xml:space="preserve">
+    <value>Memory Composition</value>
+    <comment>the bar on top of the memory tab: in use, modified, standby, free as the Task Manager splits them</comment>
+  </data>
 </root>

@@ -348,6 +348,24 @@ namespace FluentSensors.Features.Performance.Lhm
                 entry.PropertyChanged += (s, e) => RecalculateRoundedTotal(memory, instance, e);
                 RecalculateRoundedTotal(memory, instance, null);
             }
+            else if (SensorSourceMarker.IsWindowsSensor(entry.Id))
+            {
+                // the composition of WinMemorySensorSource, the parts of the bar on top
+                Action<SensorGraphViewModel> setPart = entry.Name switch
+                {
+                    "In Use" => graph => memory.InUse = graph,
+                    "Modified" => graph => memory.Modified = graph,
+                    "Standby" => graph => memory.Standby = graph,
+                    "Free" => graph => memory.Free = graph,
+                    _ => null
+                };
+                if (setPart == null) return;
+
+                var part = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
+                PushDataPoint(part, entry);
+                entry.PropertyChanged += (s, e) => OnEntryValueChanged(part, entry, e);
+                setPart(part);
+            }
         }
 
         // the commit charge graph; Available only adds to its total

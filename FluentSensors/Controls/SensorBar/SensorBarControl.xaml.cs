@@ -26,14 +26,14 @@ namespace FluentSensors.Controls.SensorBar
     // the page, the same as between its graphs
     public sealed partial class SensorBarControl : UserControl
     {
-        // first cut
-        private const double CardBarHeight = 32;
-        private const double TitleInset = 7.4; // exactly like in the sensor graph control
-        private const double ValueInset = 7.4;
-        private const double TrackCornerRadius = 4;
-        private const byte AreaAlpha = 35;
-        private const byte EdgeAlpha = 204;
-        private const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
+        // first cut; internal, CompositionBarControl draws with the same measures
+        internal const double CardBarHeight = 32;
+        internal const double TitleInset = 7.4; // exactly like in the sensor graph control
+        internal const double ValueInset = 7.4;
+        internal const double TrackCornerRadius = 4;
+        internal const byte AreaAlpha = 35;
+        internal const byte EdgeAlpha = 204;
+        internal const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
 
         private SensorGraphViewModel _subscribedViewModel;
 

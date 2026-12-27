@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FluentSensors.Controls.SensorBar.CompositionBarControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  the status row of a graph card, as on SensorBarControl: the name left, the total right  -->
+        <Grid
+            Grid.Row="0"
+            Height="18"
+            Margin="{x:Bind GetStatusRowMargin()}">
+            <TextBlock
+                Margin="{x:Bind GetTitleInset()}"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind Title, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap" />
+            <TextBlock
+                Padding="{x:Bind GetValueInset()}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind TotalText, Mode=OneWay}"
+                Typography.NumeralAlignment="Tabular" />
+        </Grid>
+
+        <!--  the track is a graph card; the parts lie side by side in it, built in code (see Rebuild)  -->
+        <Border
+            x:Name="Track"
+            Grid.Row="1"
+            Height="{x:Bind GetBarHeight()}"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
+            BorderThickness="1"
+            CornerRadius="{x:Bind GetTrackCornerRadius()}"
+            SizeChanged="Track_SizeChanged">
+            <StackPanel x:Name="PartsPanel" Orientation="Horizontal" />
+        </Border>
+
+        <!--  the legend: each part with its value, on the insets of the status row  -->
+        <controls:WrapPanel
+            x:Name="LegendPanel"
+            Grid.Row="2"
+            Margin="{x:Bind GetLegendMargin()}"
+            HorizontalSpacing="16"
+            VerticalSpacing="2" />
+    </Grid>
+</UserControl>

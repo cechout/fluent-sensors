@@ -21,8 +21,8 @@ namespace FluentSensors.Features.Performance.HardwareViews
         // === fields ===
 
         // the graphs area at its smallest, two graphs and three
-        private const double GraphsMinHeight = 300;
-        private const double GraphsMinHeightWithTemperature = 430;
+        private const double GraphsMinHeight = 450; // three memory graphs, first cut
+        private const double GraphsMinHeightWithTemperature = 555;
 
 
         // === constructor ===
@@ -93,6 +93,7 @@ namespace FluentSensors.Features.Performance.HardwareViews
         private void OnMemoryPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(LhmMemoryInstanceViewModel.HasModuleTemperature)) ApplyModuleTemperatureLayout();
+            else if (e.PropertyName == nameof(LhmMemoryInstanceViewModel.HasComposition)) RecalculateOverviewHeight();
         }
 
         // OverviewBlockGrid.Height from the scroll viewer size; also from PerformancePage after a panel toggle, whose
@@ -103,12 +104,16 @@ namespace FluentSensors.Features.Performance.HardwareViews
             double contentWidth = OverviewBlockSizing.ContentWidth(ContentScrollViewer, ContentStackPanel, OverviewBlockGrid);
             TilesGrid.Measure(new Size(contentWidth, double.PositiveInfinity));
             double tilesHeight = TilesGrid.DesiredSize.Height;
+            CompositionBar.Measure(new Size(contentWidth, double.PositiveInfinity));
+            double barHeight = CompositionBar.Visibility == Visibility.Visible ? CompositionBar.DesiredSize.Height + OverviewBlockGrid.RowSpacing : 0;
 
-            double naturalMinHeight = GraphsAreaGrid.MinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
+            double naturalMinHeight = barHeight + GraphsAreaGrid.MinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
             OverviewBlockGrid.Height = OverviewBlockSizing.Height(
                 ContentScrollViewer, ContentStackPanel, OverviewBlockGrid, naturalMinHeight);
         }
 
+
+        private Visibility BoolToVisibility(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
         // === private helpers ===
 
