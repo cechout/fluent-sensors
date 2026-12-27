@@ -843,6 +843,7 @@ namespace FluentSensors.Controls.SensorGraph
             var chartVisibility = IsCompact ? Visibility.Collapsed : Visibility.Visible;
             Chart.Visibility = chartVisibility;
             HoverCanvas.Visibility = chartVisibility;
+            HoverLabelCanvas.Visibility = chartVisibility;
 
             if (_isRenderingActive) AttachToBoundValues(); // hands the live values to the chart or takes them back
             ApplyLabelLayout();

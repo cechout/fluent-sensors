@@ -80,8 +80,11 @@ namespace FluentSensors.Controls.SensorGraph
                 ? position.X - hoverLabelGap - labelWidth
                 : position.X + hoverLabelGap;
 
-            Canvas.SetLeft(CurrentValueLabelBorder, labelX);
-            Canvas.SetTop(CurrentValueLabelBorder, labelY - 14);
+            // the label lies on a canvas outside the card, so it may stand above the top edge; chart pixels map onto it
+            // through the offset of the hover canvas
+            var offset = HoverCanvas.TransformToVisual(HoverLabelCanvas).TransformPoint(new Point(0, 0));
+            Canvas.SetLeft(CurrentValueLabelBorder, offset.X + labelX);
+            Canvas.SetTop(CurrentValueLabelBorder, offset.Y + labelY - 14);
         }
 
         private void OnChartPointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)

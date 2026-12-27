@@ -2185,9 +2185,16 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
     <value>Složení paměti</value>
   </data>
   <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
-    <value>RAM, který teď nelze přidělit: In Use (drží ho procesy, ovladače a Windows) a Modified (změněné stránky, které se musí nejdřív zapsat do stránkovacího souboru, než lze jejich RAM znovu použít). Standby je mezipaměť dat, která se už nepoužívají; zůstává v RAM a uvolní se okamžitě, když je paměť potřeba, a spolu s Free tvoří dostupnou paměť. Všechny čtyři části leží v RAM, i Standby.</value>
+    <value>Tato hodnota počítá In Use a Modified; všechny čtyři části leží v RAM
+In Use - drží ho procesy, ovladače a Windows
+Modified - změněné stránky, které čekají na zápis do stránkovacího souboru, než lze jejich RAM znovu použít
+Standby - mezipaměť dat, která se už nepoužívají, uvolněná okamžitě, když je paměť potřeba
+Free - nevyužitá; se Standby tvoří dostupnou paměť</value>
   </data>
   <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Potvrzená paměť: veškerá paměť, kterou si procesy a Windows vyhradily a kterou musí RAM nebo stránkovací soubor pojmout, ať už se používá, nebo ne. Její limit je RAM plus stránkovací soubor; po jeho dosažení programy nedostanou další paměť, i když je v RAM ještě Standby nebo Free. Správce úloh ji nazývá „Potvrzeno“.</value>
+    <value>Potvrzená paměť: veškerá paměť, kterou si procesy a Windows vyhradily, ať už se používá, nebo ne
+RAM nebo stránkovací soubor ji musí pojmout
+Limit - RAM plus stránkovací soubor; po jeho dosažení programy nedostanou další paměť, i když je v RAM ještě Standby nebo Free
+Správce úloh ji nazývá „Potvrzeno“</value>
   </data>
 </root>
