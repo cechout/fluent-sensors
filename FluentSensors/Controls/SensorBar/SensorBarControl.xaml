@@ -58,7 +58,7 @@
         <Border
             x:Name="Track"
             Grid.Row="1"
-            Height="{x:Bind GetBarHeight(IsCard), Mode=OneWay}"
+            Height="{x:Bind GetCardBarHeight()}"
             Margin="{x:Bind GetTrackMargin()}"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
@@ -75,12 +75,9 @@
                 BorderThickness="0,0,1,0" />
         </Border>
 
-        <!--  info panel: a plain ProgressBar  -->
+        <!--  info panel: a plain ProgressBar at its platform height  -->
         <ProgressBar
             Grid.Row="1"
-            Height="{x:Bind GetBarHeight(IsCard), Mode=OneWay}"
-            MinHeight="{x:Bind GetBarHeight(IsCard), Mode=OneWay}"
-            CornerRadius="{x:Bind GetInfoBarCornerRadius()}"
             Foreground="{x:Bind BarBrush, Mode=OneWay}"
             IsIndeterminate="False"
             Maximum="1"

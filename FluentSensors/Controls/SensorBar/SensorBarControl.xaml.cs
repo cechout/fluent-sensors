@@ -25,8 +25,7 @@ namespace FluentSensors.Controls.SensorBar
     public sealed partial class SensorBarControl : UserControl
     {
         // first cut
-        private const double CardBarHeight = 12; // in the content area of a page
-        private const double InfoBarHeight = 8; // in the info panel
+        private const double CardBarHeight = 20; // in the content area of a page; the info panel keeps the platform height
         private const double TrackSideInset = 1;
         private const double TrackCornerRadius = 4; // the corner of a graph card
         private const byte AreaAlpha = 35; // the flat area fill of a graph
@@ -192,8 +191,7 @@ namespace FluentSensors.Controls.SensorBar
         private Visibility GetInfoVisibility(bool isCard) => isCard ? Visibility.Collapsed : Visibility.Visible;
         private Visibility GetTextVisibility(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
-        private double GetBarHeight(bool isCard) => isCard ? CardBarHeight : InfoBarHeight;
-        private CornerRadius GetInfoBarCornerRadius() => new(InfoBarHeight / 2);
+        private double GetCardBarHeight() => CardBarHeight;
         private CornerRadius GetTrackCornerRadius() => new(TrackCornerRadius);
         private Thickness GetTrackMargin() => new(TrackSideInset, 0, TrackSideInset, 0);
         private Thickness GetRootPadding() => new(0, 0, 0, BottomGap);
