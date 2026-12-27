@@ -99,7 +99,31 @@ namespace FluentSensors.Controls.SensorTile
                 new PropertyMetadata(string.Empty));
 
 
+        // a small card of its own, for tiles that stand where graphs were (see GetBoxPadding)
+        public bool IsBoxed
+        {
+            get => (bool)GetValue(IsBoxedProperty);
+            set => SetValue(IsBoxedProperty, value);
+        }
+        public static readonly DependencyProperty IsBoxedProperty =
+            DependencyProperty.Register(
+                nameof(IsBoxed),
+                typeof(bool),
+                typeof(SensorTileControl),
+                new PropertyMetadata(false));
+
+
         // === bindable helper surfaces ===
+
+        // the box: card fill and stroke, a uniform inset (first cut), and the value at 16 instead of the 18 of
+        // BodyLarge so the small card stays small
+        private const double BoxPadding = 10;
+        private const double BoxedValueFontSize = 16;
+        private const double ValueFontSize = 18;
+
+        private Thickness GetBoxPadding(bool isBoxed) => new(isBoxed ? BoxPadding : 0);
+        private Visibility GetBoxVisibility(bool isBoxed) => isBoxed ? Visibility.Visible : Visibility.Collapsed;
+        private double GetValueFontSize(bool isBoxed) => isBoxed ? BoxedValueFontSize : ValueFontSize;
 
         // these follow ViewModel itself (object or null), which function bindings track; CurrentValueText and
         // CurrentValueColor change inside it and are bound as property paths in the XAML

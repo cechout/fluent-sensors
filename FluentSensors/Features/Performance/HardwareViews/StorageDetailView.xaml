@@ -358,27 +358,19 @@
                                 Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
                                 ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
                                 ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
-                            <!--  the counters as tiles in a box, where their graphs were  -->
-                            <Border
-                                Padding="12"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                                <controls:WrapPanel
-                                    Margin="0"
-                                    HorizontalSpacing="16"
-                                    VerticalSpacing="0">
-                                    <fhTile:SensorTileControl
-                                        Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
-                                        Width="Auto"
-                                        ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
-                                    <fhTile:SensorTileControl
-                                        Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
-                                        Width="Auto"
-                                        ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
-                                </controls:WrapPanel>
-                            </Border>
+                            <!--  the counters as small boxed tiles, where their graphs were  -->
+                            <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
+                                    Width="Auto"
+                                    IsBoxed="True"
+                                    ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
+                                    Width="Auto"
+                                    IsBoxed="True"
+                                    ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
+                            </controls:WrapPanel>
                         </StackPanel>
                     </StackPanel>
                 </Grid>

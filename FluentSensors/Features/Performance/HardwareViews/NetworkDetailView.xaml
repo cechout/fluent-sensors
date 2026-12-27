@@ -395,27 +395,19 @@
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Network_SectionData')}" />
-                            <!--  the counters as tiles in a box, where their graphs were  -->
-                            <Border
-                                Padding="12"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                                <controls:WrapPanel
-                                    Margin="0"
-                                    HorizontalSpacing="16"
-                                    VerticalSpacing="0">
-                                    <fhTile:SensorTileControl
-                                        Title="{x:Bind Network.DataUploaded.SensorName, Mode=OneWay}"
-                                        Width="Auto"
-                                        ViewModel="{x:Bind Network.DataUploaded, Mode=OneWay}" />
-                                    <fhTile:SensorTileControl
-                                        Title="{x:Bind Network.DataDownloaded.SensorName, Mode=OneWay}"
-                                        Width="Auto"
-                                        ViewModel="{x:Bind Network.DataDownloaded, Mode=OneWay}" />
-                                </controls:WrapPanel>
-                            </Border>
+                            <!--  the counters as small boxed tiles, where their graphs were  -->
+                            <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind Network.DataUploaded.SensorName, Mode=OneWay}"
+                                    Width="Auto"
+                                    IsBoxed="True"
+                                    ViewModel="{x:Bind Network.DataUploaded, Mode=OneWay}" />
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind Network.DataDownloaded.SensorName, Mode=OneWay}"
+                                    Width="Auto"
+                                    IsBoxed="True"
+                                    ViewModel="{x:Bind Network.DataDownloaded, Mode=OneWay}" />
+                            </controls:WrapPanel>
                         </StackPanel>
                     </StackPanel>
                 </Grid>

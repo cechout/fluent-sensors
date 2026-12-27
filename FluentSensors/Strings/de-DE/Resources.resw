@@ -2172,4 +2172,7 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   <data name="SensorBar_Installed" xml:space="preserve">
     <value>{0} verbaut</value>
   </data>
+  <data name="SensorBar_OfInstalledRam" xml:space="preserve">
+    <value>von {0} verbautem RAM</value>
+  </data>
 </root>

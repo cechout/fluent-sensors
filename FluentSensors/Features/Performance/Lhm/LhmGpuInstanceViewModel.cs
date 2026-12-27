@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Localization;
@@ -273,7 +274,6 @@ namespace FluentSensors.Features.Performance.Lhm
                 if (_sharedMemory == value) return;
                 _sharedMemory = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(SharedMemoryReferenceText));
                 if (value != null) SensorSwitchStateService.Instance.SetSelectedSensorId(HardwareName, "SharedMemory", value.SensorId);
             }
         }
@@ -283,7 +283,6 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             _sharedMemory = value;
             OnPropertyChanged(nameof(SharedMemory));
-            OnPropertyChanged(nameof(SharedMemoryReferenceText));
         }
 
         // not charted; the y-axis maximum of SharedMemory, in the unit of its sensors
@@ -301,16 +300,11 @@ namespace FluentSensors.Features.Performance.Lhm
             }
         }
 
-        // "of 15.8 GB" under the shared memory bar, empty while the total is unknown
-        public string SharedMemoryReferenceText => double.IsNaN(SharedMemoryTotal) || SharedMemory == null
-            ? ""
-            : AppStrings.Format("SensorBar_OfTotal", SensorUnitFormatter.Format(SharedMemoryTotal, SharedMemory.SensorType));
-
         private double _reportedSharedMemoryTotal;
         internal double ReportedSharedMemoryTotal
         {
             get => _reportedSharedMemoryTotal;
-            set { _reportedSharedMemoryTotal = value; OnPropertyChanged(nameof(SharedMemoryTotal)); OnPropertyChanged(nameof(SharedMemoryReferenceText)); }
+            set { _reportedSharedMemoryTotal = value; OnPropertyChanged(nameof(SharedMemoryTotal)); }
         }
 
         // LHM reports gpu memory in MB up to 0.9.6 and in GB after it
@@ -318,7 +312,7 @@ namespace FluentSensors.Features.Performance.Lhm
         internal bool IsSharedMemoryInGigabytes
         {
             get => _isSharedMemoryInGigabytes;
-            set { _isSharedMemoryInGigabytes = value; OnPropertyChanged(nameof(SharedMemoryTotal)); OnPropertyChanged(nameof(SharedMemoryReferenceText)); }
+            set { _isSharedMemoryInGigabytes = value; OnPropertyChanged(nameof(SharedMemoryTotal)); }
         }
 
         // not charted; the y-axis maximum of MemoryUsed, the reported total (the D3D total where the driver has none)
@@ -431,6 +425,22 @@ namespace FluentSensors.Features.Performance.Lhm
         public string GpuDisplayText => _staticInfo != null && HardwareInfoFormatter.FormatGpuDisplay(_staticInfo) is { Length: > 0 } display ? display : "-";
         public string GpuDedicatedMemoryText => _staticInfo != null ? HardwareInfoFormatter.FormatBytesAsGb(_staticInfo.DedicatedVideoMemoryBytes) : "-";
         public string GpuSharedMemoryText => _staticInfo != null ? HardwareInfoFormatter.FormatBytesAsGb(_staticInfo.SharedSystemMemoryBytes) : "-";
+
+        // the system ram the gpu may borrow against all the ram installed, a bar of the info panel
+        public FactBar SharedMemoryBar
+        {
+            get
+            {
+                double installed = WinStaticInfoService.Instance.Memory.Modules.Sum(m => (double)m.CapacityBytes);
+                double shared = _staticInfo?.SharedSystemMemoryBytes ?? 0;
+                return new FactBar(
+                    Title: AppTerms.Get("Gpu_SharedMemory"),
+                    ValueText: GpuSharedMemoryText,
+                    Value: shared,
+                    Maximum: installed,
+                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_OfInstalledRam", HardwareInfoFormatter.FormatBytesAsGb((ulong)installed)) : "");
+            }
+        }
         public string GpuDeviceIdText => _staticInfo != null ? HardwareInfoFormatter.FormatPciId(_staticInfo.DeviceId) : "-";
         public string GpuPnpDeviceIdText => _staticInfo?.PnpDeviceId ?? "-";
 
@@ -452,8 +462,8 @@ namespace FluentSensors.Features.Performance.Lhm
         private static readonly string[] StaticInfoPropertyNames =
         {
             nameof(GpuNameText), nameof(GpuVendorText), nameof(GpuDriverVersionText),
-            nameof(GpuDisplayText), nameof(GpuDedicatedMemoryText), nameof(GpuSharedMemoryText),
-            nameof(GpuDeviceIdText), nameof(GpuPnpDeviceIdText), nameof(SharedMemoryTotal), nameof(SharedMemoryReferenceText),
+            nameof(GpuDisplayText), nameof(GpuDedicatedMemoryText), nameof(GpuSharedMemoryText), nameof(SharedMemoryBar),
+            nameof(GpuDeviceIdText), nameof(GpuPnpDeviceIdText), nameof(SharedMemoryTotal),
             nameof(GpuDriverDateText), nameof(GpuBoardVendorText), nameof(HasPciLink),
             nameof(GpuPciLinkText)
         };

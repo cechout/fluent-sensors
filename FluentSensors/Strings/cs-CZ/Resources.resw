@@ -2172,4 +2172,7 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   <data name="SensorBar_Installed" xml:space="preserve">
     <value>{0} osazeno</value>
   </data>
+  <data name="SensorBar_OfInstalledRam" xml:space="preserve">
+    <value>z {0} osazené RAM</value>
+  </data>
 </root>

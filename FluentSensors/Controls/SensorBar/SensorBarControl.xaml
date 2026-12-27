@@ -59,6 +59,7 @@
             x:Name="Track"
             Grid.Row="1"
             Height="{x:Bind BarHeight}"
+            Margin="{x:Bind GetTrackMargin(ReferenceText), Mode=OneWay}"
             Background="{ThemeResource ControlStrongFillColorDisabledBrush}"
             CornerRadius="{x:Bind BarCornerRadius}"
             SizeChanged="Track_SizeChanged">

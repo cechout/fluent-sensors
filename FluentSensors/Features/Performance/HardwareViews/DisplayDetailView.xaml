@@ -107,28 +107,24 @@
                             ReferenceText="{x:Bind Display.RefreshRateReferenceText, Mode=OneWay}"
                             ViewModel="{x:Bind Display.RefreshRate, Mode=OneWay}" />
 
-                        <Border
-                            Margin="0,4,0,0"
-                            Padding="12"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
-                            BorderThickness="1"
-                            CornerRadius="4">
-                            <controls:WrapPanel HorizontalSpacing="16" VerticalSpacing="12">
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind loc:AppTerms.Get('Display_Resolution')}"
-                                    Width="Auto"
-                                    Text="{x:Bind Display.ResolutionText, Mode=OneWay}" />
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind loc:AppTerms.Get('Display_Scale')}"
-                                    Width="Auto"
-                                    Text="{x:Bind Display.ScaleText, Mode=OneWay}" />
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind loc:AppTerms.Get('Display_Gpu')}"
-                                    Width="Auto"
-                                    Text="{x:Bind Display.GpuText, Mode=OneWay}" />
-                            </controls:WrapPanel>
-                        </Border>
+                        <!--  the mode as small boxed tiles  -->
+                        <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
+                            <fhTile:SensorTileControl
+                                Title="{x:Bind loc:AppTerms.Get('Display_Resolution')}"
+                                Width="Auto"
+                                IsBoxed="True"
+                                Text="{x:Bind Display.ResolutionText, Mode=OneWay}" />
+                            <fhTile:SensorTileControl
+                                Title="{x:Bind loc:AppTerms.Get('Display_Scale')}"
+                                Width="Auto"
+                                IsBoxed="True"
+                                Text="{x:Bind Display.ScaleText, Mode=OneWay}" />
+                            <fhTile:SensorTileControl
+                                Title="{x:Bind loc:AppTerms.Get('Display_Gpu')}"
+                                Width="Auto"
+                                IsBoxed="True"
+                                Text="{x:Bind Display.GpuText, Mode=OneWay}" />
+                        </controls:WrapPanel>
                     </StackPanel>
                 </Grid>
             </StackPanel>

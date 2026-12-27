@@ -8,51 +8,64 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Border
-        Padding="0"
-        Background="Transparent"
-        CornerRadius="4">
-        <StackPanel Spacing="2">
+    <Grid>
 
-            <!--  title, optional info button  -->
-            <infoPopup:InfoPopupControl
-                Title="{x:Bind Title, Mode=OneWay}"
-                Margin="0,0,0,-3"
-                Description="{x:Bind InfoMessage, Mode=OneWay}"
-                PlacementMode="Above"
-                ShowInfoButton="{x:Bind ShowInfoButton, Mode=OneWay}"
-                TitleForeground="{ThemeResource TextFillColorSecondaryBrush}"
-                TitleStyle="{ThemeResource CaptionTextBlockStyle}"
-                TitleTextTrimming="CharacterEllipsis"
-                TitleTextWrapping="NoWrap" />
+        <!--  boxed: a small card of its own behind the tile (the tiles that took the place of graphs), the value a step smaller  -->
+        <Border
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Visibility="{x:Bind GetBoxVisibility(IsBoxed), Mode=OneWay}" />
 
-            <!--  current value  -->
-            <!--  (a property path, so it updates live; or "not found")  -->
-            <Grid>
+        <Border
+            Padding="{x:Bind GetBoxPadding(IsBoxed), Mode=OneWay}"
+            Background="Transparent"
+            CornerRadius="4">
+            <StackPanel Spacing="2">
 
-                <!--  invisible width anchor  -->
-                <TextBlock
-                    IsHitTestVisible="False"
-                    Opacity="0"
-                    Style="{ThemeResource SubtitleTextBlockStyle}"
-                    Text="{x:Bind MaxValueText, Mode=OneWay}" />
+                <!--  title, optional info button  -->
+                <infoPopup:InfoPopupControl
+                    Title="{x:Bind Title, Mode=OneWay}"
+                    Margin="0,0,0,-3"
+                    Description="{x:Bind InfoMessage, Mode=OneWay}"
+                    PlacementMode="Above"
+                    ShowInfoButton="{x:Bind ShowInfoButton, Mode=OneWay}"
+                    TitleForeground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TitleStyle="{ThemeResource CaptionTextBlockStyle}"
+                    TitleTextTrimming="CharacterEllipsis"
+                    TitleTextWrapping="NoWrap" />
 
-                <TextBlock
-                    Foreground="{x:Bind ViewModel.CurrentValueColor, Mode=OneWay}"
-                    Style="{ThemeResource BodyLargeTextBlockStyle}"
-                    Text="{x:Bind ViewModel.CurrentValueText, Mode=OneWay}"
-                    Typography.NumeralAlignment="Tabular"
-                    Visibility="{x:Bind GetValueVisibility(ViewModel), Mode=OneWay}" />
-                <TextBlock
-                    Style="{ThemeResource BodyLargeTextBlockStyle}"
-                    Text="{x:Bind Text, Mode=OneWay}"
-                    Visibility="{x:Bind GetTextVisibility(ViewModel, Text), Mode=OneWay}" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{ThemeResource SubtitleTextBlockStyle}"
-                    Text="-"
-                    Visibility="{x:Bind GetNotFoundVisibility(ViewModel, Text), Mode=OneWay}" />
-            </Grid>
-        </StackPanel>
-    </Border>
+                <!--  current value  -->
+                <!--  (a property path, so it updates live; or "not found")  -->
+                <Grid>
+
+                    <!--  invisible width anchor  -->
+                    <TextBlock
+                        IsHitTestVisible="False"
+                        Opacity="0"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
+                        Text="{x:Bind MaxValueText, Mode=OneWay}" />
+
+                    <TextBlock
+                        FontSize="{x:Bind GetValueFontSize(IsBoxed), Mode=OneWay}"
+                        Foreground="{x:Bind ViewModel.CurrentValueColor, Mode=OneWay}"
+                        Style="{ThemeResource BodyLargeTextBlockStyle}"
+                        Text="{x:Bind ViewModel.CurrentValueText, Mode=OneWay}"
+                        Typography.NumeralAlignment="Tabular"
+                        Visibility="{x:Bind GetValueVisibility(ViewModel), Mode=OneWay}" />
+                    <TextBlock
+                        FontSize="{x:Bind GetValueFontSize(IsBoxed), Mode=OneWay}"
+                        Style="{ThemeResource BodyLargeTextBlockStyle}"
+                        Text="{x:Bind Text, Mode=OneWay}"
+                        Visibility="{x:Bind GetTextVisibility(ViewModel, Text), Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
+                        Text="-"
+                        Visibility="{x:Bind GetNotFoundVisibility(ViewModel, Text), Mode=OneWay}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </Grid>
 </UserControl>

@@ -355,7 +355,7 @@
                                 TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
 
-                        <!--  memory: vram (used, free), its clock, controller and fill level, then the shared system ram as a bar  -->
+                        <!--  memory: vram (used, free), its clock, controller and fill level, then the shared system ram  -->
                         <!--  (an integrated gpu has the shared memory only)  -->
                         <StackPanel Spacing="8">
                             <TextBlock
@@ -420,15 +420,21 @@
                                     ThresholdLabelAlwaysVisible="False"
                                     ViewModel="{x:Bind Gpu.MemoryLoad, Mode=OneWay}"
                                     Visibility="{x:Bind BoolToVisibility(Gpu.IsDiscrete), Mode=OneWay}" />
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
+                                    IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
+                                    ManualYMaxOverride="{x:Bind Gpu.SharedMemoryTotal, Mode=OneWay}"
+                                    PlaceholderSensorName="D3D Shared Memory Used"
+                                    PlaceholderUnit="MB"
+                                    SensorTypeColor="Always"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    SwitchCandidates="{x:Bind Gpu.SharedMemoryOptions, Mode=OneWay}"
+                                    ThresholdLabelAlwaysVisible="False"
+                                    ViewModel="{x:Bind Gpu.SharedMemory, Mode=TwoWay}" />
                             </fhControls:SquareGridPanel>
-
-                            <!--  the system ram lent to the gpu, a bar against all it may borrow  -->
-                            <fhBar:SensorBarControl
-                                Title="{x:Bind Gpu.SharedMemory.SensorName, Mode=OneWay}"
-                                HardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                Maximum="{x:Bind Gpu.SharedMemoryTotal, Mode=OneWay}"
-                                ReferenceText="{x:Bind Gpu.SharedMemoryReferenceText, Mode=OneWay}"
-                                ViewModel="{x:Bind Gpu.SharedMemory, Mode=OneWay}" />
 
                             <!--  graph time range  -->
                             <fhTimeRange:TimeRangePickerControl
@@ -806,18 +812,17 @@
                                     TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <StackPanel Width="Auto" Spacing="2">
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind loc:AppTerms.Get('Gpu_SharedMemory')}"
-                                    TextWrapping="Wrap" />
-                                <TextBlock
-                                    Style="{ThemeResource BodyTextBlockStyle}"
-                                    Text="{x:Bind Gpu.GpuSharedMemoryText, Mode=OneWay}"
-                                    TextWrapping="Wrap" />
-                            </StackPanel>
                         </controls:WrapPanel>
+
+                        <!--  the system ram the gpu may borrow, against all the ram there is  -->
+                        <fhBar:SensorBarControl
+                            Title="{x:Bind loc:AppTerms.Get('Gpu_SharedMemory')}"
+                            HardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
+                            IsCard="False"
+                            Maximum="{x:Bind Gpu.SharedMemoryBar.Maximum, Mode=OneWay}"
+                            ReferenceText="{x:Bind Gpu.SharedMemoryBar.ReferenceText, Mode=OneWay}"
+                            Value="{x:Bind Gpu.SharedMemoryBar.Value, Mode=OneWay}"
+                            ValueText="{x:Bind Gpu.SharedMemoryBar.ValueText, Mode=OneWay}" />
                     </StackPanel>
 
                     <!--  pci express link; only a gpu with a link of its own, an integrated one sits on the cpu  -->

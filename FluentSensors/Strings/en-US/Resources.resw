@@ -2433,4 +2433,8 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
     <value>{0} installed</value>
     <comment>under the memory capacity bar; {0} the installed memory</comment>
   </data>
+  <data name="SensorBar_OfInstalledRam" xml:space="preserve">
+    <value>of {0} RAM installed</value>
+    <comment>under the shared memory bar of the gpu info panel; {0} the installed memory</comment>
+  </data>
 </root>

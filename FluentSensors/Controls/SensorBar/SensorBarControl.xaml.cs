@@ -23,6 +23,9 @@ namespace FluentSensors.Controls.SensorBar
     {
         // first cut
         private const double BarHeightPx = 8;
+        private const double TrackSideInset = 1;
+        private const double ReferenceTopGap = 8;
+        private const double TrackBottomWithoutReference = 4;
 
         private SensorGraphViewModel _subscribedViewModel;
 
@@ -161,8 +164,12 @@ namespace FluentSensors.Controls.SensorBar
         private Visibility GetInfoVisibility(bool isCard) => isCard ? Visibility.Collapsed : Visibility.Visible;
         private Visibility GetTextVisibility(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
+        // 1 in from the sides; without a reference under it a little room below (first cut)
+        private Thickness GetTrackMargin(string referenceText) =>
+            new(TrackSideInset, 0, TrackSideInset, string.IsNullOrEmpty(referenceText) ? TrackBottomWithoutReference : 0);
+
         // under the bar: in from the edge like the name above it in the content area, flush in the info panel
-        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? 4 : 0, 6, 0, 0);
+        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? 4 : 0, ReferenceTopGap, 0, 0);
 
 
         // === lifetime ===
