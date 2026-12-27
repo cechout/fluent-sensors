@@ -187,13 +187,14 @@ namespace FluentSensors.Features.Performance.Lhm
                         d => d.ReadRate, (d, v) => d.SetReadRateWithoutPersisting(v), drive.ReadRateOptions, yMaxOverride: () => 100);
                     break;
 
-                // two sensors of one name: the LHM percentage (Load) and the bytes of the Windows source (Data); the
-                // unit tells them apart in the switch
+                // the LHM percentage (Load) and the bytes of the Windows source (Data), one switch; the percentage is
+                // named by its unit there, the bytes carry it in their name already
                 // a bar on top of the overview and of the space group of the extended view, see SensorBarControl
                 case "Used Space":
+                case "Used Space (Bytes)":
                     bool isPercent = entry.SensorType == "Load";
                     Func<double?> usedSpaceYMax = isPercent ? () => 100 : () => drive.TotalSpace > 0 ? drive.TotalSpace : (double?)null;
-                    string usedSpaceName = $"{entry.Name} ({SensorUnitFormatter.GetUnit(entry.SensorType)})";
+                    string usedSpaceName = isPercent ? $"{entry.Name} ({SensorUnitFormatter.GetUnit(entry.SensorType)})" : entry.Name;
 
                     RegisterCategoryCandidate(drive, "UsedSpace", entry,
                         d => d.UsedSpace, (d, v) => d.SetUsedSpaceWithoutPersisting(v), drive.UsedSpaceOptions,

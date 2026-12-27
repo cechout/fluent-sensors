@@ -15,7 +15,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  the status row of a graph card, as on SensorBarControl: the name left, the total right  -->
+        <!--  the status row of a graph card, as on SensorBarControl: the filled part, its name left and its value right  -->
         <Grid
             Grid.Row="0"
             Height="18"
@@ -31,8 +31,9 @@
                 Padding="{x:Bind GetValueInset()}"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
+                Foreground="{x:Bind ValueBrush, Mode=OneWay}"
                 Style="{StaticResource CaptionTextBlockStyle}"
-                Text="{x:Bind TotalText, Mode=OneWay}"
+                Text="{x:Bind ValueText, Mode=OneWay}"
                 Typography.NumeralAlignment="Tabular" />
         </Grid>
 
@@ -49,7 +50,7 @@
             <StackPanel x:Name="PartsPanel" Orientation="Horizontal" />
         </Border>
 
-        <!--  the legend: each part with its value, on the insets of the status row  -->
+        <!--  the other parts with their values, then the sum, on the insets of the status row  -->
         <controls:WrapPanel
             x:Name="LegendPanel"
             Grid.Row="2"

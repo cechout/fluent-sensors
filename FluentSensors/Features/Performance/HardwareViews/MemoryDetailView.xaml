@@ -115,7 +115,6 @@
                             Margin="0,0,0,8"
                             Spacing="10">
                             <fhBar:CompositionBarControl
-                                x:Uid="Memory_CompositionBar"
                                 HardwareKind="Ram"
                                 Segments="{x:Bind Memory.CompositionSegments, Mode=OneWay}"
                                 Visibility="{x:Bind BoolToVisibility(Memory.HasComposition), Mode=OneWay}" />

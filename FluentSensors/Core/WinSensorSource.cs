@@ -313,7 +313,7 @@ namespace FluentSensors.Core
 
                     result.Add(new WinSensorReading(
                         Id: $"{SensorSourceMarker.WindowsIdRoot}storage/{drive.DiskNumber}/data/0",
-                        Name: "Used Space",
+                        Name: "Used Space (Bytes)", // apart from the LHM percentage of the same drive
                         HardwareName: hardwareName,
                         HardwareType: "Storage",
                         SensorType: "Data",

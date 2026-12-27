@@ -6,7 +6,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 
+using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
+using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Persistence.Services;
 
@@ -16,12 +18,16 @@ namespace FluentSensors.Controls.SensorBar
     // the composition bar:
     // one bar split into the parts of a whole (the memory as the Task Manager splits it), drawn like SensorBarControl
     // in the content area: the track a graph card, a filled part the area fill of a graph, every part closed off by the
-    // line of a graph; the parts read against their sum, with a legend of their values under the bar
+    // line of a graph; the parts read against their sum
+    // read like SensorBarControl: the filled part with its value in the status row, the other parts and the sum under
+    // the bar, wrapping in a narrow view
     // the color follows the rule of the graphs page: the sensor type color while that setting is on, else the hardware
     // color
     public sealed partial class CompositionBarControl : UserControl
     {
         private readonly List<TextBlock> _legendValues = new();
+        private readonly List<CompositionSegment> _legendSegments = new();
+        private TextBlock _totalText;
         private IReadOnlyList<CompositionSegment> _subscribedSegments = Array.Empty<CompositionSegment>();
         private bool _isLoaded;
 
@@ -36,14 +42,6 @@ namespace FluentSensors.Controls.SensorBar
 
 
         // === dependency properties ===
-
-        public string Title
-        {
-            get => (string)GetValue(TitleProperty);
-            set => SetValue(TitleProperty, value);
-        }
-        public static readonly DependencyProperty TitleProperty =
-            DependencyProperty.Register(nameof(Title), typeof(string), typeof(CompositionBarControl), new PropertyMetadata(string.Empty));
 
         public IReadOnlyList<CompositionSegment> Segments
         {
@@ -63,14 +61,30 @@ namespace FluentSensors.Controls.SensorBar
             DependencyProperty.Register(nameof(HardwareKind), typeof(HardwareGroupKind), typeof(CompositionBarControl),
                 new PropertyMetadata(HardwareGroupKind.Other, (d, _) => ((CompositionBarControl)d).Rebuild()));
 
-        // the sum of the parts, right in the status row
-        public string TotalText
+        // the status row: the name and the value of the filled part
+        public string Title
         {
-            get => (string)GetValue(TotalTextProperty);
-            private set => SetValue(TotalTextProperty, value);
+            get => (string)GetValue(TitleProperty);
+            private set => SetValue(TitleProperty, value);
         }
-        public static readonly DependencyProperty TotalTextProperty =
-            DependencyProperty.Register(nameof(TotalText), typeof(string), typeof(CompositionBarControl), new PropertyMetadata("-"));
+        public static readonly DependencyProperty TitleProperty =
+            DependencyProperty.Register(nameof(Title), typeof(string), typeof(CompositionBarControl), new PropertyMetadata(string.Empty));
+
+        public string ValueText
+        {
+            get => (string)GetValue(ValueTextProperty);
+            private set => SetValue(ValueTextProperty, value);
+        }
+        public static readonly DependencyProperty ValueTextProperty =
+            DependencyProperty.Register(nameof(ValueText), typeof(string), typeof(CompositionBarControl), new PropertyMetadata("-"));
+
+        public Brush ValueBrush
+        {
+            get => (Brush)GetValue(ValueBrushProperty);
+            private set => SetValue(ValueBrushProperty, value);
+        }
+        public static readonly DependencyProperty ValueBrushProperty =
+            DependencyProperty.Register(nameof(ValueBrush), typeof(Brush), typeof(CompositionBarControl), new PropertyMetadata(null));
 
 
         // === bindable helper surfaces ===
@@ -134,26 +148,29 @@ namespace FluentSensors.Controls.SensorBar
 
         // === drawing ===
 
-        // one entry per part: its name secondary, its value primary
+        // one entry per part that is not filled: its name secondary, its value primary; then the sum, secondary
         private void RebuildLegend()
         {
             LegendPanel.Children.Clear();
             _legendValues.Clear();
+            _legendSegments.Clear();
 
-            foreach (var segment in Segments ?? Array.Empty<CompositionSegment>())
+            var caption = (Style)Application.Current.Resources["CaptionTextBlockStyle"];
+            var secondary = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+
+            foreach (var segment in (Segments ?? Array.Empty<CompositionSegment>()).Where(s => !s.IsFilled))
             {
-                var value = new TextBlock { Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"] };
+                var value = new TextBlock { Style = caption };
                 var entry = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-                entry.Children.Add(new TextBlock
-                {
-                    Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                    Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
-                    Text = segment.Label
-                });
+                entry.Children.Add(new TextBlock { Style = caption, Foreground = secondary, Text = segment.Label });
                 entry.Children.Add(value);
                 LegendPanel.Children.Add(entry);
                 _legendValues.Add(value);
+                _legendSegments.Add(segment);
             }
+
+            _totalText = new TextBlock { Style = caption, Foreground = secondary };
+            LegendPanel.Children.Add(_totalText);
         }
 
         // the parts side by side, each as wide as its share of the sum; the edges are rounded cumulatively so the
@@ -166,11 +183,20 @@ namespace FluentSensors.Controls.SensorBar
             double[] values = segments.Select(s => s.ViewModel is { } vm && !double.IsNaN(vm.CurrentRaw) ? Math.Max(0, vm.CurrentRaw) : 0).ToArray();
             double total = values.Sum();
 
-            for (int i = 0; i < _legendValues.Count && i < segments.Count; i++)
+            var filled = segments.FirstOrDefault(s => s.IsFilled);
+            Title = filled?.Label ?? string.Empty;
+            ValueText = filled?.ViewModel?.CurrentValueText ?? "-";
+            ValueBrush = filled?.ViewModel?.CurrentValueColor ?? DefaultTextColor.ForTheme(ActualTheme == ElementTheme.Dark);
+
+            for (int i = 0; i < _legendValues.Count; i++)
             {
-                _legendValues[i].Text = segments[i].ViewModel?.CurrentValueText ?? "-";
+                _legendValues[i].Text = _legendSegments[i].ViewModel?.CurrentValueText ?? "-";
             }
-            TotalText = total > 0 ? SensorUnitFormatter.Format(total, segments.FirstOrDefault(s => s.ViewModel != null)?.ViewModel.SensorType ?? "Data") : "-";
+            if (_totalText != null)
+            {
+                string sensorType = segments.FirstOrDefault(s => s.ViewModel != null)?.ViewModel.SensorType ?? "Data";
+                _totalText.Text = total > 0 ? AppStrings.Format("SensorBar_OfTotal", SensorUnitFormatter.Format(total, sensorType)) : "";
+            }
 
             double innerWidth = Math.Max(0, Track.ActualWidth - 2); // inside the 1 px frame
             if (total <= 0 || innerWidth <= 0) return;
