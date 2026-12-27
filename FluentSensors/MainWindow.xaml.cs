@@ -13,6 +13,7 @@ using WinUIEx;
 
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core;
+using FluentSensors.Core.Fps;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Core.Startup;
 using FluentSensors.Core.Update;

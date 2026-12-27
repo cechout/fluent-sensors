@@ -5,6 +5,7 @@ using Windows.UI;
 
 using FluentSensors.Persistence.Models;
 using FluentSensors.Core;
+using FluentSensors.Core.Fps;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Common.Csv;
 using FluentSensors.Common.Sensors;
@@ -1351,6 +1352,41 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
+        // the frame rate sensors; PresentMon runs while this is on
+        private bool _winFpsEnabled = Defaults.WinFpsEnabled;
+        public bool WinFpsEnabled
+        {
+            get => _winFpsEnabled;
+            set
+            {
+                if (_winFpsEnabled != value)
+                {
+                    _winFpsEnabled = value;
+                    FpsSensorSource.Instance.IsEnabled = value;
+                    SaveDebounced();
+                }
+            }
+        }
+
+        // the exe the frame rate sensors measure, empty for automatic; one choice for the whole app, so every picker
+        // follows FpsMeasuredProcessChanged
+        private string _fpsMeasuredProcess = Defaults.FpsMeasuredProcess;
+        public string FpsMeasuredProcess
+        {
+            get => _fpsMeasuredProcess;
+            set
+            {
+                value ??= "";
+                if (_fpsMeasuredProcess != value)
+                {
+                    _fpsMeasuredProcess = value;
+                    FpsSensorSource.Instance.PickedExeName = value;
+                    FpsMeasuredProcessChanged?.Invoke();
+                    SaveDebounced();
+                }
+            }
+        }
+
         // --- startup settings ---
 
         // none of the four raises a change event: they are read at startup, and the autostart pair goes
@@ -1893,6 +1929,10 @@ namespace FluentSensors.Persistence.Services
             HardwareMonitorService.Instance.WindowsSource.IsWlanEnabled = _winWlanSensorsEnabled;
             _winDisplayEnabled = data.WinDisplayEnabled;
             HardwareMonitorService.Instance.WindowsSource.IsDisplayEnabled = _winDisplayEnabled;
+            _fpsMeasuredProcess = data.FpsMeasuredProcess ?? "";
+            FpsSensorSource.Instance.PickedExeName = _fpsMeasuredProcess;
+            _winFpsEnabled = data.WinFpsEnabled;
+            FpsSensorSource.Instance.IsEnabled = _winFpsEnabled;
         }
 
         // the live values as a serializable snapshot
@@ -1985,7 +2025,9 @@ namespace FluentSensors.Persistence.Services
                 DisabledLhmHardware = new List<string>(_disabledLhmHardware),
                 WinStorageSensorsEnabled = _winStorageSensorsEnabled,
                 WinWlanSensorsEnabled = _winWlanSensorsEnabled,
-                WinDisplayEnabled = _winDisplayEnabled
+                WinDisplayEnabled = _winDisplayEnabled,
+                WinFpsEnabled = _winFpsEnabled,
+                FpsMeasuredProcess = _fpsMeasuredProcess
             };
         }
 
@@ -2035,6 +2077,9 @@ namespace FluentSensors.Persistence.Services
 
         // no value; both performance time spans raise it
         public event Action PerformanceGraphTimeSpanChanged;
+
+        // no value; consumers re-read FpsMeasuredProcess
+        public event Action FpsMeasuredProcessChanged;
 
         public event Action<BackdropMaterial> TaskbarBackgroundMaterialChanged;
         public event Action<float, float> TaskbarOpacityChanged;

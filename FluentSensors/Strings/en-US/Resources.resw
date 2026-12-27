@@ -2379,4 +2379,37 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
     <value>No sensors selected</value>
     <comment>shown on the Windows Widgets board while its selection on the sensors page is empty</comment>
   </data>
+  <data name="Settings_WinFpsCard.Header" xml:space="preserve">
+    <value>Frame Rate</value>
+  </data>
+  <data name="Settings_WinFpsCard.Description" xml:space="preserve">
+    <value>Adds the frame rate of a game, measured by PresentMon</value>
+  </data>
+  <data name="FpsTarget_Automatic" xml:space="preserve">
+    <value>Automatic (active game)</value>
+  </data>
+  <data name="FpsTarget_NotPresenting" xml:space="preserve">
+    <value>{0} (not presenting)</value>
+  </data>
+  <data name="FpsTarget_Picker.AutomationProperties.Name" xml:space="preserve">
+    <value>Measured process</value>
+  </data>
+  <data name="FpsTarget_NoneText" xml:space="preserve">
+    <value>No process is presenting</value>
+  </data>
+  <data name="FpsTarget_ProcessText.Text" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="FpsTarget_GroupText.Text" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="FpsTarget_ListedOrTearing" xml:space="preserve">
+    <value>Windows game list or tearing</value>
+  </data>
+  <data name="FpsTarget_Other" xml:space="preserve">
+    <value>Other processes</value>
+  </data>
+  <data name="FpsTarget_InfoText" xml:space="preserve">
+    <value>Frame Rate Info</value>
+  </data>
 </root>

@@ -38,6 +38,7 @@ namespace FluentSensors.Common.Sensors
                 "Load" => SensorTypeGroupKind.Load,
                 "Level" or "Energy" or "Signal" => SensorTypeGroupKind.Level, // Energy is a battery capacity, Signal the RSSI
                 "Clock" or "Frequency" or "Factor" or "Timing" => SensorTypeGroupKind.Clock,
+                "FrameRate" or "FrameTime" => SensorTypeGroupKind.Clock, // ours, a rate and the time per frame
                 "Fan" or "Control" or "Flow" or "Noise" => SensorTypeGroupKind.Cooling, // Control is the fan duty
                 "Data" or "SmallData" => SensorTypeGroupKind.Data,
                 "Throughput" => SensorTypeGroupKind.Throughput,

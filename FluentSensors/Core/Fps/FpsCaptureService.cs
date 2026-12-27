@@ -10,21 +10,23 @@ using System.Threading;
 using System.Threading.Tasks;
 
 
-namespace FluentSensors.Features.CsvLogging
+namespace FluentSensors.Core.Fps
 {
     // the frame rate of one process over a stretch of time; FrametimeMaxMs is its slowest frame
     public readonly record struct FpsStats(double Fps, double OnePercentLowFps, double FrametimeMaxMs);
 
-    // a process that presented frames in the last second, for the fps processes window; IsListedOrTearing: its exe is
-    // in the Windows game list (WinGameList), or its swap chain allows tearing
-    public readonly record struct FpsLiveProcess(string ExeName, bool IsListedOrTearing, double Fps);
+    // a process that presented frames in the last second, for the fps processes window and the measured process
+    // picker; IsListedOrTearing: its exe is in the Windows game list (WinGameList), or its swap chain allows tearing;
+    // ExePath empty when the process is protected
+    public readonly record struct FpsLiveProcess(string ExeName, bool IsListedOrTearing, double Fps, string ExePath);
 
 
     // the fps capture:
     // runs the bundled PresentMon (Intel, MIT) as a child process and reads its csv stream, one line per present of
     // every process; ETW underneath, so nothing is injected into a game and anti-cheat has nothing to see
     //
-    // runs only while someone needs it: the fps processes window is open, or a recording has fps columns
+    // runs only while someone needs it: the fps processes window is open, a recording has fps columns, or the frame rate
+    // sensors are switched on
     public sealed class FpsCaptureService
     {
         // === fields ===
@@ -77,6 +79,7 @@ namespace FluentSensors.Features.CsvLogging
         // who needs the capture
         private bool _isWindowOpen;
         private bool _isRecording;
+        private bool _isSensorEnabled;
 
 
         // === singleton instance ===
@@ -107,6 +110,13 @@ namespace FluentSensors.Features.CsvLogging
             UpdateRunning();
         }
 
+        // the frame rate sensors are switched on
+        public void SetSensorEnabled(bool isEnabled)
+        {
+            _isSensorEnabled = isEnabled;
+            UpdateRunning();
+        }
+
         // the app is about to end in Process.Kill (tray exit, restart), which would leave the ETW session running;
         // stops it on the way out, bounded, and costs nothing while the capture is off
         public void Shutdown()
@@ -115,6 +125,7 @@ namespace FluentSensors.Features.CsvLogging
             {
                 _isWindowOpen = false;
                 _isRecording = false;
+                _isSensorEnabled = false;
                 if (_process == null) return;
 
                 var process = _process;
@@ -126,7 +137,7 @@ namespace FluentSensors.Features.CsvLogging
             TerminateSession();
         }
 
-        // every process with a frame in the last second, its busiest swap chain counted; for the window
+        // every process with a frame in the last second, its busiest swap chain counted
         public List<FpsLiveProcess> GetLiveProcesses()
         {
             var result = new List<FpsLiveProcess>();
@@ -143,8 +154,9 @@ namespace FluentSensors.Features.CsvLogging
                     var stats = busiest.Compute(_newestTimeMs - LiveWindowMs);
                     if (stats == null) continue;
 
-                    bool isListed = _gameList.Contains(GetExePath(busiest.ProcessId));
-                    result.Add(new FpsLiveProcess(exeName, isListed || busiest.AllowsTearing, stats.Value.Fps));
+                    string exePath = GetExePath(busiest.ProcessId);
+                    bool isListed = _gameList.Contains(exePath);
+                    result.Add(new FpsLiveProcess(exeName, isListed || busiest.AllowsTearing, stats.Value.Fps, exePath));
                 }
             }
 
@@ -165,11 +177,65 @@ namespace FluentSensors.Features.CsvLogging
         }
 
 
+        // the process the frame rate sensors measure, and its rate over the last windowMs:
+        // - a picked exe is measured whether it presents or not; null stats while it does not
+        // - automatic (pickedExeName empty): the foreground process while it presents, else the fastest process in the
+        //   Windows game list or presenting with tearing; a null exe while there is none
+        // - this app never counts as the foreground one, it presents too and is in front whenever someone looks at it
+        public FpsStats? GetMeasured(string pickedExeName, double windowMs, out string exeName)
+        {
+            lock (_lock)
+            {
+                long now = Stopwatch.GetTimestamp();
+                double sinceMs = _newestTimeMs - windowMs;
+
+                if (!string.IsNullOrEmpty(pickedExeName))
+                {
+                    exeName = pickedExeName;
+                    if (!_processes.TryGetValue(pickedExeName, out var picked)) return null;
+                    return FindBusiest(picked.Values, now, sinceMs, out _)?.Compute(sinceMs);
+                }
+
+                int foregroundProcessId = GetForegroundProcessId();
+                if (foregroundProcessId == Environment.ProcessId) foregroundProcessId = 0;
+
+                exeName = null;
+                FpsStats? fastest = null;
+
+                foreach (var (name, swapChains) in _processes)
+                {
+                    var busiest = FindBusiest(swapChains.Values, now, sinceMs, out int count);
+                    if (busiest == null || count < 2) continue;
+
+                    var stats = busiest.Compute(sinceMs);
+                    if (stats == null) continue;
+
+                    if (busiest.ProcessId == foregroundProcessId)
+                    {
+                        exeName = name;
+                        return stats;
+                    }
+
+                    bool isListedOrTearing = busiest.AllowsTearing || _gameList.Contains(GetExePath(busiest.ProcessId));
+                    if (isListedOrTearing && (fastest == null || stats.Value.Fps > fastest.Value.Fps))
+                    {
+                        exeName = name;
+                        fastest = stats;
+                    }
+                }
+
+                return fastest;
+            }
+        }
+
+
         // === process lifetime ===
+
+        private bool IsWanted => _isWindowOpen || _isRecording || _isSensorEnabled;
 
         private void UpdateRunning()
         {
-            bool isWanted = _isWindowOpen || _isRecording;
+            bool isWanted = IsWanted;
 
             lock (_lock)
             {
@@ -267,7 +333,7 @@ namespace FluentSensors.Features.CsvLogging
             {
                 lock (_lock)
                 {
-                    if (_process == null && (_isWindowOpen || _isRecording)) StartProcess();
+                    if (_process == null && IsWanted) StartProcess();
                 }
             });
         }
@@ -438,6 +504,16 @@ namespace FluentSensors.Features.CsvLogging
             return busiest;
         }
 
+        // the process of the window in front, 0 when there is none
+        private static int GetForegroundProcessId()
+        {
+            nint window = GetForegroundWindow();
+            if (window == 0) return 0;
+
+            GetWindowThreadProcessId(window, out uint processId);
+            return (int)processId;
+        }
+
         // ties PresentMon to the lifetime of this process: the job closes with the last handle, at any exit
         private void AssignToKillOnCloseJob(Process process)
         {
@@ -568,5 +644,11 @@ namespace FluentSensors.Features.CsvLogging
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool CloseHandle(nint handle);
+
+        [DllImport("user32.dll")]
+        private static extern nint GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(nint window, out uint processId);
     }
 }

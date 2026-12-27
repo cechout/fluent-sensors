@@ -14,6 +14,9 @@
         // not LHM hardware; its sensors come from the Windows source
         Display,
 
+        // the frame rate of a process, from the present events PresentMon reads
+        FrameRate,
+
         // the rest (motherboard, fan and AIO controllers like Aquacomputer or Corsair Commander); keeps GetKind total
         Other
     }

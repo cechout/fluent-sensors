@@ -2124,4 +2124,37 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   <data name="Battery_HealthPopup.SourceIntro" xml:space="preserve">
     <value>Zdroj:</value>
   </data>
+  <data name="Settings_WinFpsCard.Header" xml:space="preserve">
+    <value>Snímková frekvence</value>
+  </data>
+  <data name="Settings_WinFpsCard.Description" xml:space="preserve">
+    <value>Přidá snímkovou frekvenci hry, měřenou nástrojem PresentMon</value>
+  </data>
+  <data name="FpsTarget_Automatic" xml:space="preserve">
+    <value>Automaticky (aktivní hra)</value>
+  </data>
+  <data name="FpsTarget_NotPresenting" xml:space="preserve">
+    <value>{0} (nevykresluje)</value>
+  </data>
+  <data name="FpsTarget_Picker.AutomationProperties.Name" xml:space="preserve">
+    <value>Měřený proces</value>
+  </data>
+  <data name="FpsTarget_NoneText" xml:space="preserve">
+    <value>Žádný proces nevykresluje</value>
+  </data>
+  <data name="FpsTarget_ProcessText.Text" xml:space="preserve">
+    <value>Proces</value>
+  </data>
+  <data name="FpsTarget_GroupText.Text" xml:space="preserve">
+    <value>Skupina</value>
+  </data>
+  <data name="FpsTarget_ListedOrTearing" xml:space="preserve">
+    <value>Seznam her Windows nebo tearing</value>
+  </data>
+  <data name="FpsTarget_Other" xml:space="preserve">
+    <value>Ostatní procesy</value>
+  </data>
+  <data name="FpsTarget_InfoText" xml:space="preserve">
+    <value>Informace o snímkové frekvenci</value>
+  </data>
 </root>

@@ -50,6 +50,11 @@ namespace FluentSensors.Features.Sensors
         }
 
         public void RefreshIconBrush() => IconBrush = HardwareGroupInfo.GetIconBrush(Kind);
+
+        // the frame rate group carries the measured process picker in its header and names the process instead of a
+        // device
+        public Visibility FrameRateVisibility => Kind == HardwareGroupKind.FrameRate ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility HardwareNameVisibility => Kind == HardwareGroupKind.FrameRate ? Visibility.Collapsed : Visibility.Visible;
         public ObservableCollection<SensorRowViewModel> Sensors { get; set; } // expander content
         public ObservableCollection<SensorRowViewModel> HiddenSensors { get; set; }
 

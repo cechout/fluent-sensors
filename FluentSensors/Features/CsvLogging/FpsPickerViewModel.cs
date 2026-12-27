@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 
+using FluentSensors.Core.Fps;
 using FluentSensors.Persistence.Services;
 
 

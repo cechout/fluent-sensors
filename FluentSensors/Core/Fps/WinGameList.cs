@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 
 
-namespace FluentSensors.Features.CsvLogging
+namespace FluentSensors.Core.Fps
 {
     // the windows game list:
     // the executables Windows has recognized as games (Game Bar, game mode), by full path, from

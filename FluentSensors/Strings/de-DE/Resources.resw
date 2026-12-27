@@ -2124,4 +2124,37 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   <data name="Battery_HealthPopup.SourceIntro" xml:space="preserve">
     <value>Quelle:</value>
   </data>
+  <data name="Settings_WinFpsCard.Header" xml:space="preserve">
+    <value>Framerate</value>
+  </data>
+  <data name="Settings_WinFpsCard.Description" xml:space="preserve">
+    <value>Ergänzt die Bildrate eines Spiels, gemessen mit PresentMon</value>
+  </data>
+  <data name="FpsTarget_Automatic" xml:space="preserve">
+    <value>Automatisch (aktives Spiel)</value>
+  </data>
+  <data name="FpsTarget_NotPresenting" xml:space="preserve">
+    <value>{0} (zeichnet nicht)</value>
+  </data>
+  <data name="FpsTarget_Picker.AutomationProperties.Name" xml:space="preserve">
+    <value>Gemessener Prozess</value>
+  </data>
+  <data name="FpsTarget_NoneText" xml:space="preserve">
+    <value>Kein Prozess zeichnet</value>
+  </data>
+  <data name="FpsTarget_ProcessText.Text" xml:space="preserve">
+    <value>Prozess</value>
+  </data>
+  <data name="FpsTarget_GroupText.Text" xml:space="preserve">
+    <value>Gruppe</value>
+  </data>
+  <data name="FpsTarget_ListedOrTearing" xml:space="preserve">
+    <value>Windows-Spieleliste oder Tearing</value>
+  </data>
+  <data name="FpsTarget_Other" xml:space="preserve">
+    <value>Andere Prozesse</value>
+  </data>
+  <data name="FpsTarget_InfoText" xml:space="preserve">
+    <value>Framerate-Infos</value>
+  </data>
 </root>
