@@ -102,13 +102,25 @@
                         Margin="0,0,0,4"
                         RowSpacing="4">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
+                        <!--  the memory the gpu works out of: vram on a discrete gpu, the shared system ram on an integrated one  -->
+                        <fhBar:SensorBarControl
+                            x:Name="MemoryBar"
+                            Title="{x:Bind Gpu.OverviewMemory.SensorName, Mode=OneWay}"
+                            Grid.Row="0"
+                            Margin="0,0,0,8"
+                            HardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
+                            Maximum="{x:Bind Gpu.OverviewMemoryMaximum, Mode=OneWay}"
+                            ViewModel="{x:Bind Gpu.OverviewMemory, Mode=OneWay}"
+                            Visibility="{x:Bind BoolToVisibility(Gpu.HasOverviewMemory), Mode=OneWay}" />
+
                         <Grid
                             x:Name="GraphsAreaGrid"
-                            Grid.Row="0"
+                            Grid.Row="1"
                             Background="Transparent"
                             SizeChanged="GraphsAreaGrid_SizeChanged">
 
@@ -230,7 +242,7 @@
                         <!--  current graph value tiles  -->
                         <Grid
                             x:Name="TilesGrid"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />

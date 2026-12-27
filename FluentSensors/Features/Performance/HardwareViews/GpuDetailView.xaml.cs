@@ -23,6 +23,7 @@ namespace FluentSensors.Features.Performance.HardwareViews
         private const double NarrowGraphsLayoutThreshold = 700;
         private bool _isNarrowLayoutActive;
         private bool _extendedTimeSpanHookAttached;
+        private bool _hadOverviewMemory; // the memory bar shown at the last measure
 
 
         // === constructor ===
@@ -64,7 +65,23 @@ namespace FluentSensors.Features.Performance.HardwareViews
 
         private static void OnGpuChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is GpuDetailView view) view.Bindings.Update();
+            if (d is not GpuDetailView view) return;
+
+            if (e.OldValue is LhmGpuInstanceViewModel oldGpu) oldGpu.PropertyChanged -= view.OnGpuPropertyChanged;
+            if (e.NewValue is LhmGpuInstanceViewModel newGpu) newGpu.PropertyChanged += view.OnGpuPropertyChanged;
+
+            view.Bindings.Update();
+        }
+
+        // the memory bar comes with its sensor, and the overview makes room for it; raised with every total, so only a
+        // real change measures
+        private void OnGpuPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(LhmGpuInstanceViewModel.HasOverviewMemory)) return;
+            if (Gpu == null || Gpu.HasOverviewMemory == _hadOverviewMemory) return;
+
+            _hadOverviewMemory = Gpu.HasOverviewMemory;
+            RecalculateOverviewHeight();
         }
 
 
@@ -171,7 +188,11 @@ namespace FluentSensors.Features.Performance.HardwareViews
 
             double graphsMinHeight = _isNarrowLayoutActive ? NarrowGraphsPanel.MinHeight : WideGraphsGrid.MinHeight;
 
-            double naturalMinHeight = graphsMinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
+            // the memory bar with its row gap, nothing while it is collapsed
+            MemoryBar.Measure(new Size(contentWidth, double.PositiveInfinity));
+            double barHeight = MemoryBar.Visibility == Visibility.Visible ? MemoryBar.DesiredSize.Height + OverviewBlockGrid.RowSpacing : 0;
+
+            double naturalMinHeight = barHeight + graphsMinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
 
             OverviewBlockGrid.Height = OverviewBlockSizing.Height(
                 ContentScrollViewer, ContentStackPanel, OverviewBlockGrid, naturalMinHeight);

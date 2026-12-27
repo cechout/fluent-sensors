@@ -38,6 +38,16 @@ namespace FluentSensors.Features.Performance.Lhm
             HardwareName = hardwareName;
             Kind = kind;
 
+            PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName is nameof(MemoryUsed) or nameof(SharedMemory) or nameof(MemoryTotal) or nameof(SharedMemoryTotal))
+                {
+                    OnPropertyChanged(nameof(OverviewMemory));
+                    OnPropertyChanged(nameof(OverviewMemoryMaximum));
+                    OnPropertyChanged(nameof(HasOverviewMemory));
+                }
+            };
+
             _staticInfo = MatchStaticInfo();
 
             // never detached; an instance lives for the session
@@ -314,6 +324,14 @@ namespace FluentSensors.Features.Performance.Lhm
             get => _isSharedMemoryInGigabytes;
             set { _isSharedMemoryInGigabytes = value; OnPropertyChanged(nameof(SharedMemoryTotal)); }
         }
+
+        // --- memory bar on top of the overview ---
+
+        // the memory the gpu works out of: its VRAM (the MemoryUsed slot) on a discrete gpu, the shared system RAM on
+        // an integrated one, which has no VRAM of its own
+        public SensorGraphViewModel OverviewMemory => IsDiscrete ? MemoryUsed : SharedMemory;
+        public double OverviewMemoryMaximum => IsDiscrete ? MemoryTotal : SharedMemoryTotal;
+        public bool HasOverviewMemory => OverviewMemory != null;
 
         // not charted; the y-axis maximum of MemoryUsed, the reported total (the D3D total where the driver has none)
         internal bool HasDriverMemoryTotal { get; set; } // "GPU Memory Total" exists and wins
