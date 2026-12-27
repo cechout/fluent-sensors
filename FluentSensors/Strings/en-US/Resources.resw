@@ -2437,4 +2437,10 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
     <value>of {0} RAM installed</value>
     <comment>under the shared memory bar of the gpu info panel; {0} the installed memory</comment>
   </data>
+  <data name="Settings_WinMemorySensorsCard.Header" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
+    <value>Adds the memory split of the Task Manager: in use, modified, standby, free</value>
+  </data>
 </root>

@@ -84,6 +84,7 @@ namespace FluentSensors.Persistence.Models
         public bool WinWlanSensorsEnabled { get; set; } = false;
         public bool WinDisplayEnabled { get; set; } = false;
         public bool WinFpsEnabled { get; set; } = false; // the frame rate sensors, through PresentMon
+        public bool WinMemorySensorsEnabled { get; set; } = true; // in use, modified, standby, free (Daniel, 2026-12-27: on)
         public string FpsMeasuredProcess { get; set; } = ""; // the exe the frame rate sensors measure, empty for automatic
 
 

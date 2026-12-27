@@ -2175,4 +2175,10 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   <data name="SensorBar_OfInstalledRam" xml:space="preserve">
     <value>z {0} osazené RAM</value>
   </data>
+  <data name="Settings_WinMemorySensorsCard.Header" xml:space="preserve">
+    <value>Paměť</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
+    <value>Doplní rozdělení paměti ze Správce úloh: používáno, upraveno, pohotovostní, volno</value>
+  </data>
 </root>

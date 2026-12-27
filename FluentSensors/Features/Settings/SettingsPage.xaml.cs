@@ -535,6 +535,12 @@ namespace FluentSensors.Features.Settings
             SettingsService.Instance.WinWlanSensorsEnabled = WinWlanSensorsToggle.IsOn;
         }
 
+        private void WinMemorySensorsToggle_Toggled(object sender, RoutedEventArgs e)
+        {
+            if (_isLoading) return;
+            SettingsService.Instance.WinMemorySensorsEnabled = WinMemorySensorsToggle.IsOn;
+        }
+
         private void WinDisplayToggle_Toggled(object sender, RoutedEventArgs e)
         {
             if (_isLoading) return;
@@ -552,6 +558,7 @@ namespace FluentSensors.Features.Settings
             WinDisplayToggle.IsOn = SettingsService.Instance.WinDisplayEnabled;
             WinFpsToggle.IsOn = SettingsService.Instance.WinFpsEnabled;
             WinStorageSensorsToggle.IsOn = SettingsService.Instance.WinStorageSensorsEnabled;
+            WinMemorySensorsToggle.IsOn = SettingsService.Instance.WinMemorySensorsEnabled;
             WinSourceIconToggle.IsOn = SettingsService.Instance.ShowWindowsSourceIcon;
             WinWlanSensorsToggle.IsOn = SettingsService.Instance.WinWlanSensorsEnabled;
         }

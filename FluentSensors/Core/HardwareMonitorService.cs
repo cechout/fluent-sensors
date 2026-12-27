@@ -607,7 +607,8 @@ namespace FluentSensors.Core
             }
         }
 
-        // merges the Windows source and the frame rate sensors (FpsSensorSource) into the payload, under _sensorLock:
+        // merges the Windows source, the memory composition (WinMemorySensorSource) and the frame rate sensors
+        // (FpsSensorSource) into the payload, under _sensorLock:
         // - adds the Windows readings whose hardware is in the payload and takes out the LHM sensors they replace
         // - an id that left since the last tick (a switch turned off, Wi-Fi disconnected, an LHM sensor newly
         //   replaced) is queued in _removedSensorIds like a sensor LHM deactivated
@@ -617,6 +618,8 @@ namespace FluentSensors.Core
             var readings = _windowsSource.Readings;
             var fpsReadings = FpsSensorSource.Instance.GetReadings(UpdateIntervalMs);
             if (fpsReadings.Count > 0) readings = readings.Concat(fpsReadings).ToList();
+            var memoryReadings = WinMemorySensorSource.Instance.GetReadings();
+            if (memoryReadings.Count > 0) readings = readings.Concat(memoryReadings).ToList();
             if (readings.Count == 0 && _lastWindowsSensorIds.Count == 0 && _lastReplacedSensorIds.Count == 0) return;
 
             var windowsSensorIds = new HashSet<string>();
