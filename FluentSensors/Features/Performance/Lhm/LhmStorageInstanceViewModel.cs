@@ -250,7 +250,8 @@ namespace FluentSensors.Features.Performance.Lhm
                 ValueText: AppStrings.Format("SensorBar_FreeOfTotal",
                     HardwareInfoFormatter.FormatBytesAsGb(v.FreeBytes), HardwareInfoFormatter.FormatBytesAsGb(v.SizeBytes)),
                 Value: v.SizeBytes - v.FreeBytes,
-                Maximum: v.SizeBytes))
+                Maximum: v.SizeBytes,
+                SensorType: "Level"))
             .ToList();
         public bool HasVolumes => _staticInfo?.Volumes?.Count > 0;
 

@@ -18,14 +18,16 @@ namespace FluentSensors.Controls.SensorBar
     // the Windows settings instead of a ProgressBar
     // - live: ViewModel gives the value, Maximum the end of the bar in the same raw unit
     // - fixed: Value, Maximum and ValueText from the consumer (the info panel facts)
-    // the bar takes the graph color of the hardware, the threshold color while one is breached
+    // the bar takes the color of the graphs page: the sensor type color while that setting is on, else the hardware
+    // color; the threshold color while one is breached
     public sealed partial class SensorBarControl : UserControl
     {
         // first cut
-        private const double BarHeightPx = 8;
+        private const double CardBarHeight = 12; // in the content area of a page
+        private const double InfoBarHeight = 8; // in the info panel
         private const double TrackSideInset = 1;
-        private const double ReferenceTopGap = 8;
-        private const double TrackBottomWithoutReference = 4;
+        private const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
+        private const double BottomGap = 4; // room under the whole bar, with or without a text under it
 
         private SensorGraphViewModel _subscribedViewModel;
 
@@ -39,13 +41,17 @@ namespace FluentSensors.Controls.SensorBar
         }
 
 
-        // === constants for the XAML ===
-
-        public double BarHeight => BarHeightPx;
-        public CornerRadius BarCornerRadius => new(BarHeightPx / 2);
-
-
         // === dependency properties ===
+
+        // the sensor type of a fixed bar ("Data", "Level"), for its type color; a live bar takes it from its ViewModel
+        public string SensorType
+        {
+            get => (string)GetValue(SensorTypeProperty);
+            set => SetValue(SensorTypeProperty, value);
+        }
+        public static readonly DependencyProperty SensorTypeProperty =
+            DependencyProperty.Register(nameof(SensorType), typeof(string), typeof(SensorBarControl),
+                new PropertyMetadata(null, (d, _) => ((SensorBarControl)d).Recalculate()));
 
         public SensorGraphViewModel ViewModel
         {
@@ -164,12 +170,17 @@ namespace FluentSensors.Controls.SensorBar
         private Visibility GetInfoVisibility(bool isCard) => isCard ? Visibility.Collapsed : Visibility.Visible;
         private Visibility GetTextVisibility(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
-        // 1 in from the sides; without a reference under it a little room below (first cut)
-        private Thickness GetTrackMargin(string referenceText) =>
-            new(TrackSideInset, 0, TrackSideInset, string.IsNullOrEmpty(referenceText) ? TrackBottomWithoutReference : 0);
+        private double GetBarHeight(bool isCard) => isCard ? CardBarHeight : InfoBarHeight;
+        private CornerRadius GetBarCornerRadius(bool isCard) => new(GetBarHeight(isCard) / 2);
+        private Thickness GetTrackMargin() => new(TrackSideInset, 0, TrackSideInset, 0);
+        private Thickness GetRootPadding() => new(0, 0, 0, BottomGap);
+
+        // the status row of the content area is 18 high with the caption centered, 3 above the bar: 4 from its text box
+        private Thickness GetStatusRowMargin() => new(0, 0, 0, TextGap - 1);
+        private Thickness GetInfoHeaderMargin() => new(0, 0, 0, TextGap);
 
         // under the bar: in from the edge like the name above it in the content area, flush in the info panel
-        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? 4 : 0, ReferenceTopGap, 0, 0);
+        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? 4 : 0, TextGap, 0, 0);
 
 
         // === lifetime ===
@@ -225,7 +236,7 @@ namespace FluentSensors.Controls.SensorBar
 
             double trackWidth = Track.ActualWidth;
             double width = Math.Round(trackWidth * Fraction);
-            double radius = BarHeightPx / 2;
+            double radius = GetBarHeight(IsCard) / 2;
             double endRadius = Math.Clamp(radius - (trackWidth - width), 0, radius);
 
             Fill.Width = width;
@@ -267,9 +278,10 @@ namespace FluentSensors.Controls.SensorBar
         // has one, the hardware color otherwise
         private Windows.UI.Color ResolveGraphColor(SensorGraphViewModel viewModel, bool isDark)
         {
+            string sensorType = viewModel?.SensorType ?? SensorType;
             if (SettingsService.Instance.PerformanceUseSensorTypeColors
-                && viewModel != null
-                && SensorTypeGroupInfo.TryGetColors(viewModel.SensorType, viewModel.SensorName, out var typeColors))
+                && sensorType != null
+                && SensorTypeGroupInfo.TryGetColors(sensorType, viewModel?.SensorName, out var typeColors))
             {
                 return typeColors.ForTheme(isDark);
             }

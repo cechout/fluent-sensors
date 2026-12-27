@@ -115,15 +115,17 @@ namespace FluentSensors.Controls.SensorTile
 
         // === bindable helper surfaces ===
 
-        // the box: card fill and stroke, a uniform inset (first cut), and the value at 16 instead of the 18 of
-        // BodyLarge so the small card stays small
+        // the box: the fill and stroke of the start page cards, a uniform inset (first cut), and the value in the
+        // Body style instead of BodyLarge so the small card stays small
         private const double BoxPadding = 10;
-        private const double BoxedValueFontSize = 16;
-        private const double ValueFontSize = 18;
 
         private Thickness GetBoxPadding(bool isBoxed) => new(isBoxed ? BoxPadding : 0);
         private Visibility GetBoxVisibility(bool isBoxed) => isBoxed ? Visibility.Visible : Visibility.Collapsed;
-        private double GetValueFontSize(bool isBoxed) => isBoxed ? BoxedValueFontSize : ValueFontSize;
+        private Style GetValueStyle(bool isBoxed) =>
+            (Style)Application.Current.Resources[isBoxed ? "BodyTextBlockStyle" : "BodyLargeTextBlockStyle"];
+
+        // the width anchor is a Subtitle line, 28 high; boxed it keeps the width only, so the card is as tall as its text
+        private double GetAnchorHeight(bool isBoxed) => isBoxed ? 0 : double.NaN;
 
         // these follow ViewModel itself (object or null), which function bindings track; CurrentValueText and
         // CurrentValueColor change inside it and are bound as property paths in the XAML

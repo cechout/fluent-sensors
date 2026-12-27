@@ -59,7 +59,7 @@ namespace FluentSensors.Core.StaticInfo
             double maximum = PciLaneGigabytesPerSecond(link.MaxSpeed) * link.MaxWidth;
             string reference = maximum > 0 ? AppStrings.Format("SensorBar_PciBandwidth", $"{current:0.#}", $"{maximum:0.#}") : "";
 
-            return new FactBar(title, FormatPciLinkPair(link), current, maximum, reference);
+            return new FactBar(title, FormatPciLinkPair(link), current, maximum, reference, "Throughput");
         }
 
 

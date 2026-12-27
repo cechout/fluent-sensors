@@ -124,7 +124,8 @@ namespace FluentSensors.Features.Performance.Lhm
                     ValueText: MemoryMaxCapacityText,
                     Value: installed,
                     Maximum: memory.MaxCapacityBytes,
-                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_Installed", HardwareInfoFormatter.FormatBytesAsGb(installed)) : "");
+                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_Installed", HardwareInfoFormatter.FormatBytesAsGb(installed)) : "",
+                    SensorType: "Data");
             }
         }
         public string MemoryErrorCorrectionText => HardwareInfoFormatter.FormatErrorCorrection(WinStaticInfoService.Instance.Memory.ErrorCorrection);

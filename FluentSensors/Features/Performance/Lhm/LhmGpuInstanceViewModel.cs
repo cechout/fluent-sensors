@@ -438,7 +438,8 @@ namespace FluentSensors.Features.Performance.Lhm
                     ValueText: GpuSharedMemoryText,
                     Value: shared,
                     Maximum: installed,
-                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_OfInstalledRam", HardwareInfoFormatter.FormatBytesAsGb((ulong)installed)) : "");
+                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_OfInstalledRam", HardwareInfoFormatter.FormatBytesAsGb((ulong)installed)) : "",
+                    SensorType: "Data");
             }
         }
         public string GpuDeviceIdText => _staticInfo != null ? HardwareInfoFormatter.FormatPciId(_staticInfo.DeviceId) : "-";

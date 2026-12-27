@@ -293,6 +293,7 @@
                             IsCard="False"
                             Maximum="{x:Bind Battery.HealthBar.Maximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Battery.HealthBar.ReferenceText, Mode=OneWay}"
+                            SensorType="{x:Bind Battery.HealthBar.SensorType, Mode=OneWay}"
                             Value="{x:Bind Battery.HealthBar.Value, Mode=OneWay}"
                             ValueText="{x:Bind Battery.HealthBar.ValueText, Mode=OneWay}"
                             Visibility="{x:Bind BoolToVisibility(Battery.HasHealthBar), Mode=OneWay}" />

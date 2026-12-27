@@ -10,12 +10,12 @@
 
     <Grid>
 
-        <!--  boxed: a small card of its own behind the tile (the tiles that took the place of graphs), the value a step smaller  -->
+        <!--  boxed: a small card of its own behind the tile (the tiles that took the place of graphs), the value in Body  -->
         <Border
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
-            CornerRadius="4"
+            CornerRadius="{ThemeResource ControlCornerRadius}"
             Visibility="{x:Bind GetBoxVisibility(IsBoxed), Mode=OneWay}" />
 
         <Border
@@ -42,21 +42,20 @@
 
                     <!--  invisible width anchor  -->
                     <TextBlock
+                        Height="{x:Bind GetAnchorHeight(IsBoxed), Mode=OneWay}"
                         IsHitTestVisible="False"
                         Opacity="0"
                         Style="{ThemeResource SubtitleTextBlockStyle}"
                         Text="{x:Bind MaxValueText, Mode=OneWay}" />
 
                     <TextBlock
-                        FontSize="{x:Bind GetValueFontSize(IsBoxed), Mode=OneWay}"
                         Foreground="{x:Bind ViewModel.CurrentValueColor, Mode=OneWay}"
-                        Style="{ThemeResource BodyLargeTextBlockStyle}"
+                        Style="{x:Bind GetValueStyle(IsBoxed), Mode=OneWay}"
                         Text="{x:Bind ViewModel.CurrentValueText, Mode=OneWay}"
                         Typography.NumeralAlignment="Tabular"
                         Visibility="{x:Bind GetValueVisibility(ViewModel), Mode=OneWay}" />
                     <TextBlock
-                        FontSize="{x:Bind GetValueFontSize(IsBoxed), Mode=OneWay}"
-                        Style="{ThemeResource BodyLargeTextBlockStyle}"
+                        Style="{x:Bind GetValueStyle(IsBoxed), Mode=OneWay}"
                         Text="{x:Bind Text, Mode=OneWay}"
                         Visibility="{x:Bind GetTextVisibility(ViewModel, Text), Mode=OneWay}" />
                     <TextBlock

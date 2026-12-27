@@ -821,6 +821,7 @@
                             IsCard="False"
                             Maximum="{x:Bind Gpu.SharedMemoryBar.Maximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Gpu.SharedMemoryBar.ReferenceText, Mode=OneWay}"
+                            SensorType="{x:Bind Gpu.SharedMemoryBar.SensorType, Mode=OneWay}"
                             Value="{x:Bind Gpu.SharedMemoryBar.Value, Mode=OneWay}"
                             ValueText="{x:Bind Gpu.SharedMemoryBar.ValueText, Mode=OneWay}" />
                     </StackPanel>

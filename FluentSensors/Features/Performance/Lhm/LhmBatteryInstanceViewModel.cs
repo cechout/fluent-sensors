@@ -110,7 +110,8 @@ namespace FluentSensors.Features.Performance.Lhm
                     ValueText: SensorUnitFormatter.Format(FullCapacity.Value, "Energy"),
                     Value: FullCapacity.Value,
                     Maximum: DesignedCapacity.Value,
-                    ReferenceText: AppStrings.Format("SensorBar_OfDesigned", $"{percent:0}", SensorUnitFormatter.Format(DesignedCapacity.Value, "Energy")));
+                    ReferenceText: AppStrings.Format("SensorBar_OfDesigned", $"{percent:0}", SensorUnitFormatter.Format(DesignedCapacity.Value, "Energy")),
+                    SensorType: "Level");
             }
         }
         public bool HasHealthBar => HealthBar != null;

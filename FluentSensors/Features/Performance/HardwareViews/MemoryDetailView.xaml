@@ -269,6 +269,7 @@
                             IsCard="False"
                             Maximum="{x:Bind Memory.MemoryCapacityBar.Maximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Memory.MemoryCapacityBar.ReferenceText, Mode=OneWay}"
+                            SensorType="{x:Bind Memory.MemoryCapacityBar.SensorType, Mode=OneWay}"
                             Value="{x:Bind Memory.MemoryCapacityBar.Value, Mode=OneWay}"
                             ValueText="{x:Bind Memory.MemoryCapacityBar.ValueText, Mode=OneWay}" />
                     </StackPanel>

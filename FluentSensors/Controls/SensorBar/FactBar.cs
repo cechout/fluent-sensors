@@ -7,6 +7,7 @@ namespace FluentSensors.Controls.SensorBar
         string ValueText,
         double Value,
         double Maximum,
-        string ReferenceText = ""
+        string ReferenceText = "",
+        string SensorType = null // the LHM sensor type it would have, for the type color
     );
 }

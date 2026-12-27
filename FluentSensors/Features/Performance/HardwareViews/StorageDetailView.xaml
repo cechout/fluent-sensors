@@ -586,6 +586,7 @@
                                         IsCard="False"
                                         Maximum="{x:Bind Maximum}"
                                         ReferenceText="{x:Bind ReferenceText}"
+                                        SensorType="{x:Bind SensorType}"
                                         Value="{x:Bind Value}"
                                         ValueText="{x:Bind ValueText}" />
                                 </DataTemplate>
@@ -612,6 +613,7 @@
                             IsCard="False"
                             Maximum="{x:Bind Storage.StoragePciLinkBar.Maximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Storage.StoragePciLinkBar.ReferenceText, Mode=OneWay}"
+                            SensorType="{x:Bind Storage.StoragePciLinkBar.SensorType, Mode=OneWay}"
                             Value="{x:Bind Storage.StoragePciLinkBar.Value, Mode=OneWay}"
                             ValueText="{x:Bind Storage.StoragePciLinkBar.ValueText, Mode=OneWay}" />
                     </StackPanel>
