@@ -195,15 +195,18 @@ namespace FluentSensors.Features.Performance.Lhm
         public SensorGraphViewModel DataRead
         {
             get => _dataRead;
-            set { _dataRead = value; OnPropertyChanged(); }
+            set { _dataRead = value; OnPropertyChanged(); DataBarsMaximum.Track(0, value); }
         }
 
         private SensorGraphViewModel _dataWritten;
         public SensorGraphViewModel DataWritten
         {
             get => _dataWritten;
-            set { _dataWritten = value; OnPropertyChanged(); }
+            set { _dataWritten = value; OnPropertyChanged(); DataBarsMaximum.Track(1, value); }
         }
+
+        // the one end of the read and written bars of the extended view
+        public SharedBarMaximum DataBarsMaximum { get; } = new(2);
 
         private bool _isShowingExtended;
         public bool IsShowingExtended

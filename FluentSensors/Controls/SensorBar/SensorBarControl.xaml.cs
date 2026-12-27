@@ -25,8 +25,9 @@ namespace FluentSensors.Controls.SensorBar
     public sealed partial class SensorBarControl : UserControl
     {
         // first cut
-        private const double CardBarHeight = 20; // in the content area of a page; the info panel keeps the platform height
-        private const double TrackSideInset = 1;
+        private const double CardBarHeight = 32; // in the content area of a page; the info panel keeps the platform height
+        private const double TitleInset = 4; // the compact status row of a graph card: its first text 4 in
+        private const double ValueInset = 7.4; // and its value 7.4 in from the right, as SensorPanelControl
         private const double TrackCornerRadius = 4; // the corner of a graph card
         private const byte AreaAlpha = 35; // the flat area fill of a graph
         private const byte EdgeAlpha = 204; // the line of a graph
@@ -193,15 +194,17 @@ namespace FluentSensors.Controls.SensorBar
 
         private double GetCardBarHeight() => CardBarHeight;
         private CornerRadius GetTrackCornerRadius() => new(TrackCornerRadius);
-        private Thickness GetTrackMargin() => new(TrackSideInset, 0, TrackSideInset, 0);
         private Thickness GetRootPadding() => new(0, 0, 0, BottomGap);
 
         // the status row of the content area is 18 high with the caption centered, 3 above the bar: 4 from its text box
         private Thickness GetStatusRowMargin() => new(0, 0, 0, TextGap - 1);
         private Thickness GetInfoHeaderMargin() => new(0, 0, 0, TextGap);
 
+        private Thickness GetTitleInset() => new(TitleInset, 0, 0, 0);
+        private Thickness GetValueInset() => new(0, 0, ValueInset, 0);
+
         // under the bar: in from the edge like the name above it in the content area, flush in the info panel
-        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? 4 : 0, TextGap, 0, 0);
+        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? TitleInset : 0, TextGap, isCard ? ValueInset : 0, 0);
 
 
         // === lifetime ===

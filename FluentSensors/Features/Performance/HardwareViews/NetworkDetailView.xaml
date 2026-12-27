@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhBar="using:FluentSensors.Controls.SensorBar"
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhGraph="using:FluentSensors.Controls.SensorGraph"
@@ -395,38 +396,17 @@
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Network_SectionData')}" />
-                            <fhControls:SquareGridPanel
-                                MinCellHeight="90"
-                                MinCellWidth="260"
-                                Spacing="12">
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Data Uploaded"
-                                    PlaceholderUnit="GB"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Network.DataUploaded, Mode=OneWay}" />
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Data Downloaded"
-                                    PlaceholderUnit="GB"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Network.DataDownloaded, Mode=OneWay}" />
-                            </fhControls:SquareGridPanel>
-
-                            <!--  graph time range  -->
-                            <fhTimeRange:TimeRangePickerControl
-                                Margin="0,-4,0,0"
-                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
-                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
-                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <!--  uploaded and downloaded against one round end, no line under them  -->
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Network.DataUploaded.SensorName, Mode=OneWay}"
+                                HardwareKind="Network"
+                                Maximum="{x:Bind Network.DataBarsMaximum.Maximum, Mode=OneWay}"
+                                ViewModel="{x:Bind Network.DataUploaded, Mode=OneWay}" />
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Network.DataDownloaded.SensorName, Mode=OneWay}"
+                                HardwareKind="Network"
+                                Maximum="{x:Bind Network.DataBarsMaximum.Maximum, Mode=OneWay}"
+                                ViewModel="{x:Bind Network.DataDownloaded, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>

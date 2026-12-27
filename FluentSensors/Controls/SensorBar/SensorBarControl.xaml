@@ -21,14 +21,14 @@
             Margin="{x:Bind GetStatusRowMargin()}"
             Visibility="{x:Bind GetCardVisibility(IsCard), Mode=OneWay}">
             <TextBlock
-                Margin="4,0,0,0"
+                Margin="{x:Bind GetTitleInset()}"
                 VerticalAlignment="Center"
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Text="{x:Bind Title, Mode=OneWay}"
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="NoWrap" />
             <TextBlock
-                Padding="0,0,4,0"
+                Padding="{x:Bind GetValueInset()}"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Foreground="{x:Bind ValueBrush, Mode=OneWay}"
@@ -59,7 +59,6 @@
             x:Name="Track"
             Grid.Row="1"
             Height="{x:Bind GetCardBarHeight()}"
-            Margin="{x:Bind GetTrackMargin()}"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
             BorderThickness="1"

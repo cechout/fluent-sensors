@@ -352,50 +352,23 @@
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Storage_SectionSpace')}" />
-                            <fhControls:SquareGridPanel
-                                MinCellHeight="90"
-                                MinCellWidth="260"
-                                Spacing="12">
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Storage"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Used Space"
-                                    PlaceholderUnit="%"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowUnitInStatusRow="True"
-                                    ShowYAxisControls="True"
-                                    SwitchCandidates="{x:Bind Storage.UsedSpaceOptions, Mode=OneWay}"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Storage.UsedSpace, Mode=TwoWay}" />
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Storage"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Data Read"
-                                    PlaceholderUnit="GB"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Storage"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Data Written"
-                                    PlaceholderUnit="GB"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
-                            </fhControls:SquareGridPanel>
-
-                            <!--  graph time range  -->
-                            <fhTimeRange:TimeRangePickerControl
-                                Margin="0,-4,0,0"
-                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
-                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
-                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <!--  how full the drive is, then read and written against one round end, no line under them  -->
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
+                                HardwareKind="Storage"
+                                Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
+                                ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
+                                ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
+                                HardwareKind="Storage"
+                                Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
+                                ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
+                                HardwareKind="Storage"
+                                Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
+                                ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
