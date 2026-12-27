@@ -90,6 +90,7 @@
                 </Grid>
 
 
+                <!--  content  -->
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -106,12 +107,12 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!--  how full the drive is, a bar on top  -->
+                        <!--  used space, SensorBarControl  -->
                         <fhBar:SensorBarControl
                             x:Name="UsedSpaceBar"
                             Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
                             Grid.Row="0"
-                            Margin="0,0,0,4"
+                            Margin="0,0,0,8"
                             HardwareKind="Storage"
                             Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
@@ -353,7 +354,7 @@
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Storage_SectionSpace')}" />
                             <!--  (the bars 12 apart, as the graphs of an extended group)  -->
-                            <StackPanel Spacing="12">
+                            <StackPanel Spacing="10">
                                 <!--  how full the drive is, then read and written against one round end, no line under them  -->
                                 <fhBar:SensorBarControl
                                     Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
@@ -377,6 +378,7 @@
                 </Grid>
             </StackPanel>
         </ScrollViewer>
+
 
         <!--  bottom bar: overall and extended  -->
         <Border
@@ -588,8 +590,8 @@
                                         Maximum="{x:Bind Maximum}"
                                         ReferenceText="{x:Bind ReferenceText}"
                                         SensorType="{x:Bind SensorType}"
-                                        Value="{x:Bind Value}"
-                                        ValueText="{x:Bind ValueText}" />
+                                        ValueText="{x:Bind ValueText}"
+                                        Value="{x:Bind Value}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -615,8 +617,8 @@
                             Maximum="{x:Bind Storage.StoragePciLinkBar.Maximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Storage.StoragePciLinkBar.ReferenceText, Mode=OneWay}"
                             SensorType="{x:Bind Storage.StoragePciLinkBar.SensorType, Mode=OneWay}"
-                            Value="{x:Bind Storage.StoragePciLinkBar.Value, Mode=OneWay}"
-                            ValueText="{x:Bind Storage.StoragePciLinkBar.ValueText, Mode=OneWay}" />
+                            ValueText="{x:Bind Storage.StoragePciLinkBar.ValueText, Mode=OneWay}"
+                            Value="{x:Bind Storage.StoragePciLinkBar.Value, Mode=OneWay}" />
                     </StackPanel>
 
                     <!--  temperature limits the drive stores, lhm sensors read as facts  -->

@@ -106,7 +106,7 @@
                             x:Name="ChargeLevelBar"
                             Title="{x:Bind Battery.ChargeLevel.SensorName, Mode=OneWay}"
                             Grid.Row="0"
-                            Margin="0,0,0,4"
+                            Margin="0,0,0,8"
                             HardwareKind="Battery"
                             Maximum="100"
                             ViewModel="{x:Bind Battery.ChargeLevel, Mode=OneWay}" />
@@ -294,9 +294,9 @@
                             Maximum="{x:Bind Battery.HealthBar.Maximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Battery.HealthBar.ReferenceText, Mode=OneWay}"
                             SensorType="{x:Bind Battery.HealthBar.SensorType, Mode=OneWay}"
-                            Value="{x:Bind Battery.HealthBar.Value, Mode=OneWay}"
                             ValueText="{x:Bind Battery.HealthBar.ValueText, Mode=OneWay}"
-                            Visibility="{x:Bind BoolToVisibility(Battery.HasHealthBar), Mode=OneWay}" />
+                            Visibility="{x:Bind BoolToVisibility(Battery.HasHealthBar), Mode=OneWay}"
+                            Value="{x:Bind Battery.HealthBar.Value, Mode=OneWay}" />
 
                         <fhFacts:FactListControl Facts="{x:Bind Battery.Facts, Mode=OneWay}" />
 
