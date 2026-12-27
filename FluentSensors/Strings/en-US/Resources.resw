@@ -1555,9 +1555,6 @@ PnP Device ID - Windows' instance identifier for this device</value>
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Resize Hardware Info</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Corresponds to Task Manager's "Committed" value; usually exact, but can deviate occasionally.</value>
-  </data>
   <data name="Memory_RamInfoPopup.Description" xml:space="preserve">
     <value>Type - DDR generation (DDR4, DDR5, ...)
 Form Factor - DIMM (desktop) or SO-DIMM (laptop)
@@ -2448,5 +2445,13 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
   <data name="Memory_CompositionBar.Title" xml:space="preserve">
     <value>Memory Composition</value>
     <comment>the bar of in use, modified, standby and free memory</comment>
+  </data>
+  <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
+    <value>The RAM that cannot be handed out right now: In Use (held by processes, drivers and Windows) plus Modified (changed pages that must be written to the page file before their RAM can be reused). Standby is a cache of data no longer in use, kept in RAM and given up at once when memory is needed; with Free it makes up the available memory. All four parts are in RAM, Standby too.</value>
+    <comment>info of the memory used (physical) tile; In Use, Modified, Standby and Free are sensor names and stay English</comment>
+  </data>
+  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
+    <value>The commit charge: all memory that processes and Windows have reserved and that RAM or the page file must be able to hold, whether it has been touched yet or not. Its limit is the RAM plus the page file; once it is reached, programs get no more memory, even with RAM still in Standby or Free. Task Manager calls it Committed.</value>
+    <comment>info of the memory used (virtual) tile</comment>
   </data>
 </root>

@@ -1442,9 +1442,6 @@ PnP-Geräte-ID - Instanzkennung von Windows für dieses Gerät</value>
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Größe der Hardwareinfo ändern</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Entspricht dem Wert "Zugesichert" im Task-Manager; meist exakt, kann aber gelegentlich abweichen.</value>
-  </data>
   <data name="Memory_RamInfoPopup.Description" xml:space="preserve">
     <value>Typ - DDR-Generation (DDR4, DDR5, ...)
 Bauform - DIMM (Desktop) oder SO-DIMM (Laptop)
@@ -2186,5 +2183,11 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
   <data name="Memory_CompositionBar.Title" xml:space="preserve">
     <value>Speicheraufteilung</value>
+  </data>
+  <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
+    <value>Der RAM, der gerade nicht vergeben werden kann: In Use (von Prozessen, Treibern und Windows belegt) plus Modified (geänderte Seiten, die erst in die Auslagerungsdatei geschrieben werden müssen, bevor ihr RAM neu vergeben wird). Standby ist ein Cache nicht mehr benutzter Daten, der im RAM bleibt und sofort freigegeben wird, wenn Speicher gebraucht wird; zusammen mit Free ergibt er den verfügbaren Speicher. Alle vier Teile liegen im RAM, auch Standby.</value>
+  </data>
+  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
+    <value>Der zugesicherte Speicher: aller Speicher, den Prozesse und Windows reserviert haben und den RAM oder Auslagerungsdatei aufnehmen können müssen, ob er schon benutzt wird oder nicht. Seine Grenze ist RAM plus Auslagerungsdatei; ist sie erreicht, bekommen Programme keinen Speicher mehr, auch wenn im RAM noch Standby oder Free liegt. Im Task-Manager heißt er „Zugesichert“.</value>
   </data>
 </root>

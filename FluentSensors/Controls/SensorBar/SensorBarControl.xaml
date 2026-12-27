@@ -75,6 +75,8 @@
             BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
             BorderThickness="1"
             CornerRadius="{x:Bind GetTrackCornerRadius()}"
+            PointerExited="Track_PointerExited"
+            PointerMoved="Track_PointerMoved"
             SizeChanged="Track_SizeChanged"
             Visibility="{x:Bind GetCardVisibility(IsCard), Mode=OneWay}">
             <Border
@@ -85,6 +87,12 @@
                 BorderBrush="{x:Bind EdgeBrush, Mode=OneWay}"
                 BorderThickness="0,0,1,0" />
         </Border>
+
+        <!--  the hover label, over the track and free to reach above it  -->
+        <Canvas
+            x:Name="HoverCanvas"
+            Grid.Row="1"
+            IsHitTestVisible="False" />
 
         <!--  info panel: a plain ProgressBar at its platform height  -->
         <ProgressBar

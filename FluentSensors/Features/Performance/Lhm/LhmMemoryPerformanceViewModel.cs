@@ -362,10 +362,15 @@ namespace FluentSensors.Features.Performance.Lhm
                 };
                 if (setPart == null) return;
 
+                // the parts leave while the engine switch "Windows: Memory" is off, and the bar and the graphs with them
                 var part = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(part, entry);
-                entry.PropertyChanged += (s, e) => OnEntryValueChanged(part, entry, e);
-                setPart(part);
+                entry.PropertyChanged += (s, e) =>
+                {
+                    if (e.PropertyName == nameof(LhmSensorEntry.IsActive)) setPart(entry.IsActive ? part : null);
+                    else OnEntryValueChanged(part, entry, e);
+                };
+                setPart(entry.IsActive ? part : null);
             }
         }
 

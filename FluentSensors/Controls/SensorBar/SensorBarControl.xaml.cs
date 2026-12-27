@@ -1,8 +1,10 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
 using System.ComponentModel;
+using Windows.Foundation;
 
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
@@ -52,9 +54,13 @@ namespace FluentSensors.Controls.SensorBar
 
         private SensorGraphViewModel _subscribedViewModel;
 
+        private readonly BarHoverLabel _hoverLabel;
+        private Point? _hoverPosition; // the pointer over the track, null while it is elsewhere
+
         public SensorBarControl()
         {
             InitializeComponent();
+            _hoverLabel = new BarHoverLabel(HoverCanvas);
 
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
@@ -276,6 +282,31 @@ namespace FluentSensors.Controls.SensorBar
 
         private void Track_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFill();
 
+        private void Track_PointerMoved(object sender, PointerRoutedEventArgs e)
+        {
+            _hoverPosition = e.GetCurrentPoint(HoverCanvas).Position;
+            UpdateHover();
+        }
+
+        private void Track_PointerExited(object sender, PointerRoutedEventArgs e)
+        {
+            _hoverPosition = null;
+            UpdateHover();
+        }
+
+        // the value beside the pointer, only while it is inside the level (the 1 px frame before it)
+        private void UpdateHover()
+        {
+            if (_hoverPosition is not { } position || Fill.Width <= 0 || position.X < 1 || position.X > 1 + Fill.Width
+                || BarBrush is not SolidColorBrush brush)
+            {
+                _hoverLabel.Hide();
+                return;
+            }
+
+            _hoverLabel.Show(position, DisplayedValueText, brush.Color);
+        }
+
         // the level keeps a straight end, closed off by its line, inside the frame of the track; only on its last pixels
         // does the end round off with the inner corner, so it never stands over it
         private void UpdateFill()
@@ -290,6 +321,7 @@ namespace FluentSensors.Controls.SensorBar
             Fill.Width = width;
             Fill.CornerRadius = new CornerRadius(radius, endRadius, endRadius, radius);
             Fill.Visibility = width >= 1 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateHover();
         }
 
 
@@ -307,6 +339,7 @@ namespace FluentSensors.Controls.SensorBar
             Fraction = hasValue && Maximum > 0 ? Math.Clamp(value / Maximum, 0, 1) : 0;
             DisplayedValueText = hasValue ? text : "-";
             MaximumText = FormatMaximum(Maximum, viewModel?.SensorType ?? SensorType);
+            UpdateHover();
 
             ValueBrush = viewModel?.CurrentValueColor ?? DefaultTextColor.ForTheme(isDark);
 

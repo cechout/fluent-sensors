@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using Windows.Foundation;
 
 using FluentSensors.Common.Sensors;
 using FluentSensors.Controls.SensorGraph;
@@ -28,9 +30,15 @@ namespace FluentSensors.Controls.SensorBar
         private IReadOnlyList<CompositionSegment> _subscribedSegments = Array.Empty<CompositionSegment>();
         private bool _isLoaded;
 
+        // the drawn parts with a line, inner x from and to, for the hover label
+        private readonly List<(double Start, double End, CompositionSegment Segment, Windows.UI.Color Color)> _hoverParts = new();
+        private readonly BarHoverLabel _hoverLabel;
+        private Point? _hoverPosition; // the pointer over the track, null while it is elsewhere
+
         public CompositionBarControl()
         {
             InitializeComponent();
+            _hoverLabel = new BarHoverLabel(HoverCanvas);
 
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
@@ -135,6 +143,37 @@ namespace FluentSensors.Controls.SensorBar
 
         private void Track_SizeChanged(object sender, SizeChangedEventArgs e) => Rebuild();
 
+        private void Track_PointerMoved(object sender, PointerRoutedEventArgs e)
+        {
+            _hoverPosition = e.GetCurrentPoint(HoverCanvas).Position;
+            UpdateHover();
+        }
+
+        private void Track_PointerExited(object sender, PointerRoutedEventArgs e)
+        {
+            _hoverPosition = null;
+            UpdateHover();
+        }
+
+        // the name and value of the part under the pointer ("In Use: 20.9 GB"); none over the empty rest
+        private void UpdateHover()
+        {
+            if (_hoverPosition is { } position)
+            {
+                double x = position.X - 1; // inside the 1 px frame
+                foreach (var part in _hoverParts)
+                {
+                    if (x < part.Start || x > part.End) continue;
+
+                    string value = part.Segment.ViewModel?.CurrentValueText ?? "-";
+                    _hoverLabel.Show(position, $"{part.Segment.Label}: {value}", part.Color);
+                    return;
+                }
+            }
+
+            _hoverLabel.Hide();
+        }
+
 
         // === drawing ===
 
@@ -166,6 +205,7 @@ namespace FluentSensors.Controls.SensorBar
         {
             var segments = Segments ?? Array.Empty<CompositionSegment>();
             PartsPanel.Children.Clear();
+            _hoverParts.Clear();
 
             double[] values = segments.Select(s => s.ViewModel is { } vm && !double.IsNaN(vm.CurrentRaw) ? Math.Max(0, vm.CurrentRaw) : 0).ToArray();
             double total = values.Sum();
@@ -177,7 +217,11 @@ namespace FluentSensors.Controls.SensorBar
             MaximumText = SensorBarControl.FormatMaximum(total, segments.FirstOrDefault(s => s.ViewModel != null)?.ViewModel.SensorType);
 
             double innerWidth = Math.Max(0, Track.ActualWidth - 2); // inside the 1 px frame
-            if (total <= 0 || innerWidth <= 0) return;
+            if (total <= 0 || innerWidth <= 0)
+            {
+                UpdateHover();
+                return;
+            }
 
             bool isDark = ActualTheme == ElementTheme.Dark;
             double radius = SensorBarControl.TrackCornerRadius - 1;
@@ -207,6 +251,7 @@ namespace FluentSensors.Controls.SensorBar
                         BorderThickness = new Thickness(0, 0, 1, 0),
                         CornerRadius = new CornerRadius(startRadius, endRadius, endRadius, startRadius)
                     });
+                    _hoverParts.Add((start, end, segment, color));
                 }
                 else if (width > 0)
                 {
@@ -215,6 +260,8 @@ namespace FluentSensors.Controls.SensorBar
 
                 start = end;
             }
+
+            UpdateHover();
         }
 
         // the rule of the graph cards on the graphs page

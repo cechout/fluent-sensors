@@ -167,8 +167,10 @@
                                 HorizontalSpacing="16"
                                 VerticalSpacing="0">
                                 <fhTile:SensorTileControl
+                                    x:Uid="Memory_MemoryUsedPhysicalTile"
                                     Title="{x:Bind loc:AppTerms.Get('Memory_MemoryUsedPhysical')}"
                                     Width="Auto"
+                                    ShowInfoButton="True"
                                     ViewModel="{x:Bind Memory.Used, Mode=OneWay}" />
                                 <fhTile:SensorTileControl
                                     x:Uid="Memory_MemoryUsedVirtualTile"

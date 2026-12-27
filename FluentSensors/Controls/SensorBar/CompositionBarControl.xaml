@@ -46,9 +46,17 @@
             BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
             BorderThickness="1"
             CornerRadius="{x:Bind GetTrackCornerRadius()}"
+            PointerExited="Track_PointerExited"
+            PointerMoved="Track_PointerMoved"
             SizeChanged="Track_SizeChanged">
             <StackPanel x:Name="PartsPanel" Orientation="Horizontal" />
         </Border>
+
+        <!--  the hover label, over the track and free to reach above it  -->
+        <Canvas
+            x:Name="HoverCanvas"
+            Grid.Row="1"
+            IsHitTestVisible="False" />
 
         <!--  every part with its value, on the insets of the status row  -->
         <controls:WrapPanel
