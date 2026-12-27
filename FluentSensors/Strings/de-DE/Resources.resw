@@ -1991,8 +1991,7 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Link (aktuell / maximal) - PCIe-Generation und Anzahl der Lanes; aktuell ist, was die GPU mit ihrem Steckplatz ausgehandelt hat, maximal, was die GPU selbst unterstützt
-Ein niedrigerer aktueller Wert bedeutet, dass Steckplatz, Riser oder die Laptop-Verdrahtung begrenzen oder der Link gerade Strom spart
-Der Balken zeigt die nutzbare Bandbreite des aktuellen Links gegen die maximale</value>
+Ein niedrigerer aktueller Wert bedeutet, dass Steckplatz, Riser oder die Laptop-Verdrahtung begrenzen oder der Link gerade Strom spart</value>
   </data>
   <data name="Gpu_PciPopup.SourceIntro" xml:space="preserve">
     <value>Quelle:</value>

@@ -89,41 +89,47 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!--  brightness beside the refresh rate as bars, no graphs; narrow: stacked  -->
-                    <Grid
-                        x:Name="BarsGrid"
+                    <!--  brightness above the refresh rate as bars, no graphs; then the mode as tiles in a box  -->
+                    <StackPanel
                         Grid.Row="0"
                         Margin="0,0,0,8"
-                        ColumnSpacing="8"
-                        RowSpacing="12"
-                        SizeChanged="BarsGrid_SizeChanged">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition x:Name="SecondBarColumn" Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
+                        Spacing="12">
                         <fhBar:SensorBarControl
                             Title="{x:Bind Display.Brightness.SensorName, Mode=OneWay}"
-                            Grid.Row="0"
-                            Grid.Column="0"
                             HardwareKind="Display"
                             Maximum="100"
                             ViewModel="{x:Bind Display.Brightness, Mode=OneWay}" />
 
                         <fhBar:SensorBarControl
-                            x:Name="RefreshRateBar"
                             Title="{x:Bind Display.RefreshRate.SensorName, Mode=OneWay}"
-                            Grid.Row="0"
-                            Grid.Column="1"
                             HardwareKind="Display"
                             Maximum="{x:Bind Display.RefreshRateMaximum, Mode=OneWay}"
                             ReferenceText="{x:Bind Display.RefreshRateReferenceText, Mode=OneWay}"
                             ViewModel="{x:Bind Display.RefreshRate, Mode=OneWay}" />
-                    </Grid>
+
+                        <Border
+                            Margin="0,4,0,0"
+                            Padding="12"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                            <controls:WrapPanel HorizontalSpacing="16" VerticalSpacing="12">
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind loc:AppTerms.Get('Display_Resolution')}"
+                                    Width="Auto"
+                                    Text="{x:Bind Display.ResolutionText, Mode=OneWay}" />
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind loc:AppTerms.Get('Display_Scale')}"
+                                    Width="Auto"
+                                    Text="{x:Bind Display.ScaleText, Mode=OneWay}" />
+                                <fhTile:SensorTileControl
+                                    Title="{x:Bind loc:AppTerms.Get('Display_Gpu')}"
+                                    Width="Auto"
+                                    Text="{x:Bind Display.GpuText, Mode=OneWay}" />
+                            </controls:WrapPanel>
+                        </Border>
+                    </StackPanel>
                 </Grid>
             </StackPanel>
         </ScrollViewer>
@@ -197,16 +203,6 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <StackPanel Spacing="2">
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind loc:AppTerms.Get('Display_Gpu')}" />
-                            <TextBlock
-                                Style="{ThemeResource BodyTextBlockStyle}"
-                                Text="{x:Bind Display.GpuText, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
                     </StackPanel>
 
                     <!--  signal: what the mode amounts to on the cable, computed from it  -->

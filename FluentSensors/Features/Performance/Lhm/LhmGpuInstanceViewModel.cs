@@ -273,6 +273,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 if (_sharedMemory == value) return;
                 _sharedMemory = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(SharedMemoryReferenceText));
                 if (value != null) SensorSwitchStateService.Instance.SetSelectedSensorId(HardwareName, "SharedMemory", value.SensorId);
             }
         }
@@ -282,6 +283,7 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             _sharedMemory = value;
             OnPropertyChanged(nameof(SharedMemory));
+            OnPropertyChanged(nameof(SharedMemoryReferenceText));
         }
 
         // not charted; the y-axis maximum of SharedMemory, in the unit of its sensors
@@ -299,11 +301,16 @@ namespace FluentSensors.Features.Performance.Lhm
             }
         }
 
+        // "of 15.8 GB" under the shared memory bar, empty while the total is unknown
+        public string SharedMemoryReferenceText => double.IsNaN(SharedMemoryTotal) || SharedMemory == null
+            ? ""
+            : AppStrings.Format("SensorBar_OfTotal", SensorUnitFormatter.Format(SharedMemoryTotal, SharedMemory.SensorType));
+
         private double _reportedSharedMemoryTotal;
         internal double ReportedSharedMemoryTotal
         {
             get => _reportedSharedMemoryTotal;
-            set { _reportedSharedMemoryTotal = value; OnPropertyChanged(nameof(SharedMemoryTotal)); }
+            set { _reportedSharedMemoryTotal = value; OnPropertyChanged(nameof(SharedMemoryTotal)); OnPropertyChanged(nameof(SharedMemoryReferenceText)); }
         }
 
         // LHM reports gpu memory in MB up to 0.9.6 and in GB after it
@@ -311,7 +318,7 @@ namespace FluentSensors.Features.Performance.Lhm
         internal bool IsSharedMemoryInGigabytes
         {
             get => _isSharedMemoryInGigabytes;
-            set { _isSharedMemoryInGigabytes = value; OnPropertyChanged(nameof(SharedMemoryTotal)); }
+            set { _isSharedMemoryInGigabytes = value; OnPropertyChanged(nameof(SharedMemoryTotal)); OnPropertyChanged(nameof(SharedMemoryReferenceText)); }
         }
 
         // not charted; the y-axis maximum of MemoryUsed, the reported total (the D3D total where the driver has none)
@@ -430,7 +437,6 @@ namespace FluentSensors.Features.Performance.Lhm
         // the PCI Express link; the section only shows for a gpu that has one
         public bool HasPciLink => _staticInfo?.PciLink != null;
         public string GpuPciLinkText => HardwareInfoFormatter.FormatPciLinkPair(_staticInfo?.PciLink);
-        public FactBar? GpuPciLinkBar => HardwareInfoFormatter.PciLinkBar(_staticInfo?.PciLink, AppTerms.Get("Info_PciLinkCurrentMax"));
 
 
         // === event handlers ===
@@ -447,9 +453,9 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             nameof(GpuNameText), nameof(GpuVendorText), nameof(GpuDriverVersionText),
             nameof(GpuDisplayText), nameof(GpuDedicatedMemoryText), nameof(GpuSharedMemoryText),
-            nameof(GpuDeviceIdText), nameof(GpuPnpDeviceIdText), nameof(SharedMemoryTotal),
+            nameof(GpuDeviceIdText), nameof(GpuPnpDeviceIdText), nameof(SharedMemoryTotal), nameof(SharedMemoryReferenceText),
             nameof(GpuDriverDateText), nameof(GpuBoardVendorText), nameof(HasPciLink),
-            nameof(GpuPciLinkText), nameof(GpuPciLinkBar)
+            nameof(GpuPciLinkText)
         };
 
 

@@ -14,14 +14,15 @@ namespace FluentSensors.Controls.SensorBar
 {
     // the sensor bar:
     // a fill level against a known maximum (used space of a drive, charge level, brightness), for values whose history
-    // tells little; the barred counterpart of SensorPanelControl and SensorTileControl
+    // tells little; the barred counterpart of SensorPanelControl and SensorTileControl, drawn like the storage bars of
+    // the Windows settings instead of a ProgressBar
     // - live: ViewModel gives the value, Maximum the end of the bar in the same raw unit
     // - fixed: Value, Maximum and ValueText from the consumer (the info panel facts)
     // the bar takes the graph color of the hardware, the threshold color while one is breached
     public sealed partial class SensorBarControl : UserControl
     {
         // first cut
-        private const double BarHeightPx = 6;
+        private const double BarHeightPx = 8;
 
         private SensorGraphViewModel _subscribedViewModel;
 
@@ -126,7 +127,8 @@ namespace FluentSensors.Controls.SensorBar
             private set => SetValue(FractionProperty, value);
         }
         public static readonly DependencyProperty FractionProperty =
-            DependencyProperty.Register(nameof(Fraction), typeof(double), typeof(SensorBarControl), new PropertyMetadata(0.0));
+            DependencyProperty.Register(nameof(Fraction), typeof(double), typeof(SensorBarControl),
+                new PropertyMetadata(0.0, (d, _) => ((SensorBarControl)d).UpdateFill()));
 
         public string DisplayedValueText
         {
@@ -158,6 +160,9 @@ namespace FluentSensors.Controls.SensorBar
         private Visibility GetCardVisibility(bool isCard) => isCard ? Visibility.Visible : Visibility.Collapsed;
         private Visibility GetInfoVisibility(bool isCard) => isCard ? Visibility.Collapsed : Visibility.Visible;
         private Visibility GetTextVisibility(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+
+        // under the bar: in from the edge like the name above it in the content area, flush in the info panel
+        private Thickness GetReferenceMargin(bool isCard) => new(isCard ? 4 : 0, 6, 0, 0);
 
 
         // === lifetime ===
@@ -198,6 +203,26 @@ namespace FluentSensors.Controls.SensorBar
             {
                 Recalculate();
             }
+        }
+
+
+        // === fill ===
+
+        private void Track_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFill();
+
+        // the fill keeps a straight end inside the rounded track; only on its last pixels does the end round off with
+        // the track, so it never stands over the track corners
+        private void UpdateFill()
+        {
+            if (Track == null) return; // before InitializeComponent
+
+            double trackWidth = Track.ActualWidth;
+            double width = Math.Round(trackWidth * Fraction);
+            double radius = BarHeightPx / 2;
+            double endRadius = Math.Clamp(radius - (trackWidth - width), 0, radius);
+
+            Fill.Width = width;
+            Fill.CornerRadius = new CornerRadius(radius, endRadius, endRadius, radius);
         }
 
 

@@ -2226,8 +2226,7 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Link (Current / Maximum) - PCIe generation and number of lanes; current is what the GPU negotiated with its slot, maximum what the GPU itself supports
-A lower current value means the slot, a riser or the laptop wiring limits it, or the link is saving power
-The bar shows the usable bandwidth of the current link against the maximum</value>
+A lower current value means the slot, a riser or the laptop wiring limits it, or the link is saving power</value>
   </data>
   <data name="Gpu_PciPopup.SourceIntro" xml:space="preserve">
     <value>Source:</value>

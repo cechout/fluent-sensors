@@ -128,9 +128,14 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             switch (entry.SensorType, entry.Name)
             {
-                // a bar on top; its graph is a reading of the Detail switch too
+                // a bar on top; its graph is a reading of the Detail switch too, and the sidebar graph keeps its fixed 0
+                // to 100 %, which no panel sets any more
                 case ("Level", "Charge Level"):
-                    AttachGraph(entry, graph => battery.ChargeLevel = graph);
+                    AttachGraph(entry, graph =>
+                    {
+                        graph?.ApplyViewOverrides(null, false, 100);
+                        battery.ChargeLevel = graph;
+                    });
                     RegisterDetailCandidate(battery, entry);
                     break;
 

@@ -1991,8 +1991,7 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Linka (aktuální / maximální) - generace PCIe a počet linek; aktuální je to, co GPU vyjednala se slotem, maximální to, co GPU sama podporuje
-Nižší aktuální hodnota znamená, že omezuje slot, riser nebo zapojení notebooku, nebo linka právě šetří energii
-Pruh ukazuje využitelnou propustnost aktuální linky proti maximální</value>
+Nižší aktuální hodnota znamená, že omezuje slot, riser nebo zapojení notebooku, nebo linka právě šetří energii</value>
   </data>
   <data name="Gpu_PciPopup.SourceIntro" xml:space="preserve">
     <value>Zdroj:</value>

@@ -86,7 +86,18 @@ namespace FluentSensors.Features.Performance.Win
             }
         }
 
-        // how Windows drives it right now: the short facts as a group, the long ones on lines of their own
+        // --- tiles ---
+        // how Windows drives it right now, the facts that read at a glance; in the content area, not in the info panel
+
+        public string ResolutionText => MatchStaticInfo() is { } info
+            ? HardwareInfoFormatter.FormatResolution(info.WidthPixels, info.HeightPixels)
+            : "-";
+
+        public string ScaleText => MatchStaticInfo() is { } info
+            ? HardwareInfoFormatter.FormatScale(info.ScalePercent)
+            : "-";
+
+        // how Windows drives it right now, the rest of it: the short facts as a group, the long ones on lines of their own
         public IReadOnlyList<HardwareFact> ModeFacts
         {
             get
@@ -96,8 +107,6 @@ namespace FluentSensors.Features.Performance.Win
 
                 return new List<HardwareFact>
                 {
-                    new(AppTerms.Get("Display_Resolution"), HardwareInfoFormatter.FormatResolution(info.WidthPixels, info.HeightPixels)),
-                    new(AppTerms.Get("Display_Scale"), HardwareInfoFormatter.FormatScale(info.ScalePercent)),
                     new(AppTerms.Get("Display_Connector"), HardwareInfoFormatter.FormatDisplayConnector(info.OutputTechnology))
                 };
             }
@@ -108,7 +117,7 @@ namespace FluentSensors.Features.Performance.Win
             ? HardwareInfoFormatter.FormatRefreshRateWithFrameTime(info.RefreshRateHz)
             : "-";
 
-        // the adapter that scans the display out
+        // the adapter that scans the display out, a tile
         public string GpuText
         {
             get
@@ -228,6 +237,8 @@ namespace FluentSensors.Features.Performance.Win
             OnPropertyChanged(nameof(GeneralFacts));
             OnPropertyChanged(nameof(ModeFacts));
             OnPropertyChanged(nameof(RefreshRateText));
+            OnPropertyChanged(nameof(ResolutionText));
+            OnPropertyChanged(nameof(ScaleText));
             OnPropertyChanged(nameof(RefreshRateMaximum));
             OnPropertyChanged(nameof(RefreshRateReferenceText));
             OnPropertyChanged(nameof(GpuText));

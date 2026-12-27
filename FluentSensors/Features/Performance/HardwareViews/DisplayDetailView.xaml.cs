@@ -12,12 +12,6 @@ namespace FluentSensors.Features.Performance.HardwareViews
 {
     public sealed partial class DisplayDetailView : UserControl
     {
-        // === fields ===
-
-        // below it the two bars stack
-        private const double NarrowBarsLayoutThreshold = 560;
-
-
         // === constructor ===
 
         public DisplayDetailView()
@@ -69,15 +63,6 @@ namespace FluentSensors.Features.Performance.HardwareViews
             InfoPanelColumn.Width = new GridLength(width);
             ContentColumn.Width = new GridLength(1, GridUnitType.Star);
             PerformanceViewModel.Instance.InfoPanelWidth = width;
-        }
-
-        // the refresh rate bar moves under the brightness bar when both no longer fit beside each other
-        private void BarsGrid_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            bool isNarrow = e.NewSize.Width < NarrowBarsLayoutThreshold;
-            SecondBarColumn.Width = isNarrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-            Grid.SetRow(RefreshRateBar, isNarrow ? 1 : 0);
-            Grid.SetColumn(RefreshRateBar, isNarrow ? 0 : 1);
         }
     }
 }

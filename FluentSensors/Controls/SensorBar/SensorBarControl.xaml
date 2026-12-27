@@ -8,16 +8,19 @@
     mc:Ignorable="d">
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
-        <!--  card: the status row of a graph card above, the bar and its reference in the card below  -->
-        <Grid RowSpacing="3" Visibility="{x:Bind GetCardVisibility(IsCard), Mode=OneWay}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="18" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <!--  content area: the status row of a graph card, name left and value right  -->
+        <Grid
+            Grid.Row="0"
+            Height="18"
+            Margin="0,0,0,3"
+            Visibility="{x:Bind GetCardVisibility(IsCard), Mode=OneWay}">
             <TextBlock
-                Grid.Row="0"
                 Margin="4,0,0,0"
                 VerticalAlignment="Center"
                 Style="{StaticResource CaptionTextBlockStyle}"
@@ -25,45 +28,21 @@
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="NoWrap" />
             <TextBlock
-                Grid.Row="0"
-                Padding="0,0,7.4,0"
+                Padding="0,0,4,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Foreground="{x:Bind ValueBrush, Mode=OneWay}"
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Text="{x:Bind DisplayedValueText, Mode=OneWay}"
                 Typography.NumeralAlignment="Tabular" />
-
-            <Border
-                Grid.Row="1"
-                Padding="12,12,12,10"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
-                BorderThickness="1"
-                CornerRadius="4">
-                <StackPanel Spacing="8">
-                    <ProgressBar
-                        Height="{x:Bind BarHeight}"
-                        MinHeight="{x:Bind BarHeight}"
-                        CornerRadius="{x:Bind BarCornerRadius}"
-                        Foreground="{x:Bind BarBrush, Mode=OneWay}"
-                        IsIndeterminate="False"
-                        Maximum="1"
-                        Minimum="0"
-                        Value="{x:Bind Fraction, Mode=OneWay}" />
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind ReferenceText, Mode=OneWay}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="NoWrap"
-                        Visibility="{x:Bind GetTextVisibility(ReferenceText), Mode=OneWay}" />
-                </StackPanel>
-            </Border>
         </Grid>
 
-        <!--  info panel: a fact (label above its value) with the bar under it  -->
-        <StackPanel Spacing="2" Visibility="{x:Bind GetInfoVisibility(IsCard), Mode=OneWay}">
+        <!--  info panel: a fact, its label above its value  -->
+        <StackPanel
+            Grid.Row="0"
+            Margin="0,0,0,8"
+            Spacing="2"
+            Visibility="{x:Bind GetInfoVisibility(IsCard), Mode=OneWay}">
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{ThemeResource CaptionTextBlockStyle}"
@@ -73,23 +52,30 @@
                 Style="{ThemeResource BodyTextBlockStyle}"
                 Text="{x:Bind DisplayedValueText, Mode=OneWay}"
                 TextWrapping="Wrap" />
-            <ProgressBar
-                Height="{x:Bind BarHeight}"
-                MinHeight="{x:Bind BarHeight}"
-                Margin="0,6,0,0"
-                CornerRadius="{x:Bind BarCornerRadius}"
-                Foreground="{x:Bind BarBrush, Mode=OneWay}"
-                IsIndeterminate="False"
-                Maximum="1"
-                Minimum="0"
-                Value="{x:Bind Fraction, Mode=OneWay}" />
-            <TextBlock
-                Margin="0,2,0,0"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{ThemeResource CaptionTextBlockStyle}"
-                Text="{x:Bind ReferenceText, Mode=OneWay}"
-                TextWrapping="Wrap"
-                Visibility="{x:Bind GetTextVisibility(ReferenceText), Mode=OneWay}" />
         </StackPanel>
+
+        <!--  the bar: a rounded gray track, the fill inside it with a straight end, like the storage bars of the Windows settings  -->
+        <Border
+            x:Name="Track"
+            Grid.Row="1"
+            Height="{x:Bind BarHeight}"
+            Background="{ThemeResource ControlStrongFillColorDisabledBrush}"
+            CornerRadius="{x:Bind BarCornerRadius}"
+            SizeChanged="Track_SizeChanged">
+            <Border
+                x:Name="Fill"
+                Width="0"
+                HorizontalAlignment="Left"
+                Background="{x:Bind BarBrush, Mode=OneWay}" />
+        </Border>
+
+        <TextBlock
+            Grid.Row="2"
+            Margin="{x:Bind GetReferenceMargin(IsCard), Mode=OneWay}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{x:Bind ReferenceText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind GetTextVisibility(ReferenceText), Mode=OneWay}" />
     </Grid>
 </UserControl>
