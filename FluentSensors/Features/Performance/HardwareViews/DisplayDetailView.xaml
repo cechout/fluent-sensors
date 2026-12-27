@@ -89,7 +89,7 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!--  brightness above the refresh rate as bars, no graphs; then the mode as tiles in a box  -->
+                    <!--  brightness above the refresh rate as bars, no graphs; then the value tiles  -->
                     <StackPanel
                         Grid.Row="0"
                         Margin="0,0,0,8"
@@ -107,22 +107,32 @@
                             ReferenceText="{x:Bind Display.RefreshRateReferenceText, Mode=OneWay}"
                             ViewModel="{x:Bind Display.RefreshRate, Mode=OneWay}" />
 
-                        <!--  the mode as small boxed tiles  -->
-                        <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
+                        <!--  current value tiles as on every page, then the mode beside them  -->
+                        <controls:WrapPanel
+                            Margin="4,0,4,0"
+                            HorizontalSpacing="16"
+                            VerticalSpacing="0">
+                            <fhTile:SensorTileControl
+                                Title="{x:Bind Display.Brightness.SensorName, Mode=OneWay}"
+                                Width="Auto"
+                                MaxValueText="000,0 %"
+                                ViewModel="{x:Bind Display.Brightness, Mode=OneWay}" />
+                            <fhTile:SensorTileControl
+                                Title="{x:Bind Display.RefreshRate.SensorName, Mode=OneWay}"
+                                Width="Auto"
+                                MaxValueText="000,0 Hz"
+                                ViewModel="{x:Bind Display.RefreshRate, Mode=OneWay}" />
                             <fhTile:SensorTileControl
                                 Title="{x:Bind loc:AppTerms.Get('Display_Resolution')}"
                                 Width="Auto"
-                                IsBoxed="True"
                                 Text="{x:Bind Display.ResolutionText, Mode=OneWay}" />
                             <fhTile:SensorTileControl
                                 Title="{x:Bind loc:AppTerms.Get('Display_Scale')}"
                                 Width="Auto"
-                                IsBoxed="True"
                                 Text="{x:Bind Display.ScaleText, Mode=OneWay}" />
                             <fhTile:SensorTileControl
                                 Title="{x:Bind loc:AppTerms.Get('Display_Gpu')}"
                                 Width="Auto"
-                                IsBoxed="True"
                                 Text="{x:Bind Display.GpuText, Mode=OneWay}" />
                         </controls:WrapPanel>
                     </StackPanel>

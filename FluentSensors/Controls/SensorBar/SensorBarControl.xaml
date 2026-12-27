@@ -54,21 +54,39 @@
                 TextWrapping="Wrap" />
         </StackPanel>
 
-        <!--  the bar: a rounded gray track, the fill inside it with a straight end, like the storage bars of the Windows settings  -->
+        <!--  content area: the track is a graph card, the level its area fill, closed off by the line of a graph  -->
         <Border
             x:Name="Track"
             Grid.Row="1"
             Height="{x:Bind GetBarHeight(IsCard), Mode=OneWay}"
             Margin="{x:Bind GetTrackMargin()}"
-            Background="{ThemeResource ControlStrongFillColorDisabledBrush}"
-            CornerRadius="{x:Bind GetBarCornerRadius(IsCard), Mode=OneWay}"
-            SizeChanged="Track_SizeChanged">
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
+            BorderThickness="1"
+            CornerRadius="{x:Bind GetTrackCornerRadius()}"
+            SizeChanged="Track_SizeChanged"
+            Visibility="{x:Bind GetCardVisibility(IsCard), Mode=OneWay}">
             <Border
                 x:Name="Fill"
                 Width="0"
                 HorizontalAlignment="Left"
-                Background="{x:Bind BarBrush, Mode=OneWay}" />
+                Background="{x:Bind AreaBrush, Mode=OneWay}"
+                BorderBrush="{x:Bind EdgeBrush, Mode=OneWay}"
+                BorderThickness="0,0,1,0" />
         </Border>
+
+        <!--  info panel: a plain ProgressBar  -->
+        <ProgressBar
+            Grid.Row="1"
+            Height="{x:Bind GetBarHeight(IsCard), Mode=OneWay}"
+            MinHeight="{x:Bind GetBarHeight(IsCard), Mode=OneWay}"
+            CornerRadius="{x:Bind GetInfoBarCornerRadius()}"
+            Foreground="{x:Bind BarBrush, Mode=OneWay}"
+            IsIndeterminate="False"
+            Maximum="1"
+            Minimum="0"
+            Value="{x:Bind Fraction, Mode=OneWay}"
+            Visibility="{x:Bind GetInfoVisibility(IsCard), Mode=OneWay}" />
 
         <TextBlock
             Grid.Row="2"

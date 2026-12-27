@@ -344,7 +344,7 @@
                                 TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
 
-                        <!--  space and data: how full the drive is as a bar, then the totals read and written as tiles  -->
+                        <!--  space and data: how full the drive is, then the totals read and written  -->
                         <!--  (used space in percent from LHM or in bytes from the Windows source, the unit names which)  -->
                         <StackPanel Spacing="8">
                             <TextBlock
@@ -352,25 +352,50 @@
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Storage_SectionSpace')}" />
-                            <fhBar:SensorBarControl
-                                Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
-                                HardwareKind="Storage"
-                                Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
-                                ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
-                                ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
-                            <!--  the counters as small boxed tiles, where their graphs were  -->
-                            <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
-                                    Width="Auto"
-                                    IsBoxed="True"
+                            <fhControls:SquareGridPanel
+                                MinCellHeight="90"
+                                MinCellWidth="260"
+                                Spacing="12">
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Storage"
+                                    IsAutoScaledOverride="True"
+                                    PlaceholderSensorName="Used Space"
+                                    PlaceholderUnit="%"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowUnitInStatusRow="True"
+                                    ShowYAxisControls="True"
+                                    SwitchCandidates="{x:Bind Storage.UsedSpaceOptions, Mode=OneWay}"
+                                    ThresholdLabelAlwaysVisible="False"
+                                    ViewModel="{x:Bind Storage.UsedSpace, Mode=TwoWay}" />
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Storage"
+                                    IsAutoScaledOverride="True"
+                                    PlaceholderSensorName="Data Read"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
                                     ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
-                                    Width="Auto"
-                                    IsBoxed="True"
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Storage"
+                                    IsAutoScaledOverride="True"
+                                    PlaceholderSensorName="Data Written"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
                                     ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
-                            </controls:WrapPanel>
+                            </fhControls:SquareGridPanel>
+
+                            <!--  graph time range  -->
+                            <fhTimeRange:TimeRangePickerControl
+                                Margin="0,-4,0,0"
+                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
+                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
+                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>

@@ -14,8 +14,10 @@ namespace FluentSensors.Controls.SensorBar
 {
     // the sensor bar:
     // a fill level against a known maximum (used space of a drive, charge level, brightness), for values whose history
-    // tells little; the barred counterpart of SensorPanelControl and SensorTileControl, drawn like the storage bars of
-    // the Windows settings instead of a ProgressBar
+    // tells little; the barred counterpart of SensorPanelControl and SensorTileControl
+    // - content area: drawn like a graph card, its background and frame for the track, the area fill of a graph for the
+    //   level and the line of a graph closing it off at the right
+    // - info panel: a plain ProgressBar
     // - live: ViewModel gives the value, Maximum the end of the bar in the same raw unit
     // - fixed: Value, Maximum and ValueText from the consumer (the info panel facts)
     // the bar takes the color of the graphs page: the sensor type color while that setting is on, else the hardware
@@ -26,6 +28,9 @@ namespace FluentSensors.Controls.SensorBar
         private const double CardBarHeight = 12; // in the content area of a page
         private const double InfoBarHeight = 8; // in the info panel
         private const double TrackSideInset = 1;
+        private const double TrackCornerRadius = 4; // the corner of a graph card
+        private const byte AreaAlpha = 35; // the flat area fill of a graph
+        private const byte EdgeAlpha = 204; // the line of a graph
         private const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
         private const double BottomGap = 4; // room under the whole bar, with or without a text under it
 
@@ -155,6 +160,23 @@ namespace FluentSensors.Controls.SensorBar
         public static readonly DependencyProperty BarBrushProperty =
             DependencyProperty.Register(nameof(BarBrush), typeof(Brush), typeof(SensorBarControl), new PropertyMetadata(null));
 
+        // the content area bar: the area under a graph line and the line itself, both in the bar color
+        public Brush AreaBrush
+        {
+            get => (Brush)GetValue(AreaBrushProperty);
+            private set => SetValue(AreaBrushProperty, value);
+        }
+        public static readonly DependencyProperty AreaBrushProperty =
+            DependencyProperty.Register(nameof(AreaBrush), typeof(Brush), typeof(SensorBarControl), new PropertyMetadata(null));
+
+        public Brush EdgeBrush
+        {
+            get => (Brush)GetValue(EdgeBrushProperty);
+            private set => SetValue(EdgeBrushProperty, value);
+        }
+        public static readonly DependencyProperty EdgeBrushProperty =
+            DependencyProperty.Register(nameof(EdgeBrush), typeof(Brush), typeof(SensorBarControl), new PropertyMetadata(null));
+
         public Brush ValueBrush
         {
             get => (Brush)GetValue(ValueBrushProperty);
@@ -171,7 +193,8 @@ namespace FluentSensors.Controls.SensorBar
         private Visibility GetTextVisibility(string text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
         private double GetBarHeight(bool isCard) => isCard ? CardBarHeight : InfoBarHeight;
-        private CornerRadius GetBarCornerRadius(bool isCard) => new(GetBarHeight(isCard) / 2);
+        private CornerRadius GetInfoBarCornerRadius() => new(InfoBarHeight / 2);
+        private CornerRadius GetTrackCornerRadius() => new(TrackCornerRadius);
         private Thickness GetTrackMargin() => new(TrackSideInset, 0, TrackSideInset, 0);
         private Thickness GetRootPadding() => new(0, 0, 0, BottomGap);
 
@@ -228,19 +251,20 @@ namespace FluentSensors.Controls.SensorBar
 
         private void Track_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFill();
 
-        // the fill keeps a straight end inside the rounded track; only on its last pixels does the end round off with
-        // the track, so it never stands over the track corners
+        // the level keeps a straight end, closed off by its line, inside the frame of the track; only on its last pixels
+        // does the end round off with the inner corner, so it never stands over it
         private void UpdateFill()
         {
             if (Track == null) return; // before InitializeComponent
 
-            double trackWidth = Track.ActualWidth;
-            double width = Math.Round(trackWidth * Fraction);
-            double radius = GetBarHeight(IsCard) / 2;
-            double endRadius = Math.Clamp(radius - (trackWidth - width), 0, radius);
+            double innerWidth = Math.Max(0, Track.ActualWidth - 2); // inside the 1 px frame
+            double width = Math.Round(innerWidth * Fraction);
+            double radius = TrackCornerRadius - 1;
+            double endRadius = Math.Clamp(radius - (innerWidth - width), 0, radius);
 
             Fill.Width = width;
             Fill.CornerRadius = new CornerRadius(radius, endRadius, endRadius, radius);
+            Fill.Visibility = width >= 1 ? Visibility.Visible : Visibility.Collapsed;
         }
 
 
@@ -260,18 +284,16 @@ namespace FluentSensors.Controls.SensorBar
 
             ValueBrush = viewModel?.CurrentValueColor ?? DefaultTextColor.ForTheme(isDark);
 
-            if (viewModel != null && viewModel.IsThresholdColorActive)
-            {
-                BarBrush = viewModel.CurrentValueColor;
-                return;
-            }
+            Windows.UI.Color color = viewModel != null && viewModel.IsThresholdColorActive
+                && viewModel.CurrentValueColor is SolidColorBrush threshold
+                    ? threshold.Color
+                    : ResolveGraphColor(viewModel, isDark);
 
-            // a new brush only when the color changes, not with every tick
-            Windows.UI.Color color = ResolveGraphColor(viewModel, isDark);
-            if (BarBrush is not SolidColorBrush current || current.Color != color || current == viewModel?.CurrentValueColor)
-            {
-                BarBrush = new SolidColorBrush(color);
-            }
+            // new brushes only when the color changes, not with every tick
+            if (BarBrush is SolidColorBrush current && current.Color == color) return;
+            BarBrush = new SolidColorBrush(color);
+            AreaBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(AreaAlpha, color.R, color.G, color.B));
+            EdgeBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(EdgeAlpha, color.R, color.G, color.B));
         }
 
         // the rule of the graph cards on the graphs page: the sensor type color when that setting is on and the type

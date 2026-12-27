@@ -388,26 +388,45 @@
                                 TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
 
-                        <!--  data: the totals since the adapter came up, counters as tiles  -->
+                        <!--  data: the totals since the adapter came up  -->
                         <StackPanel Spacing="8">
                             <TextBlock
                                 Margin="4,0,0,0"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Network_SectionData')}" />
-                            <!--  the counters as small boxed tiles, where their graphs were  -->
-                            <controls:WrapPanel HorizontalSpacing="8" VerticalSpacing="8">
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind Network.DataUploaded.SensorName, Mode=OneWay}"
-                                    Width="Auto"
-                                    IsBoxed="True"
+                            <fhControls:SquareGridPanel
+                                MinCellHeight="90"
+                                MinCellWidth="260"
+                                Spacing="12">
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Network"
+                                    IsAutoScaledOverride="True"
+                                    PlaceholderSensorName="Data Uploaded"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
                                     ViewModel="{x:Bind Network.DataUploaded, Mode=OneWay}" />
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind Network.DataDownloaded.SensorName, Mode=OneWay}"
-                                    Width="Auto"
-                                    IsBoxed="True"
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Network"
+                                    IsAutoScaledOverride="True"
+                                    PlaceholderSensorName="Data Downloaded"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
                                     ViewModel="{x:Bind Network.DataDownloaded, Mode=OneWay}" />
-                            </controls:WrapPanel>
+                            </fhControls:SquareGridPanel>
+
+                            <!--  graph time range  -->
+                            <fhTimeRange:TimeRangePickerControl
+                                Margin="0,-4,0,0"
+                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
+                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
+                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
