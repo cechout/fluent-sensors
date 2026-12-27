@@ -2445,4 +2445,8 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
   <data name="Memory_ShowExtendedButton.Label" xml:space="preserve">
     <value>Extended</value>
   </data>
+  <data name="Memory_CompositionBar.Title" xml:space="preserve">
+    <value>Memory Composition</value>
+    <comment>the bar of in use, modified, standby and free memory</comment>
+  </data>
 </root>

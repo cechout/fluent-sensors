@@ -2184,4 +2184,7 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   <data name="Memory_ShowExtendedButton.Label" xml:space="preserve">
     <value>Erweitert</value>
   </data>
+  <data name="Memory_CompositionBar.Title" xml:space="preserve">
+    <value>Speicheraufteilung</value>
+  </data>
 </root>
