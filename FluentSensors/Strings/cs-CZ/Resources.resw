@@ -2157,9 +2157,6 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   <data name="SensorBar_FreeOfTotal" xml:space="preserve">
     <value>{0} volných z {1}</value>
   </data>
-  <data name="SensorBar_OfTotal" xml:space="preserve">
-    <value>z {0}</value>
-  </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} z {1} GB/s</value>
   </data>

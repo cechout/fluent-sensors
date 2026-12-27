@@ -81,11 +81,10 @@ namespace FluentSensors.Features.Performance.Lhm
                 _totalSpace = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(UsedSpaceMaximum));
-                OnPropertyChanged(nameof(UsedSpaceReferenceText));
             }
         }
 
-        // not charted; the reference under the used space bar
+        // not charted; the free space fact of the info panel
         private double? _freeSpace;
         public double? FreeSpace
         {
@@ -94,7 +93,6 @@ namespace FluentSensors.Features.Performance.Lhm
             {
                 _freeSpace = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(UsedSpaceReferenceText));
             }
         }
 
@@ -102,19 +100,6 @@ namespace FluentSensors.Features.Performance.Lhm
 
         // the end of the bar in the unit of the shown sensor: 100 for the percentage, the total for the bytes
         public double UsedSpaceMaximum => UsedSpace?.SensorType == "Load" ? 100 : TotalSpace;
-
-        // "412 GB free of 1.86 TB"; the total alone while the free space is missing, empty without either
-        public string UsedSpaceReferenceText
-        {
-            get
-            {
-                if (TotalSpace <= 0) return "";
-                string total = SensorUnitFormatter.Format(TotalSpace, "Data");
-                return FreeSpace.HasValue
-                    ? AppStrings.Format("SensorBar_FreeOfTotal", SensorUnitFormatter.Format(FreeSpace.Value, "Data"), total)
-                    : AppStrings.Format("SensorBar_OfTotal", total);
-            }
-        }
 
         private SensorGraphViewModel _writeRate;
         public SensorGraphViewModel WriteRate

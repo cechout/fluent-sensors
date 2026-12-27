@@ -2157,9 +2157,6 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   <data name="SensorBar_FreeOfTotal" xml:space="preserve">
     <value>{0} frei von {1}</value>
   </data>
-  <data name="SensorBar_OfTotal" xml:space="preserve">
-    <value>von {0}</value>
-  </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} von {1} GB/s</value>
   </data>

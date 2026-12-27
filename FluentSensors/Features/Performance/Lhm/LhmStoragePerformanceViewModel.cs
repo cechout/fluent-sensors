@@ -153,7 +153,7 @@ namespace FluentSensors.Features.Performance.Lhm
                     AttachGraph(entry, graph => drive.ExtendedTotalActivity = graph);
                     break;
 
-                // not charted; the reference under the used space bar
+                // not charted; the free space fact of the info panel
                 case "Free Space":
                     drive.FreeSpace = entry.Value;
                     entry.PropertyChanged += (s, e) =>
@@ -188,7 +188,8 @@ namespace FluentSensors.Features.Performance.Lhm
                     break;
 
                 // the LHM percentage (Load) and the bytes of the Windows source (Data), one switch; the percentage is
-                // named by its unit there, the bytes carry it in their name already
+                // named by its unit there, the bytes carry it in their name already; the bytes are the default, so the
+                // bar reads "412 GB" against its total, and the percentage stands in while their engine switch is off
                 // a bar on top of the overview and of the space group of the extended view, see SensorBarControl
                 case "Used Space":
                 case "Used Space (Bytes)":
@@ -198,7 +199,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
                     RegisterCategoryCandidate(drive, "UsedSpace", entry,
                         d => d.UsedSpace, (d, v) => d.SetUsedSpaceWithoutPersisting(v), drive.UsedSpaceOptions,
-                        isDefault: isPercent,
+                        isDefault: !isPercent,
                         yMaxOverride: usedSpaceYMax,
                         isYMaxComputed: !isPercent,
                         displayName: usedSpaceName,
@@ -279,7 +280,7 @@ namespace FluentSensors.Features.Performance.Lhm
                     if (entry.IsActive)
                     {
                         if (!options.Contains(candidate)) options.Add(candidate);
-                        if (getActive(drive) == null) setActiveWithoutPersisting(drive, Resolve());
+                        if (getActive(drive) == null || IsPreferred()) setActiveWithoutPersisting(drive, Resolve());
                         return;
                     }
 
@@ -293,12 +294,21 @@ namespace FluentSensors.Features.Performance.Lhm
                 if (!entry.IsActive) return;
             }
 
-            if (getActive(drive) != null) return; // resolved, one more alternative
+            // resolved, one more alternative; unless it is the one picked, or the default found after a stand in
+            if (getActive(drive) != null && !IsPreferred()) return;
 
             string persistedId = SensorSwitchStateService.Instance.GetSelectedSensorId(drive.HardwareName, category);
             if (persistedId == entry.Id || persistedId == null)
             {
                 setActiveWithoutPersisting(drive, Resolve());
+            }
+
+            // the user picked this one, or picked nothing and it is the default
+            bool IsPreferred()
+            {
+                if (getActive(drive)?.SensorId == entry.Id) return false;
+                string picked = SensorSwitchStateService.Instance.GetSelectedSensorId(drive.HardwareName, category);
+                return picked == entry.Id || (picked == null && isDefault);
             }
         }
 

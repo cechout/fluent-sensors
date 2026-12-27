@@ -14,7 +14,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  content area: the status row of a graph card, name left and value right  -->
+        <!--  content area: the status row of a graph card, name left, the end of the bar gray beside the value right  -->
         <Grid
             Grid.Row="0"
             Height="18"
@@ -27,14 +27,26 @@
                 Text="{x:Bind Title, Mode=OneWay}"
                 TextTrimming="CharacterEllipsis"
                 TextWrapping="NoWrap" />
-            <TextBlock
+            <StackPanel
                 Padding="{x:Bind GetValueInset()}"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
-                Foreground="{x:Bind ValueBrush, Mode=OneWay}"
-                Style="{StaticResource CaptionTextBlockStyle}"
-                Text="{x:Bind DisplayedValueText, Mode=OneWay}"
-                Typography.NumeralAlignment="Tabular" />
+                Orientation="Horizontal"
+                Spacing="8">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind MaximumText, Mode=OneWay}"
+                    Typography.NumeralAlignment="Tabular"
+                    Visibility="{x:Bind GetTextVisibility(MaximumText), Mode=OneWay}" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="{x:Bind ValueBrush, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind DisplayedValueText, Mode=OneWay}"
+                    Typography.NumeralAlignment="Tabular" />
+            </StackPanel>
         </Grid>
 
         <!--  info panel: a fact, its label above its value  -->

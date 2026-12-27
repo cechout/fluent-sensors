@@ -15,7 +15,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  the status row of a graph card, as on SensorBarControl: the filled part, its name left and its value right  -->
+        <!--  the status row of a graph card: the name of the whole left, its sum gray right where a graph has its y-max  -->
         <Grid
             Grid.Row="0"
             Height="18"
@@ -31,9 +31,9 @@
                 Padding="{x:Bind GetValueInset()}"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
-                Foreground="{x:Bind ValueBrush, Mode=OneWay}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}"
-                Text="{x:Bind ValueText, Mode=OneWay}"
+                Text="{x:Bind MaximumText, Mode=OneWay}"
                 Typography.NumeralAlignment="Tabular" />
         </Grid>
 
@@ -50,7 +50,7 @@
             <StackPanel x:Name="PartsPanel" Orientation="Horizontal" />
         </Border>
 
-        <!--  the other parts with their values, then the sum, on the insets of the status row  -->
+        <!--  every part with its value, on the insets of the status row  -->
         <controls:WrapPanel
             x:Name="LegendPanel"
             Grid.Row="2"
