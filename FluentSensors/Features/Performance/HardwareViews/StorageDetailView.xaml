@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhBar="using:FluentSensors.Controls.SensorBar"
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhFacts="using:FluentSensors.Controls.FactList"
@@ -89,6 +90,7 @@
                 </Grid>
 
 
+                <!--  content  -->
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -100,14 +102,26 @@
                         Margin="0,0,0,4"
                         RowSpacing="4">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!--  total activity (big, switchable to the space sensors), read and write rate  -->
+                        <!--  used space, SensorBarControl  -->
+                        <fhBar:SensorBarControl
+                            x:Name="UsedSpaceBar"
+                            Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
+                            Grid.Row="0"
+                            Margin="0,0,0,8"
+                            HardwareKind="Storage"
+                            Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
+                            ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
+                            ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
+
+                        <!--  total activity (big), read and write rate  -->
                         <Grid
                             x:Name="GraphsAreaGrid"
-                            Grid.Row="0"
+                            Grid.Row="1"
                             SizeChanged="GraphsAreaGrid_SizeChanged">
 
                             <Grid
@@ -226,7 +240,7 @@
                         <!--  current value tiles  -->
                         <Grid
                             x:Name="TilesGrid"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -339,55 +353,32 @@
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Storage_SectionSpace')}" />
-                            <fhControls:SquareGridPanel
-                                MinCellHeight="90"
-                                MinCellWidth="260"
-                                Spacing="12">
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Storage"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Used Space"
-                                    PlaceholderUnit="%"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowUnitInStatusRow="True"
-                                    ShowYAxisControls="True"
-                                    SwitchCandidates="{x:Bind Storage.UsedSpaceOptions, Mode=OneWay}"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Storage.UsedSpace, Mode=TwoWay}" />
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Storage"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Data Read"
-                                    PlaceholderUnit="GB"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
+                            <!--  (the bars 12 apart, as the graphs of an extended group)  -->
+                            <StackPanel Spacing="10">
+                                <!--  how full the drive is, then read and written against one round end, no line under them  -->
+                                <fhBar:SensorBarControl
+                                    Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
+                                    HardwareKind="Storage"
+                                    Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
+                                    ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
+                                    ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
+                                <fhBar:SensorBarControl
+                                    Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
+                                    HardwareKind="Storage"
+                                    Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
                                     ViewModel="{x:Bind Storage.DataRead, Mode=OneWay}" />
-                                <fhGraph:SensorPanelControl
-                                    GraphHardwareKind="Storage"
-                                    IsAutoScaledOverride="True"
-                                    PlaceholderSensorName="Data Written"
-                                    PlaceholderUnit="GB"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
+                                <fhBar:SensorBarControl
+                                    Title="{x:Bind Storage.DataWritten.SensorName, Mode=OneWay}"
+                                    HardwareKind="Storage"
+                                    Maximum="{x:Bind Storage.DataBarsMaximum.Maximum, Mode=OneWay}"
                                     ViewModel="{x:Bind Storage.DataWritten, Mode=OneWay}" />
-                            </fhControls:SquareGridPanel>
-
-                            <!--  graph time range  -->
-                            <fhTimeRange:TimeRangePickerControl
-                                Margin="0,-4,0,0"
-                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
-                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
-                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
             </StackPanel>
         </ScrollViewer>
+
 
         <!--  bottom bar: overall and extended  -->
         <Border
@@ -575,16 +566,35 @@
                             </StackPanel>
                         </controls:WrapPanel>
 
-                        <StackPanel Spacing="2">
+                        <!--  no volume with a letter: the label with "-"; otherwise one bar per volume, how full it is  -->
+                        <StackPanel Spacing="2" Visibility="{x:Bind InverseBoolToVisibility(Storage.HasVolumes), Mode=OneWay}">
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{ThemeResource CaptionTextBlockStyle}"
                                 Text="{x:Bind loc:AppTerms.Get('Storage_Volumes')}" />
-                            <TextBlock
-                                Style="{ThemeResource BodyTextBlockStyle}"
-                                Text="{x:Bind Storage.StorageVolumesText, Mode=OneWay}"
-                                TextWrapping="Wrap" />
+                            <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="-" />
                         </StackPanel>
+
+                        <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Storage.VolumeBars, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="12" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="fhBar:FactBar">
+                                    <fhBar:SensorBarControl
+                                        Title="{x:Bind Title}"
+                                        HardwareKind="Storage"
+                                        IsCard="False"
+                                        Maximum="{x:Bind Maximum}"
+                                        ReferenceText="{x:Bind ReferenceText}"
+                                        SensorType="{x:Bind SensorType}"
+                                        ValueText="{x:Bind ValueText}"
+                                        Value="{x:Bind Value}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
 
                     <!--  pci express link of the controller; nvme only, and not behind intel vmd  -->
@@ -599,16 +609,16 @@
                             </fhInfoPopup:InfoPopupControl.SourceLinks>
                         </fhInfoPopup:InfoPopupControl>
 
-                        <StackPanel Spacing="2">
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Text="{x:Bind loc:AppTerms.Get('Info_PciLinkCurrentMax')}" />
-                            <TextBlock
-                                Style="{ThemeResource BodyTextBlockStyle}"
-                                Text="{x:Bind Storage.StoragePciLinkText, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
+                        <!--  the bandwidth of the current link against the most the device can do  -->
+                        <fhBar:SensorBarControl
+                            Title="{x:Bind Storage.StoragePciLinkBar.Title, Mode=OneWay}"
+                            HardwareKind="Storage"
+                            IsCard="False"
+                            Maximum="{x:Bind Storage.StoragePciLinkBar.Maximum, Mode=OneWay}"
+                            ReferenceText="{x:Bind Storage.StoragePciLinkBar.ReferenceText, Mode=OneWay}"
+                            SensorType="{x:Bind Storage.StoragePciLinkBar.SensorType, Mode=OneWay}"
+                            ValueText="{x:Bind Storage.StoragePciLinkBar.ValueText, Mode=OneWay}"
+                            Value="{x:Bind Storage.StoragePciLinkBar.Value, Mode=OneWay}" />
                     </StackPanel>
 
                     <!--  temperature limits the drive stores, lhm sensors read as facts  -->

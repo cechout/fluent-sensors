@@ -44,10 +44,14 @@
                     Typography.NumeralAlignment="Tabular"
                     Visibility="{x:Bind GetValueVisibility(ViewModel), Mode=OneWay}" />
                 <TextBlock
+                    Style="{ThemeResource BodyLargeTextBlockStyle}"
+                    Text="{x:Bind Text, Mode=OneWay}"
+                    Visibility="{x:Bind GetTextVisibility(ViewModel, Text), Mode=OneWay}" />
+                <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{ThemeResource SubtitleTextBlockStyle}"
                     Text="-"
-                    Visibility="{x:Bind GetNotFoundVisibility(ViewModel), Mode=OneWay}" />
+                    Visibility="{x:Bind GetNotFoundVisibility(ViewModel, Text), Mode=OneWay}" />
             </Grid>
         </StackPanel>
     </Border>

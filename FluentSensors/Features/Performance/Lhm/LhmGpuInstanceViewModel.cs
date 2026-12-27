@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorBar;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -423,6 +425,23 @@ namespace FluentSensors.Features.Performance.Lhm
         public string GpuDisplayText => _staticInfo != null && HardwareInfoFormatter.FormatGpuDisplay(_staticInfo) is { Length: > 0 } display ? display : "-";
         public string GpuDedicatedMemoryText => _staticInfo != null ? HardwareInfoFormatter.FormatBytesAsGb(_staticInfo.DedicatedVideoMemoryBytes) : "-";
         public string GpuSharedMemoryText => _staticInfo != null ? HardwareInfoFormatter.FormatBytesAsGb(_staticInfo.SharedSystemMemoryBytes) : "-";
+
+        // the system ram the gpu may borrow against all the ram installed, a bar of the info panel
+        public FactBar SharedMemoryBar
+        {
+            get
+            {
+                double installed = WinStaticInfoService.Instance.Memory.Modules.Sum(m => (double)m.CapacityBytes);
+                double shared = _staticInfo?.SharedSystemMemoryBytes ?? 0;
+                return new FactBar(
+                    Title: AppTerms.Get("Gpu_SharedMemory"),
+                    ValueText: GpuSharedMemoryText,
+                    Value: shared,
+                    Maximum: installed,
+                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_OfInstalledRam", HardwareInfoFormatter.FormatBytesAsGb((ulong)installed)) : "",
+                    SensorType: "Data");
+            }
+        }
         public string GpuDeviceIdText => _staticInfo != null ? HardwareInfoFormatter.FormatPciId(_staticInfo.DeviceId) : "-";
         public string GpuPnpDeviceIdText => _staticInfo?.PnpDeviceId ?? "-";
 
@@ -444,7 +463,7 @@ namespace FluentSensors.Features.Performance.Lhm
         private static readonly string[] StaticInfoPropertyNames =
         {
             nameof(GpuNameText), nameof(GpuVendorText), nameof(GpuDriverVersionText),
-            nameof(GpuDisplayText), nameof(GpuDedicatedMemoryText), nameof(GpuSharedMemoryText),
+            nameof(GpuDisplayText), nameof(GpuDedicatedMemoryText), nameof(GpuSharedMemoryText), nameof(SharedMemoryBar),
             nameof(GpuDeviceIdText), nameof(GpuPnpDeviceIdText), nameof(SharedMemoryTotal),
             nameof(GpuDriverDateText), nameof(GpuBoardVendorText), nameof(HasPciLink),
             nameof(GpuPciLinkText)

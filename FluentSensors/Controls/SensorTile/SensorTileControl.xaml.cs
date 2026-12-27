@@ -71,6 +71,19 @@ namespace FluentSensors.Controls.SensorTile
                 typeof(SensorTileControl),
                 new PropertyMetadata(string.Empty));
 
+        // a fixed value without a ViewModel (the resolution of a display), shown as is
+        public string Text
+        {
+            get => (string)GetValue(TextProperty);
+            set => SetValue(TextProperty, value);
+        }
+        public static readonly DependencyProperty TextProperty =
+            DependencyProperty.Register(
+                nameof(Text),
+                typeof(string),
+                typeof(SensorTileControl),
+                new PropertyMetadata(string.Empty));
+
         // invisible behind the value, reserves the width of the longest one ("100 %", "999 MHz") so an
         // auto width tile holds still
         public string MaxValueText
@@ -93,7 +106,10 @@ namespace FluentSensors.Controls.SensorTile
         private Visibility GetValueVisibility(SensorGraphViewModel viewModel) =>
             viewModel != null ? Visibility.Visible : Visibility.Collapsed;
 
-        private Visibility GetNotFoundVisibility(SensorGraphViewModel viewModel) =>
-            viewModel == null ? Visibility.Visible : Visibility.Collapsed;
+        private Visibility GetTextVisibility(SensorGraphViewModel viewModel, string text) =>
+            viewModel == null && !string.IsNullOrEmpty(text) ? Visibility.Visible : Visibility.Collapsed;
+
+        private Visibility GetNotFoundVisibility(SensorGraphViewModel viewModel, string text) =>
+            viewModel == null && string.IsNullOrEmpty(text) ? Visibility.Visible : Visibility.Collapsed;
     }
 }

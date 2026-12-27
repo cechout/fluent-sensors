@@ -89,10 +89,12 @@ namespace FluentSensors.Features.Performance.HardwareViews
             double contentWidth = OverviewBlockSizing.ContentWidth(ContentScrollViewer, ContentStackPanel, OverviewBlockGrid);
             TilesGrid.Measure(new Size(contentWidth, double.PositiveInfinity));
             double tilesHeight = TilesGrid.DesiredSize.Height;
+            ChargeLevelBar.Measure(new Size(contentWidth, double.PositiveInfinity));
+            double barHeight = ChargeLevelBar.DesiredSize.Height;
 
             double graphsMinHeight = _isNarrowLayoutActive ? NarrowGraphsPanel.MinHeight : WideGraphsGrid.MinHeight;
 
-            double naturalMinHeight = graphsMinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
+            double naturalMinHeight = barHeight + graphsMinHeight + 2 * OverviewBlockGrid.RowSpacing + tilesHeight;
             OverviewBlockGrid.Height = OverviewBlockSizing.Height(
                 ContentScrollViewer, ContentStackPanel, OverviewBlockGrid, naturalMinHeight);
         }
@@ -102,6 +104,11 @@ namespace FluentSensors.Features.Performance.HardwareViews
             _isNarrowLayoutActive = e.NewSize.Width < NarrowGraphsLayoutThreshold;
             SetLayoutActive(WideGraphsGrid, NarrowGraphsPanel, _isNarrowLayoutActive);
         }
+
+
+        // === binding helpers ===
+
+        private Visibility BoolToVisibility(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
 
         // === public methods ===

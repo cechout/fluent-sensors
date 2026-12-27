@@ -1,7 +1,12 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
+using FluentSensors.Common.Localization;
+using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorBar;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -66,12 +71,49 @@ namespace FluentSensors.Features.Performance.Lhm
             OnPropertyChanged(nameof(TotalActivity));
         }
 
-        // not charted; the y-max of the space candidates of TotalActivity and UsedSpace, the reported total
+        // not charted; the y-max of the used space in bytes and the end of its bar, the reported total
         private double _totalSpace;
         public double TotalSpace
         {
             get => _totalSpace;
-            set { _totalSpace = value; OnPropertyChanged(); }
+            set
+            {
+                _totalSpace = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(UsedSpaceMaximum));
+                OnPropertyChanged(nameof(UsedSpaceReferenceText));
+            }
+        }
+
+        // not charted; the reference under the used space bar
+        private double? _freeSpace;
+        public double? FreeSpace
+        {
+            get => _freeSpace;
+            set
+            {
+                _freeSpace = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(UsedSpaceReferenceText));
+            }
+        }
+
+        // --- used space bar ---
+
+        // the end of the bar in the unit of the shown sensor: 100 for the percentage, the total for the bytes
+        public double UsedSpaceMaximum => UsedSpace?.SensorType == "Load" ? 100 : TotalSpace;
+
+        // "412 GB free of 1.86 TB"; the total alone while the free space is missing, empty without either
+        public string UsedSpaceReferenceText
+        {
+            get
+            {
+                if (TotalSpace <= 0) return "";
+                string total = SensorUnitFormatter.Format(TotalSpace, "Data");
+                return FreeSpace.HasValue
+                    ? AppStrings.Format("SensorBar_FreeOfTotal", SensorUnitFormatter.Format(FreeSpace.Value, "Data"), total)
+                    : AppStrings.Format("SensorBar_OfTotal", total);
+            }
         }
 
         private SensorGraphViewModel _writeRate;
@@ -135,6 +177,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 if (_usedSpace == value) return;
                 _usedSpace = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(UsedSpaceMaximum));
                 if (value != null) SensorSwitchStateService.Instance.SetSelectedSensorId(HardwareName, "UsedSpace", value.SensorId);
             }
         }
@@ -144,6 +187,7 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             _usedSpace = value;
             OnPropertyChanged(nameof(UsedSpace));
+            OnPropertyChanged(nameof(UsedSpaceMaximum));
         }
 
         // the cumulative totals, where the drive reports them
@@ -151,15 +195,18 @@ namespace FluentSensors.Features.Performance.Lhm
         public SensorGraphViewModel DataRead
         {
             get => _dataRead;
-            set { _dataRead = value; OnPropertyChanged(); }
+            set { _dataRead = value; OnPropertyChanged(); DataBarsMaximum.Track(0, value); }
         }
 
         private SensorGraphViewModel _dataWritten;
         public SensorGraphViewModel DataWritten
         {
             get => _dataWritten;
-            set { _dataWritten = value; OnPropertyChanged(); }
+            set { _dataWritten = value; OnPropertyChanged(); DataBarsMaximum.Track(1, value); }
         }
+
+        // the one end of the read and written bars of the extended view
+        public SharedBarMaximum DataBarsMaximum { get; } = new(2);
 
         private bool _isShowingExtended;
         public bool IsShowingExtended
@@ -199,11 +246,22 @@ namespace FluentSensors.Features.Performance.Lhm
         public string StoragePartitionStyleText => HardwareInfoFormatter.FormatPartitionStyle(_staticInfo?.PartitionStyle);
         public string StoragePartitionCountText => HardwareInfoFormatter.FormatCount(_staticInfo?.PartitionCount);
         public string StorageDiskRoleText => _staticInfo != null ? HardwareInfoFormatter.FormatDiskRole(_staticInfo.IsBootDisk, _staticInfo.IsSystemDisk) : "-";
-        public string StorageVolumesText => HardwareInfoFormatter.FormatVolumes(_staticInfo?.Volumes);
+        // one bar per volume with a drive letter, how full it is
+        public IReadOnlyList<FactBar> VolumeBars => (_staticInfo?.Volumes ?? new List<WinVolumeInfo>())
+            .Select(v => new FactBar(
+                Title: v.FileSystem.Length > 0 ? $"{v.Letter} ({v.FileSystem})" : v.Letter,
+                ValueText: AppStrings.Format("SensorBar_FreeOfTotal",
+                    HardwareInfoFormatter.FormatBytesAsGb(v.FreeBytes), HardwareInfoFormatter.FormatBytesAsGb(v.SizeBytes)),
+                Value: v.SizeBytes - v.FreeBytes,
+                Maximum: v.SizeBytes,
+                SensorType: "Level"))
+            .ToList();
+        public bool HasVolumes => _staticInfo?.Volumes?.Count > 0;
 
         // the PCI Express link of the controller; the section only shows for a drive that has one to read
         public bool HasPciLink => _staticInfo?.PciLink != null;
         public string StoragePciLinkText => HardwareInfoFormatter.FormatPciLinkPair(_staticInfo?.PciLink);
+        public FactBar? StoragePciLinkBar => HardwareInfoFormatter.PciLinkBar(_staticInfo?.PciLink, AppTerms.Get("Info_PciLinkCurrentMax"));
 
         // the limits the drive stores for itself (warning and critical temperature), LHM sensors read as facts; their
         // section only shows once one arrived
@@ -259,8 +317,8 @@ namespace FluentSensors.Features.Performance.Lhm
             nameof(StorageReadErrorsText), nameof(StorageWriteErrorsText), nameof(StorageStartStopCyclesText),
             nameof(StorageLoadUnloadCyclesText), nameof(StorageLatencyMaxText), nameof(StorageMediaTypeText),
             nameof(StorageHealthText), nameof(StoragePartitionStyleText), nameof(StoragePartitionCountText),
-            nameof(StorageDiskRoleText), nameof(StorageVolumesText), nameof(HasPciLink),
-            nameof(StoragePciLinkText)
+            nameof(StorageDiskRoleText), nameof(VolumeBars), nameof(HasVolumes), nameof(HasPciLink),
+            nameof(StoragePciLinkText), nameof(StoragePciLinkBar)
         };
 
 

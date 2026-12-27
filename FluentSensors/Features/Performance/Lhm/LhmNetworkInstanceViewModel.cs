@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorBar;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -95,15 +96,18 @@ namespace FluentSensors.Features.Performance.Lhm
         public SensorGraphViewModel DataUploaded
         {
             get => _dataUploaded;
-            set { _dataUploaded = value; OnPropertyChanged(); }
+            set { _dataUploaded = value; OnPropertyChanged(); DataBarsMaximum.Track(0, value); }
         }
 
         private SensorGraphViewModel _dataDownloaded;
         public SensorGraphViewModel DataDownloaded
         {
             get => _dataDownloaded;
-            set { _dataDownloaded = value; OnPropertyChanged(); }
+            set { _dataDownloaded = value; OnPropertyChanged(); DataBarsMaximum.Track(1, value); }
         }
+
+        // the one end of the uploaded and downloaded bars of the extended view
+        public SharedBarMaximum DataBarsMaximum { get; } = new(2);
 
         // the Wi-Fi sensors of the Windows source, null while its switch is off or the adapter is wired
         private SensorGraphViewModel _receiveLinkRate;

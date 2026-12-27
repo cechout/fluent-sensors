@@ -215,6 +215,9 @@ namespace FluentSensors.Controls.SensorGraph
             get => _currentValueText;
             set { _currentValueText = value; OnPropertyChanged(); }
         }
+
+        // the last value in the raw unit, for a bar against a maximum (see SensorBarControl)
+        public double CurrentRaw => _currentRaw;
         // both theme values; the view picks by its own theme (see SensorPanelControl.GetEffectiveGraphColor)
         private ThemeColorPair _graphColor;
         public ThemeColorPair GraphColor
@@ -599,6 +602,7 @@ namespace FluentSensors.Controls.SensorGraph
             }
 
             _currentRaw = newValue;
+            OnPropertyChanged(nameof(CurrentRaw));
 
             CurrentValueText = FormatValue(newValue);
 
@@ -648,6 +652,7 @@ namespace FluentSensors.Controls.SensorGraph
             OnPropertyChanged(nameof(SensorData));
 
             _currentRaw = _pendingValues.Last();
+            OnPropertyChanged(nameof(CurrentRaw));
             CurrentValueText = FormatValue(_currentRaw);
             _pendingValues.Clear();
 

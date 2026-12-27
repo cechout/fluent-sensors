@@ -2224,10 +2224,6 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   <data name="Settings_TechnicalTermsCard.Header" xml:space="preserve">
     <value>Technical Terms in English</value>
   </data>
-  <data name="Info_Volume" xml:space="preserve">
-    <value>{0} {1}, {2} ({3} free)</value>
-    <comment>one volume of a drive; {0} the drive letter like C:, {1} the file system like NTFS, {2} the size, {3} the free space</comment>
-  </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Link (Current / Maximum) - PCIe generation and number of lanes; current is what the GPU negotiated with its slot, maximum what the GPU itself supports
 A lower current value means the slot, a riser or the laptop wiring limits it, or the link is saving power</value>
@@ -2240,7 +2236,7 @@ A lower current value means the slot, a riser or the laptop wiring limits it, or
   </data>
   <data name="Memory_GeneralPopup.Description" xml:space="preserve">
     <value>Total Slots - memory slots the mainboard firmware lists; soldered memory counts as a slot
-Maximum Capacity - the most memory the board accepts according to its firmware
+Maximum Capacity - the most memory the board accepts according to its firmware; the bar shows the installed memory against it
 Error Correction - whether the memory detects and corrects bit errors (ECC); needs supporting modules, board and CPU</value>
   </data>
   <data name="Memory_GeneralPopup.SourceIntro" xml:space="preserve">
@@ -2250,14 +2246,15 @@ Error Correction - whether the memory detects and corrects bit errors (ECC); nee
     <value>Partition Style - GPT (modern, required for UEFI boot) or MBR (legacy)
 Count - all partitions, including hidden ones (EFI, recovery)
 Role - Boot holds the running Windows, System holds the boot loader
-Volumes - partitions with a drive letter: file system, size and free space</value>
+Volumes - one bar per partition with a drive letter: file system, how full it is, free space and size</value>
   </data>
   <data name="Storage_PartitionsPopup.SourceIntro" xml:space="preserve">
     <value>Source:</value>
   </data>
   <data name="Storage_PciPopup.Description" xml:space="preserve">
     <value>Link (Current / Maximum) - PCIe generation and number of lanes; current is what the controller of the drive negotiated, maximum what the drive supports
-A lower current value means the slot limits it</value>
+A lower current value means the slot limits it
+The bar shows the usable bandwidth of the current link against the maximum</value>
   </data>
   <data name="Storage_PciPopup.SourceIntro" xml:space="preserve">
     <value>Source:</value>
@@ -2352,7 +2349,7 @@ MCCS Version - version of the control command set the monitor speaks</value>
   </data>
   <data name="Battery_HealthPopup.Description" xml:space="preserve">
     <value>Designed Capacity - energy the battery held when new
-Fully-Charged Capacity - energy it holds today at 100 %
+Fully-Charged Capacity - energy it holds today at 100 %; the bar shows it against the designed capacity
 Degradation Level - share of the designed capacity that is lost
 Cycle Count - full charge cycles counted by the electronics of the battery</value>
   </data>
@@ -2411,5 +2408,33 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
   </data>
   <data name="FpsTarget_InfoText" xml:space="preserve">
     <value>Frame Rate Info</value>
+  </data>
+  <data name="SensorBar_FreeOfTotal" xml:space="preserve">
+    <value>{0} free of {1}</value>
+    <comment>under a bar of a drive or volume; {0} the free space, {1} the size</comment>
+  </data>
+  <data name="SensorBar_OfTotal" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>under a bar while the free space is missing; {0} the size</comment>
+  </data>
+  <data name="SensorBar_PciBandwidth" xml:space="preserve">
+    <value>{0} of {1} GB/s</value>
+    <comment>under the PCI Express link bar; {0} the bandwidth of the current link, {1} the most the device can do</comment>
+  </data>
+  <data name="SensorBar_OfDesigned" xml:space="preserve">
+    <value>{0} % of {1} designed</value>
+    <comment>under the battery health bar; {0} the full capacity in percent of the designed one, {1} the designed capacity</comment>
+  </data>
+  <data name="SensorBar_Max" xml:space="preserve">
+    <value>max {0}</value>
+    <comment>under the refresh rate bar; {0} the highest refresh rate the display offers, like 165 Hz</comment>
+  </data>
+  <data name="SensorBar_Installed" xml:space="preserve">
+    <value>{0} installed</value>
+    <comment>under the memory capacity bar; {0} the installed memory</comment>
+  </data>
+  <data name="SensorBar_OfInstalledRam" xml:space="preserve">
+    <value>of {0} RAM installed</value>
+    <comment>under the shared memory bar of the gpu info panel; {0} the installed memory</comment>
   </data>
 </root>

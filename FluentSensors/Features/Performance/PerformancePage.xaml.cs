@@ -376,7 +376,6 @@ namespace FluentSensors.Features.Performance
                 case StorageDetailView storage: storage.SyncLayoutRenderingGate(); break;
                 case NetworkDetailView network: network.SyncLayoutRenderingGate(); break;
                 case BatteryDetailView battery: battery.SyncLayoutRenderingGate(); break;
-                case DisplayDetailView display: display.SyncLayoutRenderingGate(); break;
                 case FrameRateDetailView frameRate: frameRate.SyncLayoutRenderingGate(); break;
             }
         }
@@ -512,7 +511,6 @@ namespace FluentSensors.Features.Performance
                     case StorageDetailView storage: storage.RecalculateOverviewHeight(); break;
                     case NetworkDetailView network: network.RecalculateOverviewHeight(); break;
                     case BatteryDetailView battery: battery.RecalculateOverviewHeight(); break;
-                    case DisplayDetailView display: display.RecalculateOverviewHeight(); break;
                     case FrameRateDetailView frameRate: frameRate.RecalculateOverviewHeight(); break;
                 }
             });

@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhBar="using:FluentSensors.Controls.SensorBar"
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhGraph="using:FluentSensors.Controls.SensorGraph"
@@ -811,18 +812,18 @@
                                     TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <StackPanel Width="Auto" Spacing="2">
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind loc:AppTerms.Get('Gpu_SharedMemory')}"
-                                    TextWrapping="Wrap" />
-                                <TextBlock
-                                    Style="{ThemeResource BodyTextBlockStyle}"
-                                    Text="{x:Bind Gpu.GpuSharedMemoryText, Mode=OneWay}"
-                                    TextWrapping="Wrap" />
-                            </StackPanel>
                         </controls:WrapPanel>
+
+                        <!--  the system ram the gpu may borrow, against all the ram there is  -->
+                        <fhBar:SensorBarControl
+                            Title="{x:Bind loc:AppTerms.Get('Gpu_SharedMemory')}"
+                            HardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
+                            IsCard="False"
+                            Maximum="{x:Bind Gpu.SharedMemoryBar.Maximum, Mode=OneWay}"
+                            ReferenceText="{x:Bind Gpu.SharedMemoryBar.ReferenceText, Mode=OneWay}"
+                            SensorType="{x:Bind Gpu.SharedMemoryBar.SensorType, Mode=OneWay}"
+                            Value="{x:Bind Gpu.SharedMemoryBar.Value, Mode=OneWay}"
+                            ValueText="{x:Bind Gpu.SharedMemoryBar.ValueText, Mode=OneWay}" />
                     </StackPanel>
 
                     <!--  pci express link; only a gpu with a link of its own, an integrated one sits on the cpu  -->

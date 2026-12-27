@@ -1989,10 +1989,6 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   <data name="Settings_TechnicalTermsCard.Header" xml:space="preserve">
     <value>Fachbegriffe auf Englisch</value>
   </data>
-  <data name="Info_Volume" xml:space="preserve">
-    <value>{0} {1}, {2} ({3} frei)</value>
-    <comment>one volume of a drive; {0} the drive letter like C:, {1} the file system like NTFS, {2} the size, {3} the free space</comment>
-  </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Link (aktuell / maximal) - PCIe-Generation und Anzahl der Lanes; aktuell ist, was die GPU mit ihrem Steckplatz ausgehandelt hat, maximal, was die GPU selbst unterstützt
 Ein niedrigerer aktueller Wert bedeutet, dass Steckplatz, Riser oder die Laptop-Verdrahtung begrenzen oder der Link gerade Strom spart</value>
@@ -2005,7 +2001,7 @@ Ein niedrigerer aktueller Wert bedeutet, dass Steckplatz, Riser oder die Laptop-
   </data>
   <data name="Memory_GeneralPopup.Description" xml:space="preserve">
     <value>Steckplätze gesamt - Speichersteckplätze, die die Mainboard-Firmware aufführt; verlöteter Speicher zählt als Steckplatz
-Maximale Kapazität - der größte Speicherausbau, den das Board laut Firmware annimmt
+Maximale Kapazität - der größte Speicherausbau, den das Board laut Firmware annimmt; der Balken zeigt den verbauten Speicher daran gemessen
 Fehlerkorrektur - ob der Speicher Bitfehler erkennt und korrigiert (ECC); setzt passende Module, Board und CPU voraus</value>
   </data>
   <data name="Memory_GeneralPopup.SourceIntro" xml:space="preserve">
@@ -2015,14 +2011,15 @@ Fehlerkorrektur - ob der Speicher Bitfehler erkennt und korrigiert (ECC); setzt 
     <value>Partitionsstil - GPT (modern, für UEFI-Start nötig) oder MBR (älter)
 Anzahl - alle Partitionen, auch versteckte (EFI, Wiederherstellung)
 Rolle - Boot enthält das laufende Windows, System den Bootloader
-Volumes - Partitionen mit Laufwerksbuchstaben: Dateisystem, Größe und freier Platz</value>
+Volumes - ein Balken je Partition mit Laufwerksbuchstaben: Dateisystem, Füllstand, freier Platz und Größe</value>
   </data>
   <data name="Storage_PartitionsPopup.SourceIntro" xml:space="preserve">
     <value>Quelle:</value>
   </data>
   <data name="Storage_PciPopup.Description" xml:space="preserve">
     <value>Link (aktuell / maximal) - PCIe-Generation und Anzahl der Lanes; aktuell ist, was der Controller des Laufwerks ausgehandelt hat, maximal, was das Laufwerk unterstützt
-Ein niedrigerer aktueller Wert bedeutet, dass der Steckplatz begrenzt</value>
+Ein niedrigerer aktueller Wert bedeutet, dass der Steckplatz begrenzt
+Der Balken zeigt die nutzbare Bandbreite des aktuellen Links gegen die maximale</value>
   </data>
   <data name="Storage_PciPopup.SourceIntro" xml:space="preserve">
     <value>Quelle:</value>
@@ -2117,7 +2114,7 @@ MCCS-Version - Version des Steuerbefehlssatzes, den der Monitor spricht</value>
   </data>
   <data name="Battery_HealthPopup.Description" xml:space="preserve">
     <value>Designed Capacity - Energie, die der Akku im Neuzustand fasste
-Fully-Charged Capacity - Energie, die er heute bei 100 % fasst
+Fully-Charged Capacity - Energie, die er heute bei 100 % fasst; der Balken zeigt sie gegen die ursprüngliche Kapazität
 Degradation Level - verlorener Anteil der ursprünglichen Kapazität
 Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
@@ -2156,5 +2153,26 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
   <data name="FpsTarget_InfoText" xml:space="preserve">
     <value>Framerate-Infos</value>
+  </data>
+  <data name="SensorBar_FreeOfTotal" xml:space="preserve">
+    <value>{0} frei von {1}</value>
+  </data>
+  <data name="SensorBar_OfTotal" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="SensorBar_PciBandwidth" xml:space="preserve">
+    <value>{0} von {1} GB/s</value>
+  </data>
+  <data name="SensorBar_OfDesigned" xml:space="preserve">
+    <value>{0} % von {1} ab Werk</value>
+  </data>
+  <data name="SensorBar_Max" xml:space="preserve">
+    <value>max. {0}</value>
+  </data>
+  <data name="SensorBar_Installed" xml:space="preserve">
+    <value>{0} verbaut</value>
+  </data>
+  <data name="SensorBar_OfInstalledRam" xml:space="preserve">
+    <value>von {0} verbautem RAM</value>
   </data>
 </root>
