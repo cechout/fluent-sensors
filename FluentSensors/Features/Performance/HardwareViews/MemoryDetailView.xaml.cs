@@ -7,6 +7,7 @@ using System.ComponentModel;
 using Windows.Foundation;
 
 using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Features.Performance;
 using FluentSensors.Features.Performance.Lhm;
 
@@ -14,15 +15,14 @@ using FluentSensors.Features.Performance.Lhm;
 namespace FluentSensors.Features.Performance.HardwareViews
 {
     // the RAM detail view:
-    // physical and virtual memory used, their y-axis maximum from Memory.RoundedTotalMemory and
-    // Memory.VirtualMemoryTotal, and the temperature of a module where one reports it
+    // - overview: the composition of the physical memory and the virtual memory as bars, the physical memory in use as
+    //   a graph against Memory.RoundedTotalMemory
+    // - extended: the four parts of the composition as graphs, then one temperature graph per module
     public sealed partial class MemoryDetailView : UserControl
     {
         // === fields ===
 
-        // the graphs area at its smallest, two graphs and three
-        private const double GraphsMinHeight = 450; // three memory graphs, first cut
-        private const double GraphsMinHeightWithTemperature = 555;
+        private bool _extendedTimeSpanHookAttached;
 
 
         // === constructor ===
@@ -69,11 +69,30 @@ namespace FluentSensors.Features.Performance.HardwareViews
             if (e.NewValue is LhmMemoryInstanceViewModel newMemory) newMemory.PropertyChanged += view.OnMemoryPropertyChanged;
 
             view.Bindings.Update();
-            view.ApplyModuleTemperatureLayout();
+            view.RecalculateOverviewHeight();
         }
 
 
+        // === binding helpers ===
+
+        private Visibility BoolToVisibility(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+
+
         // === event handlers ===
+
+        private void ShowOverall_Click(object sender, RoutedEventArgs e)
+        {
+            if (Memory != null) Memory.IsShowingExtended = false;
+            RecalculateOverviewHeight();
+            SyncLayoutRenderingGate();
+        }
+
+        private void ShowExtended_Click(object sender, RoutedEventArgs e)
+        {
+            if (Memory != null) Memory.IsShowingExtended = true;
+            RecalculateOverviewHeight();
+            SyncLayoutRenderingGate();
+        }
 
         // after a drag the content column fills the rest again, and the width goes to the view model, which every
         // hardware view sizes its info panel from
@@ -92,48 +111,57 @@ namespace FluentSensors.Features.Performance.HardwareViews
 
         private void OnMemoryPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(LhmMemoryInstanceViewModel.HasModuleTemperature)) ApplyModuleTemperatureLayout();
-            else if (e.PropertyName == nameof(LhmMemoryInstanceViewModel.HasComposition)) RecalculateOverviewHeight();
+            if (e.PropertyName == nameof(LhmMemoryInstanceViewModel.HasComposition)) RecalculateOverviewHeight();
         }
 
-        // OverviewBlockGrid.Height from the scroll viewer size; also from PerformancePage after a panel toggle, whose
-        // size change can reach this control late
+
+        // === public methods ===
+
+        // sizes the shown section, Overview or Extended (like NetworkDetailView); also from PerformancePage after a
+        // panel toggle, whose size change can reach this control late
         public void RecalculateOverviewHeight()
         {
+            if (Memory != null && Memory.IsShowingExtended)
+            {
+                OverviewBlockGrid.Height = 0;
+
+                // x:Load="False", FindName builds it on the first visit
+                FindName(nameof(ExtendedGrid));
+                ExtendedGrid.Height = double.NaN;
+
+                if (!_extendedTimeSpanHookAttached)
+                {
+                    _extendedTimeSpanHookAttached = true;
+                    PerformanceGraphDefaults.BindTimeSpan(ExtendedGrid, PerformanceGraphKind.Standard);
+                }
+                return;
+            }
+
+            // null until Extended was shown once
+            if (ExtendedGrid != null) ExtendedGrid.Height = 0;
+
             // read off the live tree, see OverviewBlockSizing
             double contentWidth = OverviewBlockSizing.ContentWidth(ContentScrollViewer, ContentStackPanel, OverviewBlockGrid);
             TilesGrid.Measure(new Size(contentWidth, double.PositiveInfinity));
             double tilesHeight = TilesGrid.DesiredSize.Height;
-            CompositionBar.Measure(new Size(contentWidth, double.PositiveInfinity));
-            double barHeight = CompositionBar.Visibility == Visibility.Visible ? CompositionBar.DesiredSize.Height + OverviewBlockGrid.RowSpacing : 0;
+            BarsPanel.Measure(new Size(contentWidth, double.PositiveInfinity));
+            double barsHeight = BarsPanel.DesiredSize.Height;
 
-            double naturalMinHeight = barHeight + GraphsAreaGrid.MinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
+            double naturalMinHeight = barsHeight + UsedGraph.MinHeight + 2 * OverviewBlockGrid.RowSpacing + tilesHeight;
             OverviewBlockGrid.Height = OverviewBlockSizing.Height(
                 ContentScrollViewer, ContentStackPanel, OverviewBlockGrid, naturalMinHeight);
         }
 
-
-        private Visibility BoolToVisibility(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
-
-        // === private helpers ===
-
-        // the third graph and its tile take room once a module reports a temperature
-        //
-        // --- workaround: SensorGraphControl permanently blank after Collapsed + Unload/Reload ---
-        // problem and fix: see GpuDetailView.SetLayoutActive; the panel stays in the tree and hides by a row without
-        // height, Opacity and IsHitTestVisible
-        private void ApplyModuleTemperatureLayout()
+        // back down to the shown section after PerformancePage.ActivateCurrentDetailViewRendering woke the whole view,
+        // like NetworkDetailView.SyncLayoutRenderingGate
+        public void SyncLayoutRenderingGate()
         {
-            bool hasTemperature = Memory?.HasModuleTemperature == true;
+            bool isShowingExtended = Memory != null && Memory.IsShowingExtended;
 
-            // half as tall as a memory graph, like the stacked graphs beside the big one on the cpu and gpu tab
-            ModuleTemperatureRow.Height = hasTemperature ? new GridLength(0.7, GridUnitType.Star) : new GridLength(0);
-            ModuleTemperaturePanel.Opacity = hasTemperature ? 1 : 0;
-            ModuleTemperaturePanel.IsHitTestVisible = hasTemperature;
-            ModuleTemperatureTile.Visibility = hasTemperature ? Visibility.Visible : Visibility.Collapsed;
+            SensorGraphRenderingGate.SetActive(OverviewBlockGrid, !isShowingExtended);
 
-            GraphsAreaGrid.MinHeight = hasTemperature ? GraphsMinHeightWithTemperature : GraphsMinHeight;
-            RecalculateOverviewHeight();
+            // null until Extended was shown once
+            if (ExtendedGrid != null) SensorGraphRenderingGate.SetActive(ExtendedGrid, isShowingExtended);
         }
     }
 }

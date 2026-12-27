@@ -28,6 +28,7 @@ namespace FluentSensors.Features.Performance.Lhm
             HardwareName = hardwareName;
 
             ModuleTemperatureOptions = new ObservableCollection<SensorSwitchCandidate>();
+            ModuleTemperatures = new ObservableCollection<SensorGraphViewModel>();
             MemoryModules = WinStaticInfoService.Instance.Memory.Modules
                 .Select(module => new LhmMemoryModuleViewModel(module))
                 .ToList();
@@ -131,6 +132,31 @@ namespace FluentSensors.Features.Performance.Lhm
         // the third graph and its tile only take room once a module reports a temperature; many do not (DDR4 without a
         // sensor, soldered memory, no PawnIO)
         public bool HasModuleTemperature => _moduleTemperature != null;
+
+        // every module temperature, one graph each in the extended view
+        public ObservableCollection<SensorGraphViewModel> ModuleTemperatures { get; }
+
+        // --- overall and extended ---
+
+        private bool _isShowingExtended;
+        public bool IsShowingExtended
+        {
+            get => _isShowingExtended;
+            set
+            {
+                if (_isShowingExtended == value) return;
+                _isShowingExtended = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ExtendedOpacity));
+                OnPropertyChanged(nameof(ExtendedIsHitTestVisible));
+            }
+        }
+
+        // --- workaround: SensorGraphControl permanently blank after Collapsed + Unload/Reload ---
+        // problem and fix: see GpuDetailView.SetLayoutActive; the Overall/Extended switch hides by Opacity and
+        // IsHitTestVisible too
+        public double ExtendedOpacity => IsShowingExtended ? 1 : 0;
+        public bool ExtendedIsHitTestVisible => IsShowingExtended;
 
 
         // === static info properties ===

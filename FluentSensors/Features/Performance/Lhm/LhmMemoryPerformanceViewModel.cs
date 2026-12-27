@@ -77,12 +77,12 @@ namespace FluentSensors.Features.Performance.Lhm
         // === private helpers ===
 
         private static bool IsPhysicalMemory(LhmHardwareInstance instance) =>
-            instance.Kind == HardwareGroupKind.Ram && instance.HardwareName == "Total Memory";
+            instance.Kind == HardwareGroupKind.Ram && instance.HardwareName == MemorySensorNames.PhysicalHardware;
 
         // LHM reports the commit charge as a Ram instance "Virtual Memory" with the same "Memory Used" and "Memory
-        // Available"; roughly the Task Manager "Committed"
+        // Available", which the engine tells apart by a suffix (MemorySensorNames); roughly the Task Manager "Committed"
         private static bool IsVirtualMemory(LhmHardwareInstance instance) =>
-            instance.Kind == HardwareGroupKind.Ram && instance.HardwareName == "Virtual Memory";
+            instance.Kind == HardwareGroupKind.Ram && instance.HardwareName == MemorySensorNames.VirtualHardware;
 
         // every other memory group is one module ("Samsung - M425R2GA3BB0-CQKOL (#0)")
         private static bool IsModule(LhmHardwareInstance instance) => instance.Kind == HardwareGroupKind.Ram;
@@ -188,6 +188,7 @@ namespace FluentSensors.Features.Performance.Lhm
             }
 
             memory.ModuleTemperatureOptions.Add(new SensorSwitchCandidate(entry.Id, entry.Name, Resolve));
+            memory.ModuleTemperatures.Add(Resolve());
 
             string persistedId = SensorSwitchStateService.Instance.GetSelectedSensorId(LhmMemoryInstanceViewModel.SwitchStateName, "ModuleTemperature");
             if (persistedId == entry.Id)
@@ -332,7 +333,7 @@ namespace FluentSensors.Features.Performance.Lhm
         // the Used and Available graphs, and the rounded total that scales Used
         private void OnPhysicalSensorDiscovered(LhmMemoryInstanceViewModel memory, LhmSensorEntry entry, LhmHardwareInstance instance)
         {
-            if (entry.Name == "Memory Used")
+            if (entry.Name == MemorySensorNames.UsedPhysical)
             {
                 memory.Used = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(memory.Used, entry);
@@ -340,7 +341,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 entry.PropertyChanged += (s, e) => RecalculateRoundedTotal(memory, instance, e);
                 RecalculateRoundedTotal(memory, instance, null);
             }
-            else if (entry.Name == "Memory Available")
+            else if (entry.Name == MemorySensorNames.AvailablePhysical)
             {
                 memory.Available = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(memory.Available, entry);
@@ -371,7 +372,7 @@ namespace FluentSensors.Features.Performance.Lhm
         // the commit charge graph; Available only adds to its total
         private void OnVirtualSensorDiscovered(LhmMemoryInstanceViewModel memory, LhmSensorEntry entry, LhmHardwareInstance instance)
         {
-            if (entry.Name == "Memory Used")
+            if (entry.Name == MemorySensorNames.UsedVirtual)
             {
                 memory.VirtualMemoryUsed = new SensorGraphViewModel(entry.Id, entry.Name, entry.SensorType, scope: SensorGraphScope.Performance);
                 PushDataPoint(memory.VirtualMemoryUsed, entry);
@@ -379,7 +380,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 entry.PropertyChanged += (s, e) => RecalculateVirtualTotal(memory, instance, e);
                 RecalculateVirtualTotal(memory, instance, null);
             }
-            else if (entry.Name == "Memory Available")
+            else if (entry.Name == MemorySensorNames.AvailableVirtual)
             {
                 entry.PropertyChanged += (s, e) => RecalculateVirtualTotal(memory, instance, e);
                 RecalculateVirtualTotal(memory, instance, null);
@@ -391,8 +392,8 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             if (e != null && e.PropertyName != nameof(LhmSensorEntry.Value)) return;
 
-            var used = instance.Sensors.FirstOrDefault(s => s.Name == "Memory Used");
-            var available = instance.Sensors.FirstOrDefault(s => s.Name == "Memory Available");
+            var used = instance.Sensors.FirstOrDefault(s => s.Name == MemorySensorNames.UsedPhysical);
+            var available = instance.Sensors.FirstOrDefault(s => s.Name == MemorySensorNames.AvailablePhysical);
             if (used == null || available == null) return;
 
             memory.RoundedTotalMemory = Math.Ceiling((used.Value + available.Value) / 4.0) * 4.0;
@@ -403,8 +404,8 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             if (e != null && e.PropertyName != nameof(LhmSensorEntry.Value)) return;
 
-            var used = instance.Sensors.FirstOrDefault(s => s.Name == "Memory Used");
-            var available = instance.Sensors.FirstOrDefault(s => s.Name == "Memory Available");
+            var used = instance.Sensors.FirstOrDefault(s => s.Name == MemorySensorNames.UsedVirtual);
+            var available = instance.Sensors.FirstOrDefault(s => s.Name == MemorySensorNames.AvailableVirtual);
             if (used == null || available == null) return;
 
             memory.VirtualMemoryTotal = used.Value + available.Value;

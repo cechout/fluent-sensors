@@ -2184,4 +2184,10 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   <data name="Memory_CompositionBar.Title" xml:space="preserve">
     <value>Složení paměti</value>
   </data>
+  <data name="Memory_ShowOverallButton.Label" xml:space="preserve">
+    <value>Celkově</value>
+  </data>
+  <data name="Memory_ShowExtendedButton.Label" xml:space="preserve">
+    <value>Rozšířené</value>
+  </data>
 </root>

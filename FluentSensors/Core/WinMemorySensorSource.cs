@@ -11,15 +11,15 @@ namespace FluentSensors.Core
     // four readings on the LHM "Total Memory" hardware, merged into the payload of every tick beside the Windows
     // sensors; one NtQuerySystemInformation call of well under a millisecond, so it is read inline, not on the
     // thread of WinSensorSource
-    // - Standby + Free is what Windows calls available (LHM "Memory Available")
-    // - In Use + Modified is what is not available (LHM "Memory Used")
+    // - Standby + Free is what Windows calls available ("Memory Available (Physical)")
+    // - In Use + Modified is what is not available ("Memory Used (Physical)")
     // - the four add up to the memory Windows can use, the installed memory minus the hardware reserved part
     public sealed partial class WinMemorySensorSource
     {
         // === fields ===
 
         // the LHM hardware they join, by its payload name
-        private const string HardwareName = "Total Memory";
+        private const string HardwareName = MemorySensorNames.PhysicalHardware;
         private const string HardwareType = "Memory";
 
         private const string IdRoot = SensorSourceMarker.WindowsIdRoot + "memory";

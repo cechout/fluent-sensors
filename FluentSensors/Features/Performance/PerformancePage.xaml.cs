@@ -375,6 +375,7 @@ namespace FluentSensors.Features.Performance
                 case GpuDetailView gpu: gpu.SyncSectionRenderingGate(); break;
                 case StorageDetailView storage: storage.SyncLayoutRenderingGate(); break;
                 case NetworkDetailView network: network.SyncLayoutRenderingGate(); break;
+                case MemoryDetailView memory: memory.SyncLayoutRenderingGate(); break;
                 case BatteryDetailView battery: battery.SyncLayoutRenderingGate(); break;
                 case FrameRateDetailView frameRate: frameRate.SyncLayoutRenderingGate(); break;
             }

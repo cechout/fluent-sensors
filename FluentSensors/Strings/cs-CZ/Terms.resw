@@ -753,4 +753,10 @@
     <value>Základní deska</value>
     <comment>tile label on the start page</comment>
   </data>
+  <data name="Memory_SectionComposition" xml:space="preserve">
+    <value>Složení</value>
+  </data>
+  <data name="Memory_SectionTemperatures" xml:space="preserve">
+    <value>Teploty</value>
+  </data>
 </root>

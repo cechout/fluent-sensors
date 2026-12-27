@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net.NetworkInformation;
 
+using FluentSensors.Common.Sensors;
 using FluentSensors.Core.Fps;
 using FluentSensors.Core.Lhm;
 
@@ -546,7 +547,7 @@ namespace FluentSensors.Core
 
                             payload.Add(new SensorData(
                                 Id: id,
-                                Name: sensor.Name,
+                                Name: GetSensorName(sensor),
                                 HardwareName: hardwareName,
                                 HardwareType: sensor.Hardware.HardwareType.ToString(),
                                 SensorType: sensor.SensorType.ToString(),
@@ -935,6 +936,23 @@ namespace FluentSensors.Core
             {
                 CollectHardwareNames(subHardware, target);
             }
+        }
+
+        // the name a sensor goes by in the payload: the LHM name, except where two memory groups of LHM use the same
+        // names for different things (the physical and the virtual memory), which every surface shows side by side
+        private static string GetSensorName(ISensor sensor)
+        {
+            if (sensor.Hardware.HardwareType != HardwareType.Memory || sensor.Name is not ("Memory Used" or "Memory Available" or "Memory"))
+            {
+                return sensor.Name;
+            }
+
+            return sensor.Hardware.Name switch
+            {
+                MemorySensorNames.PhysicalHardware => sensor.Name + MemorySensorNames.PhysicalSuffix,
+                MemorySensorNames.VirtualHardware => sensor.Name + MemorySensorNames.VirtualSuffix,
+                _ => sensor.Name
+            };
         }
 
         // the name a piece of hardware goes by in the payload
