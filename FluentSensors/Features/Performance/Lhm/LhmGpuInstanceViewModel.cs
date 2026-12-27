@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorBar;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -429,6 +430,7 @@ namespace FluentSensors.Features.Performance.Lhm
         // the PCI Express link; the section only shows for a gpu that has one
         public bool HasPciLink => _staticInfo?.PciLink != null;
         public string GpuPciLinkText => HardwareInfoFormatter.FormatPciLinkPair(_staticInfo?.PciLink);
+        public FactBar? GpuPciLinkBar => HardwareInfoFormatter.PciLinkBar(_staticInfo?.PciLink, AppTerms.Get("Info_PciLinkCurrentMax"));
 
 
         // === event handlers ===
@@ -447,7 +449,7 @@ namespace FluentSensors.Features.Performance.Lhm
             nameof(GpuDisplayText), nameof(GpuDedicatedMemoryText), nameof(GpuSharedMemoryText),
             nameof(GpuDeviceIdText), nameof(GpuPnpDeviceIdText), nameof(SharedMemoryTotal),
             nameof(GpuDriverDateText), nameof(GpuBoardVendorText), nameof(HasPciLink),
-            nameof(GpuPciLinkText)
+            nameof(GpuPciLinkText), nameof(GpuPciLinkBar)
         };
 
 

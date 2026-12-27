@@ -1989,10 +1989,6 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   <data name="Settings_TechnicalTermsCard.Header" xml:space="preserve">
     <value>Fachbegriffe auf Englisch</value>
   </data>
-  <data name="Info_Volume" xml:space="preserve">
-    <value>{0} {1}, {2} ({3} frei)</value>
-    <comment>one volume of a drive; {0} the drive letter like C:, {1} the file system like NTFS, {2} the size, {3} the free space</comment>
-  </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Link (aktuell / maximal) - PCIe-Generation und Anzahl der Lanes; aktuell ist, was die GPU mit ihrem Steckplatz ausgehandelt hat, maximal, was die GPU selbst unterstützt
 Ein niedrigerer aktueller Wert bedeutet, dass Steckplatz, Riser oder die Laptop-Verdrahtung begrenzen oder der Link gerade Strom spart</value>
@@ -2156,5 +2152,14 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
   <data name="FpsTarget_InfoText" xml:space="preserve">
     <value>Framerate-Infos</value>
+  </data>
+  <data name="SensorBar_FreeOfTotal" xml:space="preserve">
+    <value>{0} frei von {1}</value>
+  </data>
+  <data name="SensorBar_OfTotal" xml:space="preserve">
+    <value>von {0}</value>
+  </data>
+  <data name="SensorBar_PciBandwidth" xml:space="preserve">
+    <value>{0} von {1} GB/s</value>
   </data>
 </root>

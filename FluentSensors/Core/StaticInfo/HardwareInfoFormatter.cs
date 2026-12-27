@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorBar;
 
 namespace FluentSensors.Core.StaticInfo
 {
@@ -36,6 +37,30 @@ namespace FluentSensors.Core.StaticInfo
             link != null
                 ? $"{FormatPciLink(link.CurrentSpeed, link.CurrentWidth)} / {FormatPciLink(link.MaxSpeed, link.MaxWidth)}"
                 : "-";
+
+        // usable GB/s of one lane per generation, after the line encoding (8b/10b up to 2.0, 128b/130b from 3.0)
+        private static double PciLaneGigabytesPerSecond(uint speed) => speed switch
+        {
+            1 => 0.25,
+            2 => 0.5,
+            3 => 0.985,
+            4 => 1.969,
+            5 => 3.938,
+            6 => 7.563,
+            _ => 0
+        };
+
+        // the link as a bar: the bandwidth of the current link against the most the device can do
+        public static FactBar? PciLinkBar(WinPciLink? link, string title)
+        {
+            if (link == null) return null;
+
+            double current = PciLaneGigabytesPerSecond(link.CurrentSpeed) * link.CurrentWidth;
+            double maximum = PciLaneGigabytesPerSecond(link.MaxSpeed) * link.MaxWidth;
+            string reference = maximum > 0 ? AppStrings.Format("SensorBar_PciBandwidth", $"{current:0.#}", $"{maximum:0.#}") : "";
+
+            return new FactBar(title, FormatPciLinkPair(link), current, maximum, reference);
+        }
 
 
         // === cpu ===
@@ -313,15 +338,6 @@ namespace FluentSensors.Core.StaticInfo
             if (isBootDisk) roles.Add(AppTerms.Get("Info_DiskRoleBoot"));
             if (isSystemDisk) roles.Add(AppTerms.Get("Info_DiskRoleSystem"));
             return FormatList(roles);
-        }
-
-        // one line per volume with a drive letter
-        public static string FormatVolumes(IReadOnlyList<WinVolumeInfo> volumes)
-        {
-            if (volumes == null || volumes.Count == 0) return "-";
-
-            return string.Join("\n", volumes.Select(v =>
-                AppStrings.Format("Info_Volume", v.Letter, v.FileSystem, FormatBytesAsGb(v.SizeBytes), FormatBytesAsGb(v.FreeBytes))));
         }
 
         public static string FormatLatencyTriple(ulong? readMs, ulong? writeMs, ulong? flushMs)

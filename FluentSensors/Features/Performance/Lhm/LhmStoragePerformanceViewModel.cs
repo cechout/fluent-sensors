@@ -153,11 +153,13 @@ namespace FluentSensors.Features.Performance.Lhm
                     AttachGraph(entry, graph => drive.ExtendedTotalActivity = graph);
                     break;
 
+                // not charted; the reference under the used space bar
                 case "Free Space":
-                    // scaled to the drive capacity; a live Func, Total Space may come later
-                    RegisterCategoryCandidate(drive, "TotalActivity", entry,
-                        d => d.TotalActivity, (d, v) => d.SetTotalActivityWithoutPersisting(v), drive.TotalActivityOptions,
-                        yMaxOverride: () => drive.TotalSpace > 0 ? drive.TotalSpace : (double?)null, isYMaxComputed: true);
+                    drive.FreeSpace = entry.Value;
+                    entry.PropertyChanged += (s, e) =>
+                    {
+                        if (e.PropertyName == nameof(LhmSensorEntry.Value)) drive.FreeSpace = entry.Value;
+                    };
                     break;
 
                 case "Total Space":
@@ -187,7 +189,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
                 // two sensors of one name: the LHM percentage (Load) and the bytes of the Windows source (Data); the
                 // unit tells them apart in the switch
-                // both in the slot of their own in the extended view and behind the big graph of the overview
+                // a bar on top of the overview and of the space group of the extended view, see SensorBarControl
                 case "Used Space":
                     bool isPercent = entry.SensorType == "Load";
                     Func<double?> usedSpaceYMax = isPercent ? () => 100 : () => drive.TotalSpace > 0 ? drive.TotalSpace : (double?)null;
@@ -196,12 +198,6 @@ namespace FluentSensors.Features.Performance.Lhm
                     RegisterCategoryCandidate(drive, "UsedSpace", entry,
                         d => d.UsedSpace, (d, v) => d.SetUsedSpaceWithoutPersisting(v), drive.UsedSpaceOptions,
                         isDefault: isPercent,
-                        yMaxOverride: usedSpaceYMax,
-                        isYMaxComputed: !isPercent,
-                        displayName: usedSpaceName,
-                        followsActiveState: true);
-                    RegisterCategoryCandidate(drive, "TotalActivity", entry,
-                        d => d.TotalActivity, (d, v) => d.SetTotalActivityWithoutPersisting(v), drive.TotalActivityOptions,
                         yMaxOverride: usedSpaceYMax,
                         isYMaxComputed: !isPercent,
                         displayName: usedSpaceName,

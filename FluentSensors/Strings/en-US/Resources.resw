@@ -2224,10 +2224,6 @@ Total Sensors - every sensor this app reads, from LibreHardwareMonitor and Windo
   <data name="Settings_TechnicalTermsCard.Header" xml:space="preserve">
     <value>Technical Terms in English</value>
   </data>
-  <data name="Info_Volume" xml:space="preserve">
-    <value>{0} {1}, {2} ({3} free)</value>
-    <comment>one volume of a drive; {0} the drive letter like C:, {1} the file system like NTFS, {2} the size, {3} the free space</comment>
-  </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Link (Current / Maximum) - PCIe generation and number of lanes; current is what the GPU negotiated with its slot, maximum what the GPU itself supports
 A lower current value means the slot, a riser or the laptop wiring limits it, or the link is saving power</value>
@@ -2411,5 +2407,17 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
   </data>
   <data name="FpsTarget_InfoText" xml:space="preserve">
     <value>Frame Rate Info</value>
+  </data>
+  <data name="SensorBar_FreeOfTotal" xml:space="preserve">
+    <value>{0} free of {1}</value>
+    <comment>under a bar of a drive or volume; {0} the free space, {1} the size</comment>
+  </data>
+  <data name="SensorBar_OfTotal" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>under a bar while the free space is missing; {0} the size</comment>
+  </data>
+  <data name="SensorBar_PciBandwidth" xml:space="preserve">
+    <value>{0} of {1} GB/s</value>
+    <comment>under the PCI Express link bar; {0} the bandwidth of the current link, {1} the most the device can do</comment>
   </data>
 </root>

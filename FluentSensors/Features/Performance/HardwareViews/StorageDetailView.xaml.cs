@@ -70,6 +70,7 @@ namespace FluentSensors.Features.Performance.HardwareViews
         // === binding helpers ===
 
         private Visibility BoolToVisibility(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+        private Visibility InverseBoolToVisibility(bool value) => value ? Visibility.Collapsed : Visibility.Visible;
 
 
         // === event handlers ===
@@ -130,10 +131,12 @@ namespace FluentSensors.Features.Performance.HardwareViews
             double contentWidth = OverviewBlockSizing.ContentWidth(ContentScrollViewer, ContentStackPanel, OverviewBlockGrid);
             TilesGrid.Measure(new Size(contentWidth, double.PositiveInfinity));
             double tilesHeight = TilesGrid.DesiredSize.Height;
+            UsedSpaceBar.Measure(new Size(contentWidth, double.PositiveInfinity));
+            double barHeight = UsedSpaceBar.DesiredSize.Height;
 
             double graphsMinHeight = _isNarrowLayoutActive ? NarrowGraphsPanel.MinHeight : WideGraphsGrid.MinHeight;
 
-            double naturalMinHeight = graphsMinHeight + OverviewBlockGrid.RowSpacing + tilesHeight;
+            double naturalMinHeight = barHeight + graphsMinHeight + 2 * OverviewBlockGrid.RowSpacing + tilesHeight;
             OverviewBlockGrid.Height = OverviewBlockSizing.Height(
                 ContentScrollViewer, ContentStackPanel, OverviewBlockGrid, naturalMinHeight);
         }
