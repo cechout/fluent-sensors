@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Localization;
+using FluentSensors.Common.Sensors;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -49,6 +50,18 @@ namespace FluentSensors.Features.Performance.Win
             get => _refreshRate;
             set { _refreshRate = value; OnPropertyChanged(); }
         }
+
+        // --- refresh rate bar ---
+
+        // the end of the bar: the highest rate the display offers at this resolution, else the current one
+        public double RefreshRateMaximum => MatchStaticInfo() is { } info
+            ? info.MaxRefreshRateHz > 0 ? info.MaxRefreshRateHz : info.RefreshRateHz
+            : 0;
+
+        // "max 165 Hz", empty while the highest rate is unknown
+        public string RefreshRateReferenceText => MatchStaticInfo() is { MaxRefreshRateHz: > 0 } info
+            ? AppStrings.Format("SensorBar_Max", SensorUnitFormatter.Format(info.MaxRefreshRateHz, "Frequency", 0))
+            : "";
 
         // --- info panel ---
 
@@ -215,6 +228,8 @@ namespace FluentSensors.Features.Performance.Win
             OnPropertyChanged(nameof(GeneralFacts));
             OnPropertyChanged(nameof(ModeFacts));
             OnPropertyChanged(nameof(RefreshRateText));
+            OnPropertyChanged(nameof(RefreshRateMaximum));
+            OnPropertyChanged(nameof(RefreshRateReferenceText));
             OnPropertyChanged(nameof(GpuText));
             OnPropertyChanged(nameof(SignalFacts));
             OnPropertyChanged(nameof(DataRateText));

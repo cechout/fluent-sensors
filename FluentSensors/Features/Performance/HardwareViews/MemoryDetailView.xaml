@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhBar="using:FluentSensors.Controls.SensorBar"
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhFacts="using:FluentSensors.Controls.FactList"
@@ -252,18 +253,6 @@
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind loc:AppTerms.Get('Memory_MaxCapacity')}"
-                                    TextWrapping="Wrap" />
-                                <TextBlock
-                                    Style="{ThemeResource BodyTextBlockStyle}"
-                                    Text="{x:Bind Memory.MemoryMaxCapacityText, Mode=OneWay}"
-                                    TextWrapping="Wrap" />
-                            </StackPanel>
-
-                            <StackPanel Width="Auto" Spacing="2">
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                     Text="{x:Bind loc:AppTerms.Get('Memory_ErrorCorrection')}"
                                     TextWrapping="Wrap" />
                                 <TextBlock
@@ -272,6 +261,16 @@
                                     TextWrapping="Wrap" />
                             </StackPanel>
                         </controls:WrapPanel>
+
+                        <!--  the installed memory against what the board takes at most  -->
+                        <fhBar:SensorBarControl
+                            Title="{x:Bind Memory.MemoryCapacityBar.Title, Mode=OneWay}"
+                            HardwareKind="Ram"
+                            IsCard="False"
+                            Maximum="{x:Bind Memory.MemoryCapacityBar.Maximum, Mode=OneWay}"
+                            ReferenceText="{x:Bind Memory.MemoryCapacityBar.ReferenceText, Mode=OneWay}"
+                            Value="{x:Bind Memory.MemoryCapacityBar.Value, Mode=OneWay}"
+                            ValueText="{x:Bind Memory.MemoryCapacityBar.ValueText, Mode=OneWay}" />
                     </StackPanel>
 
                     <!--  one card per physical module  -->

@@ -119,7 +119,7 @@ namespace FluentSensors.Features.Performance.Lhm
         }
 
         // places one sensor of the battery on its tab:
-        // - charge level and rate as fixed graphs
+        // - charge level as a bar, rate as a fixed graph
         // - the readings of the Detail switch
         // - everything else as a fact of the info panel
         //
@@ -128,8 +128,10 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             switch (entry.SensorType, entry.Name)
             {
+                // a bar on top; its graph is a reading of the Detail switch too
                 case ("Level", "Charge Level"):
                     AttachGraph(entry, graph => battery.ChargeLevel = graph);
+                    RegisterDetailCandidate(battery, entry);
                     break;
 
                 case ("Power", _):
@@ -147,7 +149,17 @@ namespace FluentSensors.Features.Performance.Lhm
                     RegisterDetailCandidate(battery, entry);
                     break;
 
-                // designed and full capacity, degradation, and whatever a later LHM adds
+                // the health bar of the info panel: the full capacity against the designed one
+                case ("Energy", "Designed Capacity"):
+                    AttachValue(entry, v => battery.DesignedCapacity = v);
+                    break;
+
+                case ("Energy", "Fully-Charged Capacity"):
+                    battery.FullCapacityName = entry.Name;
+                    AttachValue(entry, v => battery.FullCapacity = v);
+                    break;
+
+                // degradation, and whatever a later LHM adds
                 default:
                     AttachFact(battery, entry);
                     break;
@@ -206,6 +218,16 @@ namespace FluentSensors.Features.Performance.Lhm
             {
                 battery.SetDetailWithoutPersisting(Resolve());
             }
+        }
+
+        // a value of the info panel that is no fact of its own
+        private static void AttachValue(LhmSensorEntry entry, Action<double> setValue)
+        {
+            setValue(entry.Value);
+            entry.PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(LhmSensorEntry.Value)) setValue(entry.Value);
+            };
         }
 
         private static void AttachFact(LhmBatteryInstanceViewModel battery, LhmSensorEntry entry)

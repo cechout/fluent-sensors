@@ -1991,7 +1991,8 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   </data>
   <data name="Gpu_PciPopup.Description" xml:space="preserve">
     <value>Linka (aktuální / maximální) - generace PCIe a počet linek; aktuální je to, co GPU vyjednala se slotem, maximální to, co GPU sama podporuje
-Nižší aktuální hodnota znamená, že omezuje slot, riser nebo zapojení notebooku, nebo linka právě šetří energii</value>
+Nižší aktuální hodnota znamená, že omezuje slot, riser nebo zapojení notebooku, nebo linka právě šetří energii
+Pruh ukazuje využitelnou propustnost aktuální linky proti maximální</value>
   </data>
   <data name="Gpu_PciPopup.SourceIntro" xml:space="preserve">
     <value>Zdroj:</value>
@@ -2001,7 +2002,7 @@ Nižší aktuální hodnota znamená, že omezuje slot, riser nebo zapojení not
   </data>
   <data name="Memory_GeneralPopup.Description" xml:space="preserve">
     <value>Sloty celkem - paměťové sloty, které uvádí firmware základní desky; připájená paměť se počítá jako slot
-Maximální kapacita - nejvíce paměti, kolik deska podle firmwaru přijme
+Maximální kapacita - nejvíce paměti, kolik deska podle firmwaru přijme; pruh ukazuje osazenou paměť vůči ní
 Oprava chyb - zda paměť rozpozná a opraví bitové chyby (ECC); vyžaduje odpovídající moduly, desku a CPU</value>
   </data>
   <data name="Memory_GeneralPopup.SourceIntro" xml:space="preserve">
@@ -2011,14 +2012,15 @@ Oprava chyb - zda paměť rozpozná a opraví bitové chyby (ECC); vyžaduje odp
     <value>Styl oddílů - GPT (moderní, nutný pro spuštění UEFI) nebo MBR (starší)
 Počet - všechny oddíly včetně skrytých (EFI, obnovení)
 Role - Boot obsahuje běžící Windows, Systém zavaděč
-Svazky - oddíly s písmenem jednotky: systém souborů, velikost a volné místo</value>
+Svazky - jeden pruh na oddíl s písmenem jednotky: systém souborů, zaplnění, volné místo a velikost</value>
   </data>
   <data name="Storage_PartitionsPopup.SourceIntro" xml:space="preserve">
     <value>Zdroj:</value>
   </data>
   <data name="Storage_PciPopup.Description" xml:space="preserve">
     <value>Linka (aktuální / maximální) - generace PCIe a počet linek; aktuální je to, co vyjednal řadič disku, maximální to, co disk podporuje
-Nižší aktuální hodnota znamená, že omezuje slot</value>
+Nižší aktuální hodnota znamená, že omezuje slot
+Pruh ukazuje využitelnou propustnost aktuální linky proti maximální</value>
   </data>
   <data name="Storage_PciPopup.SourceIntro" xml:space="preserve">
     <value>Zdroj:</value>
@@ -2113,7 +2115,7 @@ Verze MCCS - verze sady řídicích příkazů, kterou monitor používá</value
   </data>
   <data name="Battery_HealthPopup.Description" xml:space="preserve">
     <value>Designed Capacity - energie, kterou baterie pojala jako nová
-Fully-Charged Capacity - energie, kterou pojme dnes při 100 %
+Fully-Charged Capacity - energie, kterou pojme dnes při 100 %; pruh ji ukazuje vůči původní kapacitě
 Degradation Level - ztracený podíl původní kapacity
 Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   </data>
@@ -2161,5 +2163,14 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} z {1} GB/s</value>
+  </data>
+  <data name="SensorBar_OfDesigned" xml:space="preserve">
+    <value>{0} % z původních {1}</value>
+  </data>
+  <data name="SensorBar_Max" xml:space="preserve">
+    <value>max. {0}</value>
+  </data>
+  <data name="SensorBar_Installed" xml:space="preserve">
+    <value>{0} osazeno</value>
   </data>
 </root>

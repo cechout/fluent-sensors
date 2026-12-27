@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhBar="using:FluentSensors.Controls.SensorBar"
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls"
     xmlns:fhFacts="using:FluentSensors.Controls.FactList"
@@ -95,48 +96,38 @@
                         Margin="0,0,0,8"
                         RowSpacing="4">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!--  charge level (big) beside the rate and a switchable detail; narrow: all three stacked  -->
+                        <!--  charge level, a bar on top  -->
+                        <fhBar:SensorBarControl
+                            x:Name="ChargeLevelBar"
+                            Title="{x:Bind Battery.ChargeLevel.SensorName, Mode=OneWay}"
+                            Grid.Row="0"
+                            Margin="0,0,0,4"
+                            HardwareKind="Battery"
+                            Maximum="100"
+                            ViewModel="{x:Bind Battery.ChargeLevel, Mode=OneWay}" />
+
+                        <!--  rate beside a switchable detail (the charge level graph among its readings); narrow: stacked  -->
                         <Grid
                             x:Name="GraphsAreaGrid"
-                            Grid.Row="0"
+                            Grid.Row="1"
                             SizeChanged="GraphsAreaGrid_SizeChanged">
 
                             <Grid
                                 x:Name="WideGraphsGrid"
                                 MinHeight="190"
-                                ColumnSpacing="8"
-                                RowSpacing="8">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="*" />
-                                </Grid.RowDefinitions>
+                                ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
                                 <fhGraph:SensorPanelControl
-                                    Grid.Row="0"
-                                    Grid.RowSpan="2"
                                     Grid.Column="0"
-                                    GraphHardwareKind="Battery"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
-                                    PlaceholderSensorName="Charge Level"
-                                    PlaceholderUnit="%"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Battery.ChargeLevel, Mode=OneWay}" />
-
-                                <fhGraph:SensorPanelControl
-                                    Grid.Row="0"
-                                    Grid.Column="1"
                                     GraphHardwareKind="Battery"
                                     IsAutoScaledOverride="True"
                                     PlaceholderSensorName="Charge/Discharge Rate"
@@ -148,7 +139,6 @@
                                     ViewModel="{x:Bind Battery.Rate, Mode=OneWay}" />
 
                                 <fhGraph:SensorPanelControl
-                                    Grid.Row="1"
                                     Grid.Column="1"
                                     GraphHardwareKind="Battery"
                                     IsAutoScaledOverride="True"
@@ -164,31 +154,17 @@
 
                             <Grid
                                 x:Name="NarrowGraphsPanel"
-                                MinHeight="360"
+                                MinHeight="300"
                                 IsHitTestVisible="False"
                                 Opacity="0"
                                 RowSpacing="8">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="5*" />
-                                    <RowDefinition Height="3*" />
-                                    <RowDefinition Height="3*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
 
                                 <fhGraph:SensorPanelControl
                                     Grid.Row="0"
-                                    GraphHardwareKind="Battery"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
-                                    PlaceholderSensorName="Charge Level"
-                                    PlaceholderUnit="%"
-                                    ShowStatusRow="True"
-                                    ShowThresholdControls="True"
-                                    ShowYAxisControls="True"
-                                    ThresholdLabelAlwaysVisible="False"
-                                    ViewModel="{x:Bind Battery.ChargeLevel, Mode=OneWay}" />
-
-                                <fhGraph:SensorPanelControl
-                                    Grid.Row="1"
                                     GraphHardwareKind="Battery"
                                     IsAutoScaledOverride="True"
                                     PlaceholderSensorName="Charge/Discharge Rate"
@@ -200,7 +176,7 @@
                                     ViewModel="{x:Bind Battery.Rate, Mode=OneWay}" />
 
                                 <fhGraph:SensorPanelControl
-                                    Grid.Row="2"
+                                    Grid.Row="1"
                                     GraphHardwareKind="Battery"
                                     IsAutoScaledOverride="True"
                                     PlaceholderSensorName="Voltage"
@@ -217,7 +193,7 @@
                         <!--  current value tiles  -->
                         <Grid
                             x:Name="TilesGrid"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -237,11 +213,6 @@
                                 Margin="4,0,4,0"
                                 HorizontalSpacing="16"
                                 VerticalSpacing="0">
-                                <fhTile:SensorTileControl
-                                    Title="{x:Bind Battery.ChargeLevel.SensorName, Mode=OneWay}"
-                                    Width="Auto"
-                                    MaxValueText="000,0 %"
-                                    ViewModel="{x:Bind Battery.ChargeLevel, Mode=OneWay}" />
                                 <fhTile:SensorTileControl
                                     Title="{x:Bind Battery.Rate.SensorName, Mode=OneWay}"
                                     Width="Auto"
@@ -314,6 +285,17 @@
                                 <fhInfoPopup:SourceLink Label="IOCTL_BATTERY_QUERY_INFORMATION" Url="https://learn.microsoft.com/en-us/windows/win32/power/ioctl-battery-query-information" />
                             </fhInfoPopup:InfoPopupControl.SourceLinks>
                         </fhInfoPopup:InfoPopupControl>
+
+                        <!--  the full capacity against the designed one  -->
+                        <fhBar:SensorBarControl
+                            Title="{x:Bind Battery.HealthBar.Title, Mode=OneWay}"
+                            HardwareKind="Battery"
+                            IsCard="False"
+                            Maximum="{x:Bind Battery.HealthBar.Maximum, Mode=OneWay}"
+                            ReferenceText="{x:Bind Battery.HealthBar.ReferenceText, Mode=OneWay}"
+                            Value="{x:Bind Battery.HealthBar.Value, Mode=OneWay}"
+                            ValueText="{x:Bind Battery.HealthBar.ValueText, Mode=OneWay}"
+                            Visibility="{x:Bind BoolToVisibility(Battery.HasHealthBar), Mode=OneWay}" />
 
                         <fhFacts:FactListControl Facts="{x:Bind Battery.Facts, Mode=OneWay}" />
 

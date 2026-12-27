@@ -5,6 +5,8 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Common.Localization;
+using FluentSensors.Common.Sensors;
+using FluentSensors.Controls.SensorBar;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -73,11 +75,45 @@ namespace FluentSensors.Features.Performance.Lhm
 
         // --- info panel ---
 
-        // the readings that only move with the age of the battery:
-        // - designed capacity
-        // - full capacity
-        // - degradation
+        // the readings that only move with the age of the battery, degradation and whatever a later LHM adds; the
+        // designed and the full capacity are the health bar
         public ObservableCollection<HardwareFact> Facts { get; }
+
+        // the health bar: the full capacity against the designed one, in mWh
+        private double? _designedCapacity;
+        public double? DesignedCapacity
+        {
+            get => _designedCapacity;
+            set { _designedCapacity = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealthBar)); OnPropertyChanged(nameof(HasHealthBar)); }
+        }
+
+        private double? _fullCapacity;
+        public double? FullCapacity
+        {
+            get => _fullCapacity;
+            set { _fullCapacity = value; OnPropertyChanged(); OnPropertyChanged(nameof(HealthBar)); OnPropertyChanged(nameof(HasHealthBar)); }
+        }
+
+        // the LHM name of the full capacity, the title of the bar
+        public string FullCapacityName { get; set; } = "Fully-Charged Capacity";
+
+        // null until both arrived
+        public FactBar? HealthBar
+        {
+            get
+            {
+                if (!FullCapacity.HasValue || !DesignedCapacity.HasValue || DesignedCapacity.Value <= 0) return null;
+
+                double percent = FullCapacity.Value / DesignedCapacity.Value * 100;
+                return new FactBar(
+                    Title: FullCapacityName,
+                    ValueText: SensorUnitFormatter.Format(FullCapacity.Value, "Energy"),
+                    Value: FullCapacity.Value,
+                    Maximum: DesignedCapacity.Value,
+                    ReferenceText: AppStrings.Format("SensorBar_OfDesigned", $"{percent:0}", SensorUnitFormatter.Format(DesignedCapacity.Value, "Energy")));
+            }
+        }
+        public bool HasHealthBar => HealthBar != null;
 
         // what the firmware says about the pack and LHM has no sensor for:
         // - manufacturer

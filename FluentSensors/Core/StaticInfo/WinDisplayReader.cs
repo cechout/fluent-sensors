@@ -235,6 +235,7 @@ namespace FluentSensors.Core.StaticInfo
                     NativeWidthPixels = nativeWidth,
                     NativeHeightPixels = nativeHeight,
                     ScalePercent = QueryScalePercent(display),
+                    MaxRefreshRateHz = QueryMaxRefreshRate(display),
                     SdrWhiteLevelNits = display.IsHdrSupported && display.IsHdrEnabled ? QuerySdrWhiteLevel(paths, targetOffset) : null,
                     MaxLuminanceNits = nits.Max > 0 ? nits.Max : null,
                     MinLuminanceNits = nits.Max > 0 ? nits.Min : null,
@@ -398,6 +399,32 @@ namespace FluentSensors.Core.StaticInfo
             return GetDpiForMonitor(monitor, MdtEffectiveDpi, out uint dpiX, out _) == 0
                 ? (int)Math.Round(dpiX * 100.0 / 96)
                 : 0;
+        }
+
+        // the highest rate among the modes the driver offers at the current resolution, as the refresh rate list of the
+        // Windows display settings shows them; whole Hz (164.997 reads 165)
+        private static unsafe int QueryMaxRefreshRate(WinDisplayInfo display)
+        {
+            if (display.GdiDeviceName.Length == 0 || display.WidthPixels <= 0) return 0;
+
+            byte* devMode = stackalloc byte[DevModeSize];
+            int highest = 0;
+
+            for (int modeIndex = 0; ; modeIndex++)
+            {
+                new Span<byte>(devMode, DevModeSize).Clear();
+                *(ushort*)(devMode + DevModeSizeOffset) = DevModeSize;
+                if (EnumDisplaySettingsW(display.GdiDeviceName, modeIndex, devMode) == 0) break;
+
+                uint width = *(uint*)(devMode + DevModePelsWidthOffset);
+                uint height = *(uint*)(devMode + DevModePelsHeightOffset);
+                uint frequency = *(uint*)(devMode + DevModeDisplayFrequencyOffset);
+                bool isCurrentResolution = (width == display.WidthPixels && height == display.HeightPixels)
+                    || (width == display.HeightPixels && height == display.WidthPixels); // a rotated display
+                if (isCurrentResolution && frequency > 1) highest = Math.Max(highest, (int)frequency); // 0 and 1 mean the hardware default
+            }
+
+            return highest;
         }
 
         // the monitor handle of the desktop source the display shows
@@ -631,6 +658,17 @@ namespace FluentSensors.Core.StaticInfo
         // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo
         [LibraryImport("user32.dll")]
         private static unsafe partial int DisplayConfigGetDeviceInfo(byte* requestPacket);
+
+        // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumdisplaysettingsw
+        // DEVMODEW: https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-devmodew
+        private const int DevModeSize = 220;
+        private const int DevModeSizeOffset = 68; // dmSize
+        private const int DevModePelsWidthOffset = 172;
+        private const int DevModePelsHeightOffset = 176;
+        private const int DevModeDisplayFrequencyOffset = 184;
+
+        [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+        private static unsafe partial int EnumDisplaySettingsW(string deviceName, int modeNum, byte* devMode);
 
         // https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-monitorfrompoint
         [LibraryImport("user32.dll")]

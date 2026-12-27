@@ -4,6 +4,8 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
+using FluentSensors.Common.Localization;
+using FluentSensors.Controls.SensorBar;
 using FluentSensors.Controls.SensorGraph;
 using FluentSensors.Core.StaticInfo;
 using FluentSensors.Persistence.Services;
@@ -110,6 +112,21 @@ namespace FluentSensors.Features.Performance.Lhm
         public string MemoryMaxCapacityText => WinStaticInfoService.Instance.Memory.MaxCapacityBytes > 0
             ? HardwareInfoFormatter.FormatBytesAsGb(WinStaticInfoService.Instance.Memory.MaxCapacityBytes)
             : "-";
+        // the installed memory against what the board takes at most, a bar of the info panel
+        public FactBar MemoryCapacityBar
+        {
+            get
+            {
+                var memory = WinStaticInfoService.Instance.Memory;
+                ulong installed = (ulong)memory.Modules.Sum(m => (double)m.CapacityBytes);
+                return new FactBar(
+                    Title: AppTerms.Get("Memory_MaxCapacity"),
+                    ValueText: MemoryMaxCapacityText,
+                    Value: installed,
+                    Maximum: memory.MaxCapacityBytes,
+                    ReferenceText: installed > 0 ? AppStrings.Format("SensorBar_Installed", HardwareInfoFormatter.FormatBytesAsGb(installed)) : "");
+            }
+        }
         public string MemoryErrorCorrectionText => HardwareInfoFormatter.FormatErrorCorrection(WinStaticInfoService.Instance.Memory.ErrorCorrection);
 
         // one card per module Windows lists; the SPD facts of each are filled by LhmMemoryPerformanceViewModel
