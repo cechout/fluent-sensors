@@ -18,7 +18,7 @@ namespace FluentSensors.Features.Performance
 {
     // the performance view model:
     // the data context of PerformancePage over the engine view models; LHM is the engine of every category but the
-    // display, which only Windows has (a HWiNFO set would sit beside them in its own folder)
+    // display and the frame rate, which only Windows has (a HWiNFO set would sit beside them in its own folder)
     public class PerformanceViewModel : INotifyPropertyChanged
     {
         // === singleton instance ===
@@ -40,6 +40,7 @@ namespace FluentSensors.Features.Performance
             Network = new LhmNetworkPerformanceViewModel();
             Battery = new LhmBatteryPerformanceViewModel();
             Display = new WinDisplayPerformanceViewModel();
+            FrameRate = new WinFrameRatePerformanceViewModel();
 
             NavItems = new ObservableCollection<PerformanceNavItemViewModel>();
 
@@ -115,6 +116,14 @@ namespace FluentSensors.Features.Performance
                     return FirstAvailable(display.Brightness, display.RefreshRate);
                 });
 
+            AttachExistingAndFuture(FrameRate.FrameRates, HardwareGroupKind.FrameRate,
+                item => ((WinFrameRateInstanceViewModel)item).HardwareName,
+                item =>
+                {
+                    var frameRate = (WinFrameRateInstanceViewModel)item;
+                    return FirstAvailable(frameRate.Framerate, frameRate.FrametimeMax);
+                });
+
             SelectedItem = NavItems.FirstOrDefault(i => i.Kind == HardwareGroupKind.Cpu) ?? NavItems.FirstOrDefault();
         }
 
@@ -128,6 +137,7 @@ namespace FluentSensors.Features.Performance
         public LhmNetworkPerformanceViewModel Network { get; }
         public LhmBatteryPerformanceViewModel Battery { get; }
         public WinDisplayPerformanceViewModel Display { get; }
+        public WinFrameRatePerformanceViewModel FrameRate { get; }
 
         // one per hardware instance, in the sidebar
         public ObservableCollection<PerformanceNavItemViewModel> NavItems { get; }

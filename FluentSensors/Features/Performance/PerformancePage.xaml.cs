@@ -377,6 +377,7 @@ namespace FluentSensors.Features.Performance
                 case NetworkDetailView network: network.SyncLayoutRenderingGate(); break;
                 case BatteryDetailView battery: battery.SyncLayoutRenderingGate(); break;
                 case DisplayDetailView display: display.SyncLayoutRenderingGate(); break;
+                case FrameRateDetailView frameRate: frameRate.SyncLayoutRenderingGate(); break;
             }
         }
 
@@ -397,6 +398,7 @@ namespace FluentSensors.Features.Performance
                     LhmNetworkInstanceViewModel network => new NetworkDetailView { Network = network },
                     LhmBatteryInstanceViewModel battery => new BatteryDetailView { Battery = battery },
                     WinDisplayInstanceViewModel display => new DisplayDetailView { Display = display },
+                    WinFrameRateInstanceViewModel frameRate => new FrameRateDetailView { FrameRate = frameRate },
                     _ => null
                 };
 
@@ -511,6 +513,7 @@ namespace FluentSensors.Features.Performance
                     case NetworkDetailView network: network.RecalculateOverviewHeight(); break;
                     case BatteryDetailView battery: battery.RecalculateOverviewHeight(); break;
                     case DisplayDetailView display: display.RecalculateOverviewHeight(); break;
+                    case FrameRateDetailView frameRate: frameRate.RecalculateOverviewHeight(); break;
                 }
             });
         }

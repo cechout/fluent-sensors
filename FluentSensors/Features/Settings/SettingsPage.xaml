@@ -543,6 +543,14 @@
                             x:Uid="Common_ToggleSwitch"
                             Toggled="WinDisplayToggle_Toggled" />
                     </controls:SettingsCard>
+
+                    <!--  the frame rate of a game as hardware of its own, through the bundled PresentMon  -->
+                    <controls:SettingsCard x:Uid="Settings_WinFpsCard">
+                        <ToggleSwitch
+                            x:Name="WinFpsToggle"
+                            x:Uid="Common_ToggleSwitch"
+                            Toggled="WinFpsToggle_Toggled" />
+                    </controls:SettingsCard>
                 </controls:SettingsExpander.Items>
             </controls:SettingsExpander>
 

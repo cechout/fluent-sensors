@@ -133,6 +133,24 @@
             CanBeNegative = true
         };
 
+        // frames per second (ours): a drop below 30 is what stutters; the y-max stays on the 10 grid of its step
+        private static readonly SensorTypeProfile FrameRate = new()
+        {
+            ThresholdDefault = 30,
+            ThresholdStep = 5,
+            YMaxDefault = 120,
+            YMaxStep = 10
+        };
+
+        // the slowest frame in ms (ours): 16.7 at 60 FPS, a hitch is far above it
+        private static readonly SensorTypeProfile FrameTime = new()
+        {
+            ThresholdDefault = 50,
+            ThresholdStep = 5,
+            YMaxDefault = 100,
+            YMaxStep = 10
+        };
+
         // the raw SensorType.ToString() ("Clock", "Load")
         public static SensorTypeProfile GetProfile(string sensorType)
         {
@@ -149,6 +167,8 @@
                 "Voltage" => Voltage,
                 "Throughput" => Throughput,
                 "Signal" => Signal,
+                "FrameRate" => FrameRate,
+                "FrameTime" => FrameTime,
                 _ => Default
             };
         }

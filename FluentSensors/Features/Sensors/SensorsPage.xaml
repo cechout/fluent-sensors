@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:fhCommon="using:FluentSensors.Common.Sensors"
     xmlns:fhControls="using:FluentSensors.Controls.SensorRow"
+    xmlns:fhFps="using:FluentSensors.Controls.FpsTarget"
     xmlns:fhSensors="using:FluentSensors.Features.Sensors"
     xmlns:fhUi="using:FluentSensors.Common.UI"
     xmlns:icons="using:FluentSensors.Common.UI.Icons"
@@ -406,20 +407,36 @@
                                         TextTrimming="CharacterEllipsis"
                                         TextWrapping="NoWrap" />
                                 </controls:SettingsExpander.Header>
+                                <!--  (the frame rate group names the process it measures)  -->
                                 <controls:SettingsExpander.Description>
-                                    <TextBlock
-                                        Text="{x:Bind HardwareName, Mode=OneWay}"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="NoWrap" />
+                                    <Grid>
+                                        <TextBlock
+                                            Text="{x:Bind HardwareName, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="NoWrap"
+                                            Visibility="{x:Bind HardwareNameVisibility, Mode=OneTime}" />
+                                        <TextBlock
+                                            Text="{x:Bind fhFps:FpsTargetViewModel.Instance.MeasuredText, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="NoWrap"
+                                            Visibility="{x:Bind FrameRateVisibility, Mode=OneTime}" />
+                                    </Grid>
                                 </controls:SettingsExpander.Description>
 
-                                <!--  sensor count, shown/total  -->
-                                <TextBlock
-                                    AutomationProperties.Name="{x:Bind SensorCountName, Mode=OneWay}"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind SensorCountText, Mode=OneWay}"
-                                    Typography.NumeralAlignment="Tabular" />
+                                <!--  the measured process picker of the frame rate group, then the sensor count, shown/total  -->
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="12">
+                                    <fhFps:FpsTargetPickerControl VerticalAlignment="Center" Visibility="{x:Bind FrameRateVisibility, Mode=OneTime}" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="{x:Bind SensorCountName, Mode=OneWay}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind SensorCountText, Mode=OneWay}"
+                                        Typography.NumeralAlignment="Tabular" />
+                                </StackPanel>
 
                                 <!--  column labels  -->
                                 <controls:SettingsExpander.ItemsHeader>

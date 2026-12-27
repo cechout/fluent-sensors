@@ -11,6 +11,7 @@ using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
 using FluentSensors.Controls.SensorRow;
 using FluentSensors.Core;
+using FluentSensors.Core.Fps;
 using FluentSensors.Features.Sensors;
 using FluentSensors.Persistence.Services;
 

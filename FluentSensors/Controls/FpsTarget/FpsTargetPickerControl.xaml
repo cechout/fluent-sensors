@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="FluentSensors.Controls.FpsTarget.FpsTargetPickerControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Loaded="UserControl_Loaded"
+    Unloaded="UserControl_Unloaded"
+    mc:Ignorable="d">
+
+    <!--  the process the frame rate sensors measure, one choice for the whole app  -->
+    <!--  (the empty first column pushes the picker right when it may shrink, see ShrinksToFit)  -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition x:Name="PickerColumn" Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <ComboBox
+            x:Name="Picker"
+            x:Uid="FpsTarget_Picker"
+            Grid.Column="1"
+            DisplayMemberPath="Label"
+            DropDownOpened="Picker_DropDownOpened"
+            SelectionChanged="Picker_SelectionChanged" />
+    </Grid>
+</UserControl>

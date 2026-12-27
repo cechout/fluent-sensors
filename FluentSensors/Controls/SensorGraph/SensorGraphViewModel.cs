@@ -706,7 +706,7 @@ namespace FluentSensors.Controls.SensorGraph
             IsAutoScaled = false; // turns the auto button off
 
             double step = SensorUnitFormatter.ToRawValue(_yMaxStep, SensorType);
-            double next = ManualYMax + step;
+            double next = StepOnGrid(ManualYMax, step, up: true);
 
             // a negative limit on its way back up skips 0, the range would be empty
             if (Math.Abs(next) < step / 2) next = step;
@@ -718,7 +718,7 @@ namespace FluentSensors.Controls.SensorGraph
             IsAutoScaled = false; // turns the auto button off
 
             double step = SensorUnitFormatter.ToRawValue(_yMaxStep, SensorType);
-            double next = ManualYMax - step;
+            double next = StepOnGrid(ManualYMax, step, up: false);
 
             // never 0, and below it only for a type whose values lie there
             if (Math.Abs(next) < step / 2) next = -step;
@@ -728,6 +728,16 @@ namespace FluentSensors.Controls.SensorGraph
 
 
         // === private helpers ===
+
+        // the next multiple of the step, so a y-max off the grid (a saved 144 with a step of 10) lands on 150 or 140
+        private static double StepOnGrid(double value, double step, bool up)
+        {
+            double units = value / step;
+            double nearest = Math.Round(units);
+            if (Math.Abs(units - nearest) < 1e-6) units = nearest + (up ? 1 : -1); // on the grid, 0.1 steps included
+            else units = up ? Math.Ceiling(units) : Math.Floor(units);
+            return Math.Round(units) * step;
+        }
 
         // resizes to the point count of the current time span and interval
         private void RecalculatePointCount()

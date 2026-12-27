@@ -158,6 +158,8 @@ namespace FluentSensors.Common.Sensors
                 "Energy" => "mWh",
                 "Noise" => "dBA",
                 "Signal" => "dBm", // not an LHM type; the RSSI of the Windows source
+                "FrameRate" => "FPS", // not LHM types either; FpsSensorSource
+                "FrameTime" => "ms",
                 "Conductivity" => "µS/cm",
                 _ => "" // Factor, a bare number
             };
