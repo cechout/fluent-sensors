@@ -1822,6 +1822,42 @@ Typ - jeho médium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pauzy</value>
   </data>
+  <data name="FpsProcesses_TitleText.Text" xml:space="preserve">
+    <value>Procesy pro FPS</value>
+  </data>
+  <data name="FpsProcesses_ProcessColumn" xml:space="preserve">
+    <value>Proces</value>
+  </data>
+  <data name="FpsProcesses_RateColumn" xml:space="preserve">
+    <value>FPS</value>
+  </data>
+  <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
+    <value>Hotovo</value>
+  </data>
+  <data name="FpsProcesses_ListedOrTearingExpander.Header" xml:space="preserve">
+    <value>Seznam her Windows nebo tearing</value>
+  </data>
+  <data name="FpsProcesses_ListedOrTearingExpander.Description" xml:space="preserve">
+    <value>V seznamu her Windows (Game Bar), nebo vykreslují s povoleným tearingem</value>
+  </data>
+  <data name="FpsProcesses_OtherExpander.Header" xml:space="preserve">
+    <value>Ostatní procesy</value>
+  </data>
+  <data name="FpsProcesses_OtherExpander.Description" xml:space="preserve">
+    <value>Nejsou v seznamu her Windows, vykreslují bez tearingu</value>
+  </data>
+  <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
+    <value>FPS: žádné procesy</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
+    <value>FPS: {0} proces</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
+    <value>FPS: {0} procesy</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
+    <value>FPS: {0} procesů</value>
+  </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Otevřít v Průzkumníkovi</value>
   </data>

@@ -1822,6 +1822,42 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pausen</value>
   </data>
+  <data name="FpsProcesses_TitleText.Text" xml:space="preserve">
+    <value>FPS-Prozesse</value>
+  </data>
+  <data name="FpsProcesses_ProcessColumn" xml:space="preserve">
+    <value>Prozess</value>
+  </data>
+  <data name="FpsProcesses_RateColumn" xml:space="preserve">
+    <value>FPS</value>
+  </data>
+  <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="FpsProcesses_ListedOrTearingExpander.Header" xml:space="preserve">
+    <value>Windows-Spieleliste oder Tearing</value>
+  </data>
+  <data name="FpsProcesses_ListedOrTearingExpander.Description" xml:space="preserve">
+    <value>In der Spieleliste von Windows (Game Bar) oder mit erlaubtem Tearing gezeichnet</value>
+  </data>
+  <data name="FpsProcesses_OtherExpander.Header" xml:space="preserve">
+    <value>Andere Prozesse</value>
+  </data>
+  <data name="FpsProcesses_OtherExpander.Description" xml:space="preserve">
+    <value>Nicht in der Spieleliste von Windows, ohne Tearing gezeichnet</value>
+  </data>
+  <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
+    <value>FPS: keine Prozesse</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
+    <value>FPS: {0} Prozess</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
+    <value>FPS: {0} Prozesse</value>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
+    <value>FPS: {0} Prozesse</value>
+  </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Im Explorer öffnen</value>
   </data>

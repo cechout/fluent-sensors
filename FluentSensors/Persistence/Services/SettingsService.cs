@@ -1692,6 +1692,36 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
+        // the processes whose frame rate a recording measures, by exe name, split as the fps processes window lists
+        // them; read at the start of a recording, no change event
+        private List<string> _csvFpsListedOrTearing = new();
+        public IReadOnlyList<string> CsvFpsListedOrTearing
+        {
+            get => _csvFpsListedOrTearing;
+            set
+            {
+                var next = value.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (_csvFpsListedOrTearing.SequenceEqual(next)) return;
+
+                _csvFpsListedOrTearing = next;
+                SaveDebounced();
+            }
+        }
+
+        private List<string> _csvFpsOther = new();
+        public IReadOnlyList<string> CsvFpsOther
+        {
+            get => _csvFpsOther;
+            set
+            {
+                var next = value.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (_csvFpsOther.SequenceEqual(next)) return;
+
+                _csvFpsOther = next;
+                SaveDebounced();
+            }
+        }
+
         // the last sensors page profile; read while the page builds, no change event
         private SensorSelectionProfile _lastSensorProfile = Defaults.LastSensorProfile;
         public SensorSelectionProfile LastSensorProfile
@@ -1837,6 +1867,8 @@ namespace FluentSensors.Persistence.Services
             _csvDecimalPlaces = data.CsvDecimalPlaces;
             _csvIncludeUnits = data.CsvIncludeUnits;
             _csvPauseSeam = data.CsvPauseSeam;
+            _csvFpsListedOrTearing = data.CsvFpsListedOrTearing?.ToList() ?? new();
+            _csvFpsOther = data.CsvFpsOther?.ToList() ?? new();
             _csvBackgroundMaterial = data.CsvBackgroundMaterial ?? _backgroundMaterial;
             _csvTintOpacity = data.CsvTintOpacity ?? _tintOpacity;
             _csvLuminosityOpacity = data.CsvLuminosityOpacity ?? _luminosityOpacity;
@@ -1940,6 +1972,8 @@ namespace FluentSensors.Persistence.Services
                 CsvDecimalPlaces = _csvDecimalPlaces,
                 CsvIncludeUnits = _csvIncludeUnits,
                 CsvPauseSeam = _csvPauseSeam,
+                CsvFpsListedOrTearing = _csvFpsListedOrTearing.ToList(),
+                CsvFpsOther = _csvFpsOther.ToList(),
                 CsvBackgroundMaterial = _csvBackgroundMaterial,
                 CsvTintOpacity = _csvTintOpacity,
                 CsvLuminosityOpacity = _csvLuminosityOpacity,

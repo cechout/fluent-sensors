@@ -303,6 +303,36 @@
                     </StackPanel>
                 </controls:WrapPanel>
 
+                <!--  fps: the processes whose frame rate the recording measures, picked in FpsProcessesWindow  -->
+                <Button
+                    MinHeight="32"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Click="PickFpsProcesses_Click">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon
+                            Grid.Column="0"
+                            FontSize="14"
+                            Glyph="&#xE7FC;" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.FpsSelectionText, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis" />
+                        <FontIcon
+                            Grid.Column="2"
+                            FontSize="12"
+                            Glyph="&#xE8A7;" />
+                    </Grid>
+                </Button>
+
                 <!--  save location  -->
                 <!--  (picked up front so start never has to ask)  -->
                 <!--  (MinHeight is a default Button in the main bar, so both bars match despite the smaller text)  -->

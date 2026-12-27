@@ -436,6 +436,13 @@ namespace FluentSensors.Features.CsvLogging
             catch { /* no handler registered for the path, nothing to do about that from here */ }
         }
 
+        // one instance for the session, hidden on close (see FpsProcessesWindow)
+        private void PickFpsProcesses_Click(object sender, RoutedEventArgs e)
+        {
+            var window = FpsProcessesWindow.CurrentInstance ?? new FpsProcessesWindow();
+            window.ShowAndActivate();
+        }
+
         private void PickLogFolder_Click(object sender, RoutedEventArgs e)
         {
             // owned by this window, so it cannot end up behind the always-on-top logger

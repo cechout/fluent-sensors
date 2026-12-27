@@ -54,6 +54,7 @@
 
         <!--  (the left margin aligns the label with the sensor name, past the checkbox)  -->
         <TextBlock
+            x:Name="NameLabel"
             Grid.Column="0"
             Margin="38,0,0,0"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"

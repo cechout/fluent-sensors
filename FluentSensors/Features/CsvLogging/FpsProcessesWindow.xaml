@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="FluentSensors.Features.CsvLogging.FpsProcessesWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhControls="using:FluentSensors.Controls.SensorRow"
+    xmlns:fhUi="using:FluentSensors.Common.UI"
+    xmlns:loc="using:FluentSensors.Common.Localization"
+    xmlns:local="using:FluentSensors.Features.CsvLogging"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Title="Fluent Sensors"
+    mc:Ignorable="d">
+
+    <!--  the layout of HiddenSensorsWindow: title bar, column labels, expanders with sensor rows, bottom bar  -->
+    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.Resources>
+            <!--  one process, a compact sensor row with the rate in the unit column  -->
+            <DataTemplate x:Key="FpsProcessRowTemplate" x:DataType="local:FpsProcessItem">
+                <fhControls:SensorRowControl
+                    HorizontalAlignment="Stretch"
+                    IsCompact="True"
+                    ViewModel="{x:Bind Row}" />
+            </DataTemplate>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  custom title bar  -->
+        <Grid
+            x:Name="CustomTitleBar"
+            Grid.Row="0"
+            Height="32"
+            Background="Transparent">
+
+            <TextBlock
+                x:Uid="FpsProcesses_TitleText"
+                Margin="16,0,0,0"
+                VerticalAlignment="Center"
+                Style="{ThemeResource CaptionTextBlockStyle}" />
+        </Grid>
+
+        <!--  header labels  -->
+        <Border Grid.Row="1" Background="Transparent">
+            <Grid HorizontalAlignment="Stretch">
+
+                <fhControls:SensorRowHeaderControl
+                    Margin="32,8,32,12"
+                    IsCompact="True"
+                    NameHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_ProcessColumn')}"
+                    UnitHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_RateColumn')}" />
+
+                <Border
+                    Height="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Bottom"
+                    Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+            </Grid>
+        </Border>
+
+
+        <!--  content: the two groups, laid out like the hardware groups of HiddenSensorsWindow  -->
+        <ScrollViewer
+            Grid.Row="2"
+            Padding="16,0,16,0"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+
+            <StackPanel Margin="0,0,0,16" XYFocusKeyboardNavigation="Enabled">
+
+                <!--  in the Windows game list, or tearing allowed  -->
+                <controls:SettingsExpander
+                    x:Uid="FpsProcesses_ListedOrTearingExpander"
+                    Margin="0,16,0,0"
+                    fhUi:FocusGroup.IsEnabled="True"
+                    IsExpanded="True">
+
+                    <controls:SettingsExpander.Resources>
+                        <x:Double x:Key="SettingsCardWrapNoIconThreshold">0</x:Double>
+                    </controls:SettingsExpander.Resources>
+
+                    <controls:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE7FC;" />
+                    </controls:SettingsExpander.HeaderIcon>
+
+                    <!--  (the items in ItemsHeader, as in HiddenSensorsWindow: an ItemsSource item that is no SettingsCard crashes the toolkit expander)  -->
+                    <controls:SettingsExpander.ItemsHeader>
+                        <StackPanel>
+                            <Border Padding="16,12,16,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                <fhControls:SensorRowHeaderControl
+                                    IsCompact="True"
+                                    NameHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_ProcessColumn')}"
+                                    UnitHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_RateColumn')}" />
+                            </Border>
+                            <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.ListedOrTearingProcesses}" />
+                        </StackPanel>
+                    </controls:SettingsExpander.ItemsHeader>
+                </controls:SettingsExpander>
+
+                <!--  every other process that presents  -->
+                <controls:SettingsExpander
+                    x:Uid="FpsProcesses_OtherExpander"
+                    Margin="0,16,0,0"
+                    fhUi:FocusGroup.IsEnabled="True"
+                    IsExpanded="True">
+
+                    <controls:SettingsExpander.Resources>
+                        <x:Double x:Key="SettingsCardWrapNoIconThreshold">0</x:Double>
+                    </controls:SettingsExpander.Resources>
+
+                    <controls:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xE737;" />
+                    </controls:SettingsExpander.HeaderIcon>
+
+                    <controls:SettingsExpander.ItemsHeader>
+                        <StackPanel>
+                            <Border Padding="16,12,16,8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                <fhControls:SensorRowHeaderControl
+                                    IsCompact="True"
+                                    NameHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_ProcessColumn')}"
+                                    UnitHeaderText="{x:Bind loc:AppStrings.Get('FpsProcesses_RateColumn')}" />
+                            </Border>
+                            <ItemsControl ItemTemplate="{StaticResource FpsProcessRowTemplate}" ItemsSource="{x:Bind ViewModel.OtherProcesses}" />
+                        </StackPanel>
+                    </controls:SettingsExpander.ItemsHeader>
+                </controls:SettingsExpander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--  bottom bar  -->
+        <Border
+            Grid.Row="3"
+            Padding="16,12,16,12"
+            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+
+            <Button
+                x:Uid="FpsProcesses_DoneButton"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Click="Done_Click" />
+        </Border>
+    </Grid>
+</Window>

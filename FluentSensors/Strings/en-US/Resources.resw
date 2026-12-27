@@ -1959,6 +1959,46 @@ Type - its medium (Wi-Fi, Ethernet, ...)</value>
   <data name="CsvLogger_PausesText.Text" xml:space="preserve">
     <value>Pauses</value>
   </data>
+  <data name="FpsProcesses_TitleText.Text" xml:space="preserve">
+    <value>FPS Processes</value>
+  </data>
+  <data name="FpsProcesses_ProcessColumn" xml:space="preserve">
+    <value>Process</value>
+  </data>
+  <data name="FpsProcesses_RateColumn" xml:space="preserve">
+    <value>FPS</value>
+  </data>
+  <data name="FpsProcesses_DoneButton.Content" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="FpsProcesses_ListedOrTearingExpander.Header" xml:space="preserve">
+    <value>Windows game list or tearing</value>
+  </data>
+  <data name="FpsProcesses_ListedOrTearingExpander.Description" xml:space="preserve">
+    <value>In the Windows game list (Game Bar), or presenting with tearing allowed</value>
+  </data>
+  <data name="FpsProcesses_OtherExpander.Header" xml:space="preserve">
+    <value>Other processes</value>
+  </data>
+  <data name="FpsProcesses_OtherExpander.Description" xml:space="preserve">
+    <value>Not in the Windows game list, presenting without tearing</value>
+  </data>
+  <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
+    <value>FPS: no processes</value>
+    <comment>the fps picker button of the csv logger while nothing is picked</comment>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
+    <value>FPS: {0} process</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for exactly one</comment>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
+    <value>FPS: {0} processes</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for two to four; a language without a separate few form repeats the many text</comment>
+  </data>
+  <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
+    <value>FPS: {0} processes</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for everything else</comment>
+  </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Open in File Explorer</value>
   </data>

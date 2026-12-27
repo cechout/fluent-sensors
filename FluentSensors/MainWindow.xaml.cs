@@ -1003,6 +1003,7 @@ namespace FluentSensors
             _isForceClosing = true;
             SaveWindowState();
             PersistenceService.Instance.FlushAll();
+            FpsCaptureService.Instance.Shutdown();
             Process.GetCurrentProcess().Kill();
         }
 
@@ -1041,6 +1042,7 @@ namespace FluentSensors
             // FlushAll before Kill() is the last point state can reach disk; no SaveWindowState(), so a window state
             // reset is not overwritten on the way out
             PersistenceService.Instance.FlushAll();
+            FpsCaptureService.Instance.Shutdown();
             Process.GetCurrentProcess().Kill();
         }
 

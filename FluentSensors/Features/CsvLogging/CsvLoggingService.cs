@@ -56,6 +56,10 @@ namespace FluentSensors.Features.CsvLogging
         // (a snapshot, so the monitor thread never reads _sensors mid replacement)
         private CsvLoggedSensor[] _activeColumns;
 
+        // the picked fps processes of the open file, three columns each after the sensors; fixed at start like the
+        // sensors
+        private string[] _activeFpsProcesses = Array.Empty<string>();
+
         // the format of the open file
         // (a snapshot too, so a settings change mid recording cannot split the file in two formats)
         private CsvRowFormat _rowFormat;
@@ -73,6 +77,9 @@ namespace FluentSensors.Features.CsvLogging
         private DateTime _startedAt;
         private DateTime _stoppedAt;
         private long _rowCount;
+
+        // the shortest stretch an fps field covers, ms
+        private const double MinFpsWindowMs = 1000;
 
 
         // === singleton instance ===
@@ -164,7 +171,8 @@ namespace FluentSensors.Features.CsvLogging
         // asks nothing, the folder is picked up front and the timestamp name never overwrites an earlier recording
         public bool Start()
         {
-            if (IsRunning || _sensors.Count == 0) return false;
+            var fpsProcesses = SettingsService.Instance.CsvFpsListedOrTearing.Concat(SettingsService.Instance.CsvFpsOther).ToArray();
+            if (IsRunning || (_sensors.Count == 0 && fpsProcesses.Length == 0)) return false;
 
             var rowFormat = CsvRowFormat.Resolve();
             string folder = ResolvedLogFolder;
@@ -179,7 +187,7 @@ namespace FluentSensors.Features.CsvLogging
                 // AutoFlush, since tray Exit and the settings restart end in Process.Kill(),
                 // which would lose a buffered tail
                 _writer = new StreamWriter(path, false, new UTF8Encoding(true)) { AutoFlush = true };
-                _writer.WriteLine(BuildHeaderLine(columns, rowFormat.Separator));
+                _writer.WriteLine(BuildHeaderLine(columns, fpsProcesses, rowFormat.Separator));
             }
             catch
             {
@@ -200,12 +208,14 @@ namespace FluentSensors.Features.CsvLogging
             _isPaused = false;
             IsPaused = false;
             _activeColumns = columns;
+            _activeFpsProcesses = fpsProcesses;
             CurrentFilePath = path;
             Interlocked.Exchange(ref _rowCount, 0);
             _startedAt = DateTime.UtcNow;
             _stoppedAt = _startedAt;
             IsRunning = true;
 
+            if (fpsProcesses.Length > 0) FpsCaptureService.Instance.SetRecording(true);
             HardwareMonitorService.Instance.HardwareDataUpdated += OnHardwareDataUpdated;
             StateChanged?.Invoke();
             return true;
@@ -292,6 +302,9 @@ namespace FluentSensors.Features.CsvLogging
                 _activeColumns = null;
             }
 
+            if (_activeFpsProcesses.Length > 0) FpsCaptureService.Instance.SetRecording(false);
+            _activeFpsProcesses = Array.Empty<string>();
+
             StateChanged?.Invoke();
         }
 
@@ -315,6 +328,7 @@ namespace FluentSensors.Features.CsvLogging
             if (rowFormat == null) return;
 
             string separator = rowFormat.Separator;
+            var fpsProcesses = _activeFpsProcesses;
 
             var values = new Dictionary<string, double>(payload.Count);
             foreach (var sensor in payload)
@@ -346,6 +360,21 @@ namespace FluentSensors.Features.CsvLogging
                 }
             }
 
+            // the fps of each picked process over the stretch since the row before (at least a second, PresentMon
+            // delivers its frames about once a second); empty while it presents nothing
+            double fpsWindowMs = Math.Max(HardwareMonitorService.Instance.UpdateIntervalMs, MinFpsWindowMs);
+            foreach (string exeName in fpsProcesses)
+            {
+                var stats = FpsCaptureService.Instance.GetStats(exeName, fpsWindowMs);
+
+                line.Append(separator);
+                if (stats != null) line.Append(rowFormat.FormatValue(stats.Value.Fps, "FPS"));
+                line.Append(separator);
+                if (stats != null) line.Append(rowFormat.FormatValue(stats.Value.OnePercentLowFps, "FPS"));
+                line.Append(separator);
+                if (stats != null) line.Append(rowFormat.FormatValue(stats.Value.FrametimeMaxMs, "ms"));
+            }
+
             lock (_writeLock)
             {
                 if (_writer == null) return;
@@ -372,9 +401,9 @@ namespace FluentSensors.Features.CsvLogging
             var rowFormat = _rowFormat;
             if (columns == null || rowFormat == null) return;
 
-            // timestamp, elapsed and one per sensor, so the seam keeps the column count
+            // timestamp, elapsed, one per sensor and three per fps process, so the seam keeps the column count
             string line = new StringBuilder()
-                .Insert(0, rowFormat.Separator, columns.Length + 1)
+                .Insert(0, rowFormat.Separator, columns.Length + _activeFpsProcesses.Length * 3 + 1)
                 .ToString();
 
             lock (_writeLock)
@@ -421,7 +450,7 @@ namespace FluentSensors.Features.CsvLogging
             return unit.Length > 0 ? $"{name} [{unit}]" : name;
         }
 
-        private static string BuildHeaderLine(CsvLoggedSensor[] columns, string separator)
+        private static string BuildHeaderLine(CsvLoggedSensor[] columns, string[] fpsProcesses, string separator)
         {
             // elapsed next to the wall clock makes two recordings comparable on one axis
             var line = new StringBuilder("Timestamp").Append(separator).Append("Elapsed [s]");
@@ -429,6 +458,14 @@ namespace FluentSensors.Features.CsvLogging
             foreach (var column in columns)
             {
                 line.Append(separator).Append(EscapeCsvField(column.Header, separator));
+            }
+
+            // the rate, the 1% low (the rate of the slowest 1% of frames) and the slowest frame
+            foreach (string exeName in fpsProcesses)
+            {
+                line.Append(separator).Append(EscapeCsvField($"{exeName} Framerate [FPS]", separator));
+                line.Append(separator).Append(EscapeCsvField($"{exeName} Framerate 1% Low [FPS]", separator));
+                line.Append(separator).Append(EscapeCsvField($"{exeName} Frametime Max [ms]", separator));
             }
 
             return line.ToString();

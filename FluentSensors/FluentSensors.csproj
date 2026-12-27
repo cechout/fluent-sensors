@@ -131,6 +131,17 @@
   </ItemGroup>
 
   <!--
+    PresentMon (Intel, MIT, 2.6.1 x64, the release asset unchanged): the fps capture of the csv recording, run as a
+    child process; its license ships beside it
+  -->
+  <ItemGroup>
+    <Content Include="ThirdParty\PresentMon\PresentMon.exe;ThirdParty\PresentMon\LICENSE.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!--
     the tiles, logos and splash images of the package manifest, the same publish trap as the banners above;
     packaged builds only, the installer payload should not carry a tile set nothing shows
   -->

@@ -1,7 +1,9 @@
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Linq;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -43,6 +45,8 @@ namespace FluentSensors.Features.CsvLogging
 
             RefreshAll();
             UpdateTickTimer();
+
+            FpsPickerViewModel.Instance.SelectionChanged += OnFpsSelectionChanged;
         }
 
 
@@ -77,7 +81,9 @@ namespace FluentSensors.Features.CsvLogging
             }
         }
 
-        public bool CanStart => !CsvLoggingService.Instance.IsRunning && CsvLoggingService.Instance.SensorCount > 0;
+        // sensors, fps processes or both
+        public bool CanStart => !CsvLoggingService.Instance.IsRunning
+            && (CsvLoggingService.Instance.SensorCount > 0 || FpsPickerViewModel.PickedCount > 0);
         public bool CanStop => CsvLoggingService.Instance.IsRunning;
 
         // start and stop share one slot
@@ -188,6 +194,17 @@ namespace FluentSensors.Features.CsvLogging
             }
         }
 
+        // --- fps ---
+        // the fps bar: how many processes are picked
+        public string FpsSelectionText
+        {
+            get
+            {
+                int count = FpsPickerViewModel.PickedCount;
+                return count == 0 ? AppStrings.Get("CsvLogger_FpsNoProcesses") : AppStrings.Plural("CsvLogger_FpsProcessCount", count);
+            }
+        }
+
         private string _statusText = "";
         public string StatusText
         {
@@ -261,6 +278,7 @@ namespace FluentSensors.Features.CsvLogging
         {
             CsvLoggingService.Instance.StateChanged -= OnLoggingStateChanged;
             HardwareMonitorService.Instance.UpdateIntervalChanged -= OnUpdateIntervalChanged;
+            FpsPickerViewModel.Instance.SelectionChanged -= OnFpsSelectionChanged;
 
             _isReadoutActive = false;
             UpdateTickTimer();
@@ -275,6 +293,13 @@ namespace FluentSensors.Features.CsvLogging
 
             RefreshAll();
             UpdateTickTimer();
+        }
+
+        private void OnFpsSelectionChanged()
+        {
+            OnPropertyChanged(nameof(FpsSelectionText));
+            OnPropertyChanged(nameof(CanStart));
+            StatusText = BuildStatusText();
         }
 
         // the polling interval is a setting, so it is taken on change rather than per tick
@@ -375,7 +400,7 @@ namespace FluentSensors.Features.CsvLogging
                 return AppStrings.Format("CsvLogger_StatusRecording", Path.GetFileName(service.CurrentFilePath));
             }
 
-            if (service.SensorCount == 0)
+            if (service.SensorCount == 0 && FpsPickerViewModel.PickedCount == 0)
             {
                 return AppStrings.Get("CsvLogger_StatusNoSensors");
             }

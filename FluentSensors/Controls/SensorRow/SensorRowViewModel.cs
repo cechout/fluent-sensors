@@ -36,6 +36,13 @@ namespace FluentSensors.Controls.SensorRow
             SettingsService.Instance.DecimalPlacesChanged += OnFormatChanged;
         }
 
+        // a row without a sensor, in the same look (the fps processes window): a fixed name, its own text in the
+        // unit column (SetUnitText), no values and no threshold
+        public SensorRowViewModel(string name) : this()
+        {
+            _name = name;
+        }
+
         private void OnThemeChanged(string newTheme)
         {
             if (_dispatcherQueue != null)
@@ -95,7 +102,8 @@ namespace FluentSensors.Controls.SensorRow
         }
 
         public string Id => _entry?.Id;
-        public string Name => _entry?.Name ?? "Unknown Sensor";
+        private readonly string _name;
+        public string Name => _entry?.Name ?? _name ?? "Unknown Sensor";
         public string SensorType => _entry?.SensorType ?? "";
         public int SortOrder { get; set; } // creation order
         private string _unit = "";
@@ -242,6 +250,9 @@ namespace FluentSensors.Controls.SensorRow
             MaximumValueColor = DefaultTextColor.Resolve();
             AverageValueColor = DefaultTextColor.Resolve();
         }
+
+        // the unit column of a row without a sensor
+        public void SetUnitText(string text) => Unit = text;
 
         // unsubscribes everything once the row is removed for good (not moved to the hidden list), or it keeps reacting
         public void Cleanup()
