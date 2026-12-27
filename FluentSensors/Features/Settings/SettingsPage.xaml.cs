@@ -1970,15 +1970,6 @@ namespace FluentSensors.Features.Settings
             return await dialog.ShowAsync() == ContentDialogResult.Primary;
         }
 
-        private void RestartApp()
-        {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = Environment.ProcessPath,
-                UseShellExecute = true
-            });
-
-            FluentSensors.MainWindow.CurrentInstance?.ForceExit();
-        }
+        private static void RestartApp() => FluentSensors.MainWindow.CurrentInstance?.RestartApp(saveWindowState: false);
     }
 }

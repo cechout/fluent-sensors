@@ -226,6 +226,8 @@ namespace FluentSensors.Features.Start
 
         // opens the graphics settings of Windows: Launcher first, the shell as the fallback, as for the store links;
         // (from the elevated app Launcher may not reach the settings app)
+        private void RestartAppButton_Click(object sender, RoutedEventArgs e) => MainWindow.CurrentInstance?.RestartApp();
+
         private async void GraphicsSettingsLink_Click(object sender, RoutedEventArgs e)
         {
             var uri = new Uri("ms-settings:display-advancedgraphics");
