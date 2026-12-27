@@ -133,12 +133,12 @@
             CanBeNegative = true
         };
 
-        // frames per second (ours): 60 and 144 are the common caps, a drop below 30 is what stutters
+        // frames per second (ours): a drop below 30 is what stutters; the y-max stays on the 10 grid of its step
         private static readonly SensorTypeProfile FrameRate = new()
         {
             ThresholdDefault = 30,
             ThresholdStep = 5,
-            YMaxDefault = 144,
+            YMaxDefault = 120,
             YMaxStep = 10
         };
 
