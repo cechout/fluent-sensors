@@ -87,8 +87,8 @@ namespace FluentSensors.Common.Sensors
                 HardwareGroupKind.Network => new HardwareGroupProfile { Label = "Network", IconGlyph = WiredNetworkGlyph, Colors = ThemeColorPair.FromRgb(0xE97295, 0xE97295) },
                 HardwareGroupKind.Battery => new HardwareGroupProfile { Label = "Battery", IconGlyph = "\uE83F", Colors = ThemeColorPair.FromRgb(0x3DB46D, 0x3DB46D) },
                 HardwareGroupKind.Display => new HardwareGroupProfile { Label = "Display", IconGlyph = "\uE7F4", Colors = ThemeColorPair.FromRgb(0xE0781F, 0xE0781F) },
-                // first cut colour, a red beside the orange of the display
-                HardwareGroupKind.FrameRate => new HardwareGroupProfile { Label = "Frame Rate", IconGlyph = "\uE7FC", Colors = ThemeColorPair.FromRgb(0xE5534B, 0xE5534B) },
+                // trial colour, gold in the widest hue gap (display orange at 54, storage green at 128), lightness 0.70
+                HardwareGroupKind.FrameRate => new HardwareGroupProfile { Label = "Frame Rate", IconGlyph = "\uE7FC", Colors = ThemeColorPair.FromRgb(0xC39900, 0xC39900) },
                 _ => new HardwareGroupProfile { Label = "Other", IconGlyph = "\uEA1F", Colors = ThemeColorPair.FromRgb(0x9E9E9E, 0x9E9E9E) } // placeholder color
             };
         }
