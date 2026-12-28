@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Windows.Foundation;
 
+using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
 using FluentTaskbarKit.Taskbar;
 
@@ -103,6 +104,20 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
 
+        // === binding helpers ===
+
+        // the name on one line in the room beside the source icon, cut by TitleFit below one letter and the ellipsis;
+        // two lines wrap instead and keep the whole name
+        private string FitNameText(string name, double slotWidth, GraphLabelLayout layout)
+        {
+            if (NameText.MaxLines != 1) return name ?? string.Empty;
+
+            double icon = SourceIcon.Visibility == Visibility.Visible ? SourceIcon.Width + NameRow.Spacing + SourceIcon.Margin.Right : 0;
+            double room = slotWidth - NameText.Margin.Left - icon;
+            return TitleFit.Fit(NameText, name ?? string.Empty, room);
+        }
+
+
         // === public methods ===
 
         // turns the graph so its values run in the picked direction, with the graph baseline on the screen edge side:
@@ -119,6 +134,7 @@ namespace FluentSensors.Features.TaskbarWidget
             bool twoLines = nameLines == 2;
             NameText.MaxLines = twoLines ? 2 : 1;
             NameText.TextWrapping = twoLines ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            NameText.Text = FitNameText(ViewModel?.SensorName ?? string.Empty, SlotWidth, TextLayout); // x:Bind sets it directly, so this holds until its next update
         }
 
         private void ApplyGraphTurn()

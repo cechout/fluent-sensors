@@ -14,6 +14,7 @@ using System;
 using System.Collections.ObjectModel;
 
 using FluentSensors.Common.Sensors;
+using FluentSensors.Common.UI;
 using FluentSensors.Diagnostics;
 
 
@@ -709,6 +710,7 @@ namespace FluentSensors.Controls.SensorGraph
             }
 
             ApplyLevelBarLayout(layout);
+            FitGraphLabel();
         }
 
         private static void PlaceLabelPart(TextBlock text, int row, int column, int columnSpan, HorizontalAlignment alignment, Thickness margin)
@@ -779,6 +781,7 @@ namespace FluentSensors.Controls.SensorGraph
         private void LabelOverlay_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (IsCompact && IsLabelVisible) ApplyLevelBarLayout(LabelLayout ?? GraphLabelLayout.Default);
+            FitGraphLabel();
         }
 
         // the fill of the level bar: the newest value as a share of the y range the graph would show, in the threshold
@@ -932,6 +935,31 @@ namespace FluentSensors.Controls.SensorGraph
             g.GraphCurrentValueText.Visibility = g.IsLabelVisible && g.IsCurrentValueVisible && !string.IsNullOrEmpty(g.CurrentValueText)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+
+            g.FitGraphLabel();
+        }
+
+        // the name in the room the overlay leaves it: the whole width when stacked, beside the value otherwise; see
+        // TitleFit for the steps below one letter and the ellipsis
+        private void FitGraphLabel()
+        {
+            string fullText = LabelText ?? string.Empty;
+            double room = LabelOverlay.ActualWidth;
+            if (room <= 0 || GraphLabelText.Visibility != Visibility.Visible)
+            {
+                GraphLabelText.Text = fullText;
+                return;
+            }
+
+            if (LabelLayout?.IsStacked != true)
+            {
+                double value = GraphCurrentValueText.Visibility == Visibility.Visible
+                    ? TitleFit.Measure(GraphCurrentValueText, GraphCurrentValueText.Text)
+                    : 0;
+                room -= value + GraphLabelText.Margin.Right;
+            }
+
+            GraphLabelText.Text = TitleFit.Fit(GraphLabelText, fullText, room);
         }
 
         private static void OnCurrentValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -942,6 +970,8 @@ namespace FluentSensors.Controls.SensorGraph
             g.GraphCurrentValueText.Visibility = g.IsLabelVisible && g.IsCurrentValueVisible && !string.IsNullOrEmpty(g.CurrentValueText)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
+
+            g.FitGraphLabel();
         }
 
         private static void OnCurrentValueColorChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

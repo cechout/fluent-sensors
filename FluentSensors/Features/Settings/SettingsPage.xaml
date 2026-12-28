@@ -1039,7 +1039,7 @@
                             x:Name="TaskbarGraphWidthSlider"
                             Width="200"
                             Maximum="180"
-                            Minimum="30"
+                            Minimum="45"
                             StepFrequency="5"
                             TickFrequency="20"
                             ValueChanged="TaskbarGraphWidthSlider_ValueChanged" />

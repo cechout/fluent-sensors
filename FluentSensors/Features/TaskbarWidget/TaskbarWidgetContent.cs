@@ -30,6 +30,7 @@ namespace FluentSensors.Features.TaskbarWidget
         private const int SensorSlotSpacingDip = 8;
         private const int ButtonPaddingDip = 0; // along the taskbar, in the length math
         private const int MinimumWidgetLengthDip = 60; // with no sensors pinned
+        public const int MinimumSlotLengthDip = 45; // a card at its shortest; the graph width setting starts here too, and a side taskbar shrinks its cards down to it (Daniel, 2026-12-28)
         private const int ReorderSlideDurationMs = 260; // the slots into their new places after a sort
 
         // button padding in the frame of the graph, not of the taskbar edge; (the graph is asymmetric by itself,
@@ -231,6 +232,16 @@ namespace FluentSensors.Features.TaskbarWidget
         }
 
         public double GetLengthDip() => CalculateWidgetLengthDip(_viewModel?.PinnedSensors.Count ?? 0);
+
+        // every card at MinimumSlotLengthDip, for a side taskbar without room for the full length
+        public double GetMinLengthDip()
+        {
+            int sensorCount = _viewModel?.PinnedSensors.Count ?? 0;
+            if (sensorCount <= 0) return MinimumWidgetLengthDip;
+
+            int contentLength = (sensorCount * Math.Min(MinimumSlotLengthDip, SettingsService.Instance.TaskbarGraphWidthDip)) + ((sensorCount - 1) * SensorSlotSpacingDip);
+            return contentLength + (ButtonPaddingDip * 2);
+        }
 
         // the button padding follows the graph, not the edge:
         // - bottom and top: the graph stands upright, the bottom calibration unmirrored
