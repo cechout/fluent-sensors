@@ -1198,9 +1198,6 @@ PnP Aygıt Kimliği - Windows'un bu aygıt için kullandığı örnek tanımlay�
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Donanım bilgisini yeniden boyutlandır</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Görev Yöneticisi'ndeki "İşlenen" değerine karşılık gelir; genellikle kesindir ancak ara sıra sapma gösterebilir.</value>
-  </data>
   <data name="Memory_RamInfoPopup.SourceIntro" xml:space="preserve">
     <value>Kaynak:</value>
   </data>
