@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 
 using FluentSensors.Common.Localization;
+using FluentSensors.Diagnostics;
 using FluentSensors.Persistence.Services;
 
 
@@ -28,6 +29,9 @@ namespace FluentSensors
             // a crash flushes the settings here: they write through a 1 s debounce, and MainWindow flushes on its two
             // exit routes only (a debugger stop or an external kill runs nothing managed)
             this.UnhandledException += (s, e) => PersistenceService.Instance.FlushAll();
+
+            // a file per crash for bug reports, see CrashLog
+            CrashLog.Attach(this);
         }
 
         protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
