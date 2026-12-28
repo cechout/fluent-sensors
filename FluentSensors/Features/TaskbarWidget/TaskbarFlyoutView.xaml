@@ -205,7 +205,7 @@
                 x:Uid="TaskbarFlyout_FlyoutTimeRangePicker"
                 Grid.Column="0"
                 Height="{StaticResource FlyoutTimeRangePickerHeight}"
-                Padding="9,0,9,0"
+                Padding="10,0,10,0"
                 Options="{x:Bind fhCommon:GraphTimeRanges.Taskbar}"
                 TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
 
@@ -214,7 +214,7 @@
                 x:Uid="TaskbarFlyout_TaskbarTimeRangePicker"
                 Grid.Column="1"
                 Height="{StaticResource FlyoutTimeRangePickerHeight}"
-                Padding="9,0,9,0"
+                Padding="10,0,10,0"
                 Options="{x:Bind fhCommon:GraphTimeRanges.Taskbar}"
                 TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
 
@@ -222,7 +222,7 @@
             <Button
                 x:Name="ResourcesButton"
                 Grid.Column="3"
-                Width="30"
+                Width="34"
                 Height="{StaticResource FlyoutTimeRangePickerHeight}"
                 Padding="0"
                 Click="ResourcesButton_Click"
