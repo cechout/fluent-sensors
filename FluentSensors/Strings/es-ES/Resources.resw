@@ -1198,9 +1198,6 @@ Id. de dispositivo PnP: identificador de instancia de Windows para este disposit
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Redimensionar información de hardware</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Corresponde al valor "Confirmada" del Administrador de tareas; normalmente exacto, pero puede desviarse ocasionalmente.</value>
-  </data>
   <data name="Memory_RamInfoPopup.SourceIntro" xml:space="preserve">
     <value>Fuente:</value>
   </data>
