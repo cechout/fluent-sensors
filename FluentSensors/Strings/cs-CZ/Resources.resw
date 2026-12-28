@@ -2173,7 +2173,7 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
     <value>Paměť</value>
   </data>
   <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
-    <value>Doplní rozdělení paměti ze Správce úloh: používáno, upraveno, pohotovostní, volno</value>
+    <value>Doplní rozdělení paměti ze Správce úloh</value>
   </data>
   <data name="Memory_ShowOverallButton.Label" xml:space="preserve">
     <value>Celkově</value>

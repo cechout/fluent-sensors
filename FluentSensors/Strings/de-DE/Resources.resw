@@ -2173,7 +2173,7 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
     <value>Arbeitsspeicher</value>
   </data>
   <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
-    <value>Ergänzt die Aufteilung des Arbeitsspeichers aus dem Task-Manager: in Verwendung, geändert, Standby, frei</value>
+    <value>Ergänzt die Aufteilung des Arbeitsspeichers aus dem Task-Manager</value>
   </data>
   <data name="Memory_ShowOverallButton.Label" xml:space="preserve">
     <value>Gesamt</value>
