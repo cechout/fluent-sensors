@@ -62,7 +62,7 @@
                 Visibility="{x:Bind GetStandardStatusRowVisibility(ShowStatusRow, ShowCompactStatusRow), Mode=OneWay}">
 
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="36" />
+                    <ColumnDefinition x:Name="ToggleColumn" Width="36" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
@@ -70,6 +70,7 @@
                 <!--  toggle button  -->
                 <!--  (per ButtonTapAction)  -->
                 <Button
+                    x:Name="PanelToggleButton"
                     x:Uid="SensorPanel_TogglePanelButton"
                     Grid.Column="0"
                     Width="32"
@@ -188,6 +189,7 @@
                         Visibility="{x:Bind GetYMaxBesideValueVisibility(ViewModel), Mode=OneWay}" />
 
                     <TextBlock
+                        x:Name="StatusValueText"
                         Padding="0,0,7.4,0"
                         VerticalAlignment="Center"
                         Foreground="{x:Bind GetCurrentValueColorOrDefault(ViewModel), Mode=OneWay}"
@@ -268,6 +270,7 @@
                         Visibility="{x:Bind GetYMaxBesideValueVisibility(ViewModel), Mode=OneWay}" />
 
                     <TextBlock
+                        x:Name="CompactValueText"
                         Padding="0,0,7.4,0"
                         VerticalAlignment="Center"
                         Foreground="{x:Bind GetCurrentValueColorOrDefault(ViewModel), Mode=OneWay}"

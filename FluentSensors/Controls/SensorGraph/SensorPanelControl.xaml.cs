@@ -178,6 +178,34 @@ namespace FluentSensors.Controls.SensorGraph
                 typeof(SensorPanelControl),
                 new PropertyMetadata(false));
 
+        // extra DIP the status row content moves in from both sides: the toggle button grows by it on each side, so
+        // its box keeps its edge while its glyph moves in, and the value moves in by it (the flyout, on the 16 DIP
+        // content line of the compact quick settings pages)
+        public double StatusRowInset
+        {
+            get => (double)GetValue(StatusRowInsetProperty);
+            set => SetValue(StatusRowInsetProperty, value);
+        }
+        public static readonly DependencyProperty StatusRowInsetProperty =
+            DependencyProperty.Register(
+                nameof(StatusRowInset),
+                typeof(double),
+                typeof(SensorPanelControl),
+                new PropertyMetadata(0.0, (d, e) => ((SensorPanelControl)d).ApplyStatusRowInset()));
+
+        private const double ToggleButtonWidth = 32;
+        private const double ToggleColumnWidth = 36; // the button and a 4 DIP gap to the name
+        private const double ValueTextRightPadding = 7.4;
+
+        private void ApplyStatusRowInset()
+        {
+            double inset = StatusRowInset;
+            PanelToggleButton.Width = ToggleButtonWidth + (2 * inset);
+            ToggleColumn.Width = new GridLength(ToggleColumnWidth + (2 * inset));
+            StatusValueText.Padding = new Thickness(0, 0, ValueTextRightPadding + inset, 0);
+            CompactValueText.Padding = StatusValueText.Padding;
+        }
+
         // the status row without toggle button and switch UI, for a read-only tile; needs ShowStatusRow too
         public bool ShowCompactStatusRow
         {

@@ -21,6 +21,12 @@
     <Thickness x:Key="FlyoutGraphsScrollingMargin">4,9,4,8</Thickness>
     <Thickness x:Key="FlyoutTitleRowScrollingPadding">4,4,4,4</Thickness>
     <x:Double x:Key="FlyoutGraphSpacing">8</x:Double>
+    <!--
+        the insets follow the compact quick settings pages (Bluetooth, Sound): boxes 4 in from the card, content
+        (text, glyphs) 16 in, the foot texts 15; the graph status row reaches 16 with this inset on its 4 DIP card
+        margin (its toggle box grows to 40 like a native back button, the value moves in by it)
+    -->
+    <x:Double x:Key="FlyoutGraphStatusRowInset">4</x:Double>
 
     <!--  title row and bottom bar; (one button height, a padding each; the bar runs down to the card border)  -->
     <x:Double x:Key="FlyoutBarButtonHeight">36</x:Double>
@@ -34,6 +40,7 @@
     <x:Double x:Key="FlyoutTimeRangePickerHeight">22</x:Double>
 
     <!--  app resources drawer; (its height is measured, not a resource)  -->
-    <Thickness x:Key="FlyoutResourcesPanelMargin">14,8,14,12</Thickness>
+    <!--  (left on the content line; right 14, so the slider thumb ends 13 in like the native mixer thumb)  -->
+    <Thickness x:Key="FlyoutResourcesPanelMargin">16,8,14,12</Thickness>
     <x:Double x:Key="FlyoutShelfRowHeight">32</x:Double>
 </ResourceDictionary>
