@@ -258,7 +258,7 @@
                 <TextBlock x:Uid="TaskbarFlyout_ShelfLayoutTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
                 <!--
-                    (one row per setting in a fixed row height, so the drawer measures the same before the slider
+                    (one row per setting in a fixed row height (min and max, the resource is a double), so the drawer measures the same before the slider
                     templates exist; the labels form one column as wide as the longest of them in any language, the
                     sliders fill the rest at the label gap of a form; no FocusGroup, a slider takes the arrows)
                 -->
@@ -268,8 +268,8 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="{StaticResource FlyoutShelfRowHeight}" />
-                        <RowDefinition Height="{StaticResource FlyoutShelfRowHeight}" />
+                        <RowDefinition MinHeight="{StaticResource FlyoutShelfRowHeight}" MaxHeight="{StaticResource FlyoutShelfRowHeight}" />
+                        <RowDefinition MinHeight="{StaticResource FlyoutShelfRowHeight}" MaxHeight="{StaticResource FlyoutShelfRowHeight}" />
                     </Grid.RowDefinitions>
 
                     <!--  flyout graph height  -->
