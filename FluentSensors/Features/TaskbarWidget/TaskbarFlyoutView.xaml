@@ -305,7 +305,7 @@
                             Width="{StaticResource FlyoutShelfSliderWidth}"
                             VerticalAlignment="Center"
                             Maximum="180"
-                            Minimum="30"
+                            Minimum="45"
                             StepFrequency="5"
                             TickFrequency="20" />
                     </Grid>

@@ -238,12 +238,16 @@ namespace FluentSensors.Features.TaskbarWidget
 
         // the widget the flyout opened at, its taskbar on whichever monitor, and the scale of that monitor; without a
         // taskbar the widget rect stands in for it, on the default bottom edge
+        // a widget that is not on its taskbar (no room left by the task buttons, or no taskbar it could sit on) gives
+        // no anchor, and the flyout opens at the notification area of the primary taskbar instead, so the shortcut
+        // still shows the graphs
         private FlyoutAnchor? AnchorAtWidget()
         {
             var widgetWindow = AnchorWidget;
             if (widgetWindow == null) return null;
 
             _view.BindViewModel(TaskbarWidgetContent.ViewModelOf(widgetWindow));
+            if (!widgetWindow.IsShownOnTaskbar) return null;
 
             var widget = widgetWindow.GetScreenRect();
 
