@@ -85,8 +85,11 @@ namespace FluentSensors.Features.TaskbarWidget
             if (IsGpuUsageShown)
             {
                 _gpuMonitor = new WinAppGpuMonitor();
-                ReadGpu();
             }
+
+            // the last snapshot right away, so an opening drawer shows its values instead of dashes until the next tick
+            if (AppStatusService.Instance.Latest is { } latest) OnStatusUpdated(latest);
+            else ReadGpu();
         }
 
         public void Stop()

@@ -46,7 +46,7 @@ namespace FluentSensors.Controls.SensorGraph
         internal const double LevelBarThickness = 3;
         private const double LevelBarInset = 3; // from the top or bottom card edge, and the ends of a bar beside stacked text
         private const double LevelBarSideInset = 3; // a bar across the card, from its sides
-        private const double LevelBarStackedSideGap = 2; // a bar beside stacked text, further in from the side than LevelBarInset
+        private const double LevelBarStackedSideGap = 0; // a bar beside stacked text, further in from the side than LevelBarInset
         private const double LevelBarTextGap = 6; // between stacked text and the bar beside it
         internal const double LevelBarCenterGap = 6; // between centered text and the bar below it
         internal const double LevelBarFootInset = 3; // a bar alone at the foot (the side taskbar slot), from the foot
