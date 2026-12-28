@@ -1198,9 +1198,6 @@ Identyfikator urządzenia PnP - identyfikator instancji systemu Windows dla tego
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Zmień rozmiar informacji o sprzęcie</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Odpowiada wartości „Zadeklarowana” w Menedżerze zadań; zwykle dokładna, ale sporadycznie może się różnić.</value>
-  </data>
   <data name="Memory_RamInfoPopup.SourceIntro" xml:space="preserve">
     <value>Źródło:</value>
   </data>

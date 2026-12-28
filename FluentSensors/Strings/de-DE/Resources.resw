@@ -1845,15 +1845,19 @@ Typ - ihr Medium (WLAN, Ethernet, ...)</value>
   </data>
   <data name="CsvLogger_FpsNoProcesses" xml:space="preserve">
     <value>FPS: keine Prozesse</value>
+    <comment>the fps picker button of the csv logger while nothing is picked</comment>
   </data>
   <data name="CsvLogger_FpsProcessCount_One" xml:space="preserve">
     <value>FPS: {0} Prozess</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for exactly one</comment>
   </data>
   <data name="CsvLogger_FpsProcessCount_Few" xml:space="preserve">
     <value>FPS: {0} Prozesse</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for two to four; a language without a separate few form repeats the many text</comment>
   </data>
   <data name="CsvLogger_FpsProcessCount_Many" xml:space="preserve">
     <value>FPS: {0} Prozesse</value>
+    <comment>the fps picker button; {0} the number of picked processes; count form for everything else</comment>
   </data>
   <data name="CsvLogger_OpenInFileExplorerButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Im Explorer öffnen</value>
@@ -2153,21 +2157,27 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
   <data name="SensorBar_FreeOfTotal" xml:space="preserve">
     <value>{0} frei von {1}</value>
+    <comment>under a bar of a drive or volume; {0} the free space, {1} the size</comment>
   </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} von {1} GB/s</value>
+    <comment>under the PCI Express link bar; {0} the bandwidth of the current link, {1} the most the device can do</comment>
   </data>
   <data name="SensorBar_OfDesigned" xml:space="preserve">
     <value>{0} % von {1} ab Werk</value>
+    <comment>under the battery health bar; {0} the full capacity in percent of the designed one, {1} the designed capacity</comment>
   </data>
   <data name="SensorBar_Max" xml:space="preserve">
     <value>max. {0}</value>
+    <comment>under the refresh rate bar; {0} the highest refresh rate the display offers, like 165 Hz</comment>
   </data>
   <data name="SensorBar_Installed" xml:space="preserve">
     <value>{0} verbaut</value>
+    <comment>under the memory capacity bar; {0} the installed memory</comment>
   </data>
   <data name="SensorBar_OfInstalledRam" xml:space="preserve">
     <value>von {0} verbautem RAM</value>
+    <comment>under the shared memory bar of the gpu info panel; {0} the installed memory</comment>
   </data>
   <data name="Settings_WinMemorySensorsCard.Header" xml:space="preserve">
     <value>Arbeitsspeicher</value>
@@ -2183,6 +2193,7 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
   <data name="Memory_CompositionBar.Title" xml:space="preserve">
     <value>Speicheraufteilung</value>
+    <comment>the bar of in use, modified, standby and free memory</comment>
   </data>
   <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
     <value>Dieser Wert zählt In Use und Modified; alle vier Teile liegen im RAM
@@ -2190,11 +2201,13 @@ In Use - von Prozessen, Treibern und Windows belegt
 Modified - geänderte Seiten, die erst in die Auslagerungsdatei geschrieben werden, bevor ihr RAM neu vergeben wird
 Standby - ein Cache nicht mehr benutzter Daten, sofort freigegeben, wenn Speicher gebraucht wird
 Free - unbenutzt; mit Standby ergibt es den verfügbaren Speicher</value>
+    <comment>info of the memory used (physical) tile, one point per line; In Use, Modified, Standby and Free are sensor names and stay English</comment>
   </data>
   <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
     <value>Der zugesicherte Speicher: aller Speicher, den Prozesse und Windows reserviert haben, ob schon benutzt oder nicht
 RAM oder Auslagerungsdatei müssen ihn aufnehmen können
 Grenze - RAM plus Auslagerungsdatei; ist sie erreicht, bekommen Programme keinen Speicher mehr, auch wenn im RAM noch Standby oder Free liegt
 Im Task-Manager heißt er „Zugesichert“</value>
+    <comment>info of the memory used (virtual) tile, one point per line</comment>
   </data>
 </root>
