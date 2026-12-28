@@ -159,7 +159,6 @@
                                 ShowStatusRow="True"
                                 ShowThresholdControls="True"
                                 ShowYAxisControls="True"
-                                StatusRowInset="{StaticResource FlyoutGraphStatusRowInset}"
                                 ViewModel="{x:Bind}" />
                             <fhSensorOrder:ReorderHandle
                                 AutomationProperties.Name="{x:Bind SensorName, Mode=OneWay}"
