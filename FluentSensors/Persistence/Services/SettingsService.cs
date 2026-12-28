@@ -1352,6 +1352,22 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
+        // the memory composition sensors on the LHM memory hardware
+        private bool _winMemorySensorsEnabled = Defaults.WinMemorySensorsEnabled;
+        public bool WinMemorySensorsEnabled
+        {
+            get => _winMemorySensorsEnabled;
+            set
+            {
+                if (_winMemorySensorsEnabled != value)
+                {
+                    _winMemorySensorsEnabled = value;
+                    WinMemorySensorSource.Instance.IsEnabled = value;
+                    SaveDebounced();
+                }
+            }
+        }
+
         // the frame rate sensors; PresentMon runs while this is on
         private bool _winFpsEnabled = Defaults.WinFpsEnabled;
         public bool WinFpsEnabled
@@ -1933,6 +1949,8 @@ namespace FluentSensors.Persistence.Services
             FpsSensorSource.Instance.PickedExeName = _fpsMeasuredProcess;
             _winFpsEnabled = data.WinFpsEnabled;
             FpsSensorSource.Instance.IsEnabled = _winFpsEnabled;
+            _winMemorySensorsEnabled = data.WinMemorySensorsEnabled;
+            WinMemorySensorSource.Instance.IsEnabled = _winMemorySensorsEnabled;
         }
 
         // the live values as a serializable snapshot
@@ -2027,6 +2045,7 @@ namespace FluentSensors.Persistence.Services
                 WinWlanSensorsEnabled = _winWlanSensorsEnabled,
                 WinDisplayEnabled = _winDisplayEnabled,
                 WinFpsEnabled = _winFpsEnabled,
+                WinMemorySensorsEnabled = _winMemorySensorsEnabled,
                 FpsMeasuredProcess = _fpsMeasuredProcess
             };
         }

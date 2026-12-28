@@ -22,6 +22,10 @@
     mc:Ignorable="d">
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition x:Name="ContentColumn" Width="4*" />
             <ColumnDefinition
@@ -98,75 +102,51 @@
                         Margin="0,0,0,8"
                         RowSpacing="4">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!--
-                            physical memory above virtual memory, then the temperature of a module
-                            (the third row has no height until a module reports one, see ApplyModuleTemperatureLayout;
-                            the gaps are margins, a row spacing would leave one below the last graph)
-                        -->
-                        <Grid
-                            x:Name="GraphsAreaGrid"
+                        <!--  the composition of the memory above the virtual memory, both bars on top  -->
+                        <!--  (the composition is collapsed while its sensors are switched off)  -->
+                        <StackPanel
+                            x:Name="BarsPanel"
                             Grid.Row="0"
-                            MinHeight="300">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="*" />
-                                <RowDefinition Height="*" />
-                                <RowDefinition x:Name="ModuleTemperatureRow" Height="0" />
-                            </Grid.RowDefinitions>
-
-                            <fhGraph:SensorPanelControl
-                                Grid.Row="0"
-                                GraphHardwareKind="Ram"
-                                IsAutoScaledOverride="False"
-                                IsYMaxComputed="True"
-                                ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
-                                PlaceholderSensorName="Memory Used (Physical)"
-                                PlaceholderUnit="GB"
-                                ShowStatusRow="True"
-                                ShowThresholdControls="True"
-                                ShowYAxisControls="True"
-                                ThresholdLabelAlwaysVisible="False"
-                                ViewModel="{x:Bind Memory.Used, Mode=OneWay}" />
-
-                            <fhGraph:SensorPanelControl
-                                Grid.Row="1"
-                                Margin="0,8,0,0"
-                                GraphHardwareKind="Ram"
-                                IsAutoScaledOverride="False"
-                                IsYMaxComputed="True"
-                                ManualYMaxOverride="{x:Bind Memory.VirtualMemoryTotal, Mode=OneWay}"
-                                PlaceholderSensorName="Memory Used (Virtual)"
-                                PlaceholderUnit="GB"
-                                ShowStatusRow="True"
-                                ShowThresholdControls="True"
-                                ShowYAxisControls="True"
-                                ThresholdLabelAlwaysVisible="False"
+                            Margin="0,0,0,8"
+                            Spacing="10">
+                            <fhBar:CompositionBarControl
+                                x:Uid="Memory_CompositionBar"
+                                HardwareKind="Ram"
+                                Segments="{x:Bind Memory.CompositionSegments, Mode=OneWay}"
+                                Visibility="{x:Bind BoolToVisibility(Memory.HasComposition), Mode=OneWay}" />
+                            <fhBar:SensorBarControl
+                                Title="{x:Bind Memory.VirtualMemoryUsed.SensorName, Mode=OneWay}"
+                                HardwareKind="Ram"
+                                Maximum="{x:Bind Memory.VirtualMemoryTotal, Mode=OneWay}"
                                 ViewModel="{x:Bind Memory.VirtualMemoryUsed, Mode=OneWay}" />
+                        </StackPanel>
 
-                            <fhGraph:SensorPanelControl
-                                x:Name="ModuleTemperaturePanel"
-                                Grid.Row="2"
-                                Margin="0,8,0,0"
-                                GraphHardwareKind="Ram"
-                                IsHitTestVisible="False"
-                                Opacity="0"
-                                PlaceholderSensorName="DIMM Temperature"
-                                PlaceholderUnit="°C"
-                                ShowStatusRow="True"
-                                ShowThresholdControls="True"
-                                ShowYAxisControls="True"
-                                SwitchCandidates="{x:Bind Memory.ModuleTemperatureOptions, Mode=OneWay}"
-                                ThresholdLabelAlwaysVisible="False"
-                                ViewModel="{x:Bind Memory.ModuleTemperature, Mode=TwoWay}" />
-                        </Grid>
+                        <!--  the physical memory in use  -->
+                        <fhGraph:SensorPanelControl
+                            x:Name="UsedGraph"
+                            Grid.Row="1"
+                            MinHeight="200"
+                            GraphHardwareKind="Ram"
+                            IsAutoScaledOverride="False"
+                            IsYMaxComputed="True"
+                            ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
+                            PlaceholderSensorName="Memory Used (Physical)"
+                            PlaceholderUnit="GB"
+                            ShowStatusRow="True"
+                            ShowThresholdControls="True"
+                            ShowYAxisControls="True"
+                            ThresholdLabelAlwaysVisible="False"
+                            ViewModel="{x:Bind Memory.Used, Mode=OneWay}" />
 
                         <!--  current value tiles  -->
                         <Grid
                             x:Name="TilesGrid"
-                            Grid.Row="1"
+                            Grid.Row="2"
                             RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -187,8 +167,10 @@
                                 HorizontalSpacing="16"
                                 VerticalSpacing="0">
                                 <fhTile:SensorTileControl
+                                    x:Uid="Memory_MemoryUsedPhysicalTile"
                                     Title="{x:Bind loc:AppTerms.Get('Memory_MemoryUsedPhysical')}"
                                     Width="Auto"
+                                    ShowInfoButton="True"
                                     ViewModel="{x:Bind Memory.Used, Mode=OneWay}" />
                                 <fhTile:SensorTileControl
                                     x:Uid="Memory_MemoryUsedVirtualTile"
@@ -196,23 +178,183 @@
                                     Width="Auto"
                                     ShowInfoButton="True"
                                     ViewModel="{x:Bind Memory.VirtualMemoryUsed, Mode=OneWay}" />
-                                <fhTile:SensorTileControl
-                                    x:Name="ModuleTemperatureTile"
-                                    Title="{x:Bind Memory.ModuleTemperature.SensorName, Mode=OneWay}"
-                                    Width="Auto"
-                                    MaxValueText="000,0 °C"
-                                    ViewModel="{x:Bind Memory.ModuleTemperature, Mode=OneWay}"
-                                    Visibility="Collapsed" />
                             </controls:WrapPanel>
                         </Grid>
                     </Grid>
+
+                    <!--  view 2: extended, in groups like the network extended view  -->
+                    <!--  (no sensor tiles in this view; each group has a time range picker of its own)  -->
+                    <StackPanel
+                        x:Name="ExtendedGrid"
+                        Grid.Row="0"
+                        Margin="0,0,0,4"
+                        x:Load="False"
+                        IsHitTestVisible="{x:Bind Memory.ExtendedIsHitTestVisible, Mode=OneWay}"
+                        Opacity="{x:Bind Memory.ExtendedOpacity, Mode=OneWay}"
+                        Spacing="24">
+
+                        <!--  composition: the four parts of the bar on top of the overview, each against the installed memory  -->
+                        <StackPanel Spacing="8" Visibility="{x:Bind BoolToVisibility(Memory.HasComposition), Mode=OneWay}">
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind loc:AppTerms.Get('Memory_SectionComposition')}" />
+                            <fhControls:SquareGridPanel
+                                MinCellHeight="90"
+                                MinCellWidth="260"
+                                Spacing="12">
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Ram"
+                                    IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
+                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
+                                    PlaceholderSensorName="In Use"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
+                                    ViewModel="{x:Bind Memory.InUse, Mode=OneWay}" />
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Ram"
+                                    IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
+                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
+                                    PlaceholderSensorName="Modified"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
+                                    ViewModel="{x:Bind Memory.Modified, Mode=OneWay}" />
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Ram"
+                                    IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
+                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
+                                    PlaceholderSensorName="Standby"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
+                                    ViewModel="{x:Bind Memory.Standby, Mode=OneWay}" />
+                                <fhGraph:SensorPanelControl
+                                    GraphHardwareKind="Ram"
+                                    IsAutoScaledOverride="False"
+                                    IsYMaxComputed="True"
+                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
+                                    PlaceholderSensorName="Free"
+                                    PlaceholderUnit="GB"
+                                    ShowStatusRow="True"
+                                    ShowThresholdControls="True"
+                                    ShowYAxisControls="True"
+                                    ThresholdLabelAlwaysVisible="False"
+                                    ViewModel="{x:Bind Memory.Free, Mode=OneWay}" />
+                            </fhControls:SquareGridPanel>
+
+                            <!--  graph time range  -->
+                            <fhTimeRange:TimeRangePickerControl
+                                Margin="0,-4,0,0"
+                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
+                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
+                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <!--  temperatures: one graph per module that reports one  -->
+                        <StackPanel Spacing="8" Visibility="{x:Bind BoolToVisibility(Memory.HasModuleTemperature), Mode=OneWay}">
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind loc:AppTerms.Get('Memory_SectionTemperatures')}" />
+                            <ItemsControl
+                                IsTabStop="False"
+                                ItemsSource="{x:Bind Memory.ModuleTemperatures, Mode=OneWay}"
+                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollMode="Disabled">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <fhControls:SquareGridPanel
+                                            MinCellHeight="90"
+                                            MinCellWidth="260"
+                                            Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="fhGraph:SensorGraphViewModel">
+                                        <fhGraph:SensorPanelControl
+                                            GraphHardwareKind="Ram"
+                                            PlaceholderSensorName="DIMM Temperature"
+                                            PlaceholderUnit="°C"
+                                            ShowStatusRow="True"
+                                            ShowThresholdControls="True"
+                                            ShowYAxisControls="True"
+                                            ThresholdLabelAlwaysVisible="False"
+                                            ViewModel="{x:Bind}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!--  graph time range  -->
+                            <fhTimeRange:TimeRangePickerControl
+                                Margin="0,-4,0,0"
+                                Options="{x:Bind fhCommon:GraphTimeRanges.Performance}"
+                                SelectedSeconds="{x:Bind fhPerf:PerformanceViewModel.Instance.StandardGraphTimeSpanSeconds, Mode=TwoWay}"
+                                TextForeground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
                 </Grid>
             </StackPanel>
         </ScrollViewer>
 
 
+        <!--  bottom bar: overall and extended  -->
+        <Border
+            Grid.Row="1"
+            Grid.Column="0"
+            Padding="16,0,10,1"
+            Background="Transparent"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+
+            <CommandBar
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                fhUi:FocusGroup.IsEnabled="True"
+                Background="Transparent"
+                DefaultLabelPosition="Right"
+                IsDynamicOverflowEnabled="False"
+                IsOpen="False">
+
+                <CommandBar.Resources>
+                    <SolidColorBrush x:Key="CommandBarBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="CommandBarBackgroundOpen" Color="Transparent" />
+                    <SolidColorBrush x:Key="CommandBarBorderBrushOpen" Color="Transparent" />
+
+                    <Thickness x:Key="AppBarButtonPadding">0,0,0,0</Thickness>
+                </CommandBar.Resources>
+
+                <AppBarButton x:Uid="Memory_ShowOverallButton" Click="ShowOverall_Click">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xF16B;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+
+                <AppBarButton x:Uid="Memory_ShowExtendedButton" Click="ShowExtended_Click">
+                    <AppBarButton.Icon>
+                        <FontIcon Glyph="&#xF0E2;" />
+                    </AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+        </Border>
+
+
         <!--  info panel: static hardware facts for the selected RAM  -->
         <Border
+            Grid.Row="0"
+            Grid.RowSpan="2"
             Grid.Column="1"
             VerticalAlignment="Stretch"
             fhUi:FocusSkip.IsEnabled="True"
@@ -425,6 +567,8 @@
         <!--  (a 9px band centered on the divider line; it resizes the content column before it)  -->
         <fhControls:ClampedGridSplitter
             x:Uid="Memory_ResizeHardwareInfoSplitter"
+            Grid.Row="0"
+            Grid.RowSpan="2"
             Grid.Column="1"
             Width="9"
             Margin="-4,0,0,0"

@@ -753,4 +753,10 @@
     <value>Mainboard</value>
     <comment>tile label on the start page</comment>
   </data>
+  <data name="Memory_SectionComposition" xml:space="preserve">
+    <value>Aufteilung</value>
+  </data>
+  <data name="Memory_SectionTemperatures" xml:space="preserve">
+    <value>Temperaturen</value>
+  </data>
 </root>

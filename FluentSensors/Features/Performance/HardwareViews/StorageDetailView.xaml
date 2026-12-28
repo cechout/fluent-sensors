@@ -115,7 +115,6 @@
                             Margin="0,0,0,8"
                             HardwareKind="Storage"
                             Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
-                            ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
                             ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
 
                         <!--  total activity (big), read and write rate  -->
@@ -360,8 +359,7 @@
                                     Title="{x:Bind Storage.UsedSpace.SensorName, Mode=OneWay}"
                                     HardwareKind="Storage"
                                     Maximum="{x:Bind Storage.UsedSpaceMaximum, Mode=OneWay}"
-                                    ReferenceText="{x:Bind Storage.UsedSpaceReferenceText, Mode=OneWay}"
-                                    ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
+                                            ViewModel="{x:Bind Storage.UsedSpace, Mode=OneWay}" />
                                 <fhBar:SensorBarControl
                                     Title="{x:Bind Storage.DataRead.SensorName, Mode=OneWay}"
                                     HardwareKind="Storage"

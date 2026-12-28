@@ -1442,9 +1442,6 @@ PnP-Geräte-ID - Instanzkennung von Windows für dieses Gerät</value>
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Größe der Hardwareinfo ändern</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Entspricht dem Wert "Zugesichert" im Task-Manager; meist exakt, kann aber gelegentlich abweichen.</value>
-  </data>
   <data name="Memory_RamInfoPopup.Description" xml:space="preserve">
     <value>Typ - DDR-Generation (DDR4, DDR5, ...)
 Bauform - DIMM (Desktop) oder SO-DIMM (Laptop)
@@ -2157,9 +2154,6 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   <data name="SensorBar_FreeOfTotal" xml:space="preserve">
     <value>{0} frei von {1}</value>
   </data>
-  <data name="SensorBar_OfTotal" xml:space="preserve">
-    <value>von {0}</value>
-  </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} von {1} GB/s</value>
   </data>
@@ -2174,5 +2168,33 @@ Ladezyklen - volle Ladezyklen, von der Elektronik des Akkus gezählt</value>
   </data>
   <data name="SensorBar_OfInstalledRam" xml:space="preserve">
     <value>von {0} verbautem RAM</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Header" xml:space="preserve">
+    <value>Arbeitsspeicher</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
+    <value>Ergänzt die Aufteilung des Arbeitsspeichers aus dem Task-Manager</value>
+  </data>
+  <data name="Memory_ShowOverallButton.Label" xml:space="preserve">
+    <value>Gesamt</value>
+  </data>
+  <data name="Memory_ShowExtendedButton.Label" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="Memory_CompositionBar.Title" xml:space="preserve">
+    <value>Speicheraufteilung</value>
+  </data>
+  <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
+    <value>Dieser Wert zählt In Use und Modified; alle vier Teile liegen im RAM
+In Use - von Prozessen, Treibern und Windows belegt
+Modified - geänderte Seiten, die erst in die Auslagerungsdatei geschrieben werden, bevor ihr RAM neu vergeben wird
+Standby - ein Cache nicht mehr benutzter Daten, sofort freigegeben, wenn Speicher gebraucht wird
+Free - unbenutzt; mit Standby ergibt es den verfügbaren Speicher</value>
+  </data>
+  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
+    <value>Der zugesicherte Speicher: aller Speicher, den Prozesse und Windows reserviert haben, ob schon benutzt oder nicht
+RAM oder Auslagerungsdatei müssen ihn aufnehmen können
+Grenze - RAM plus Auslagerungsdatei; ist sie erreicht, bekommen Programme keinen Speicher mehr, auch wenn im RAM noch Standby oder Free liegt
+Im Task-Manager heißt er „Zugesichert“</value>
   </data>
 </root>

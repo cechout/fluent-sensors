@@ -753,4 +753,12 @@
     <value>Motherboard</value>
     <comment>tile label on the start page</comment>
   </data>
+  <data name="Memory_SectionComposition" xml:space="preserve">
+    <value>Composition</value>
+    <comment>section of the memory extended view: in use, modified, standby, free</comment>
+  </data>
+  <data name="Memory_SectionTemperatures" xml:space="preserve">
+    <value>Temperatures</value>
+    <comment>section of the memory extended view: one graph per module</comment>
+  </data>
 </root>

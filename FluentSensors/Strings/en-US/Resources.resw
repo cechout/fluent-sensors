@@ -1555,9 +1555,6 @@ PnP Device ID - Windows' instance identifier for this device</value>
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Resize Hardware Info</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Corresponds to Task Manager's "Committed" value; usually exact, but can deviate occasionally.</value>
-  </data>
   <data name="Memory_RamInfoPopup.Description" xml:space="preserve">
     <value>Type - DDR generation (DDR4, DDR5, ...)
 Form Factor - DIMM (desktop) or SO-DIMM (laptop)
@@ -2413,10 +2410,6 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
     <value>{0} free of {1}</value>
     <comment>under a bar of a drive or volume; {0} the free space, {1} the size</comment>
   </data>
-  <data name="SensorBar_OfTotal" xml:space="preserve">
-    <value>of {0}</value>
-    <comment>under a bar while the free space is missing; {0} the size</comment>
-  </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} of {1} GB/s</value>
     <comment>under the PCI Express link bar; {0} the bandwidth of the current link, {1} the most the device can do</comment>
@@ -2436,5 +2429,36 @@ Cycle Count - full charge cycles counted by the electronics of the battery</valu
   <data name="SensorBar_OfInstalledRam" xml:space="preserve">
     <value>of {0} RAM installed</value>
     <comment>under the shared memory bar of the gpu info panel; {0} the installed memory</comment>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Header" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
+    <value>Adds the memory split of the Task Manager</value>
+  </data>
+  <data name="Memory_ShowOverallButton.Label" xml:space="preserve">
+    <value>Overall</value>
+  </data>
+  <data name="Memory_ShowExtendedButton.Label" xml:space="preserve">
+    <value>Extended</value>
+  </data>
+  <data name="Memory_CompositionBar.Title" xml:space="preserve">
+    <value>Memory Composition</value>
+    <comment>the bar of in use, modified, standby and free memory</comment>
+  </data>
+  <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
+    <value>This value counts In Use and Modified; all four parts are in RAM
+In Use - held by processes, drivers and Windows
+Modified - changed pages waiting to be written to the page file before their RAM can be reused
+Standby - a cache of data no longer in use, given up at once when memory is needed
+Free - unused; with Standby it makes up the available memory</value>
+    <comment>info of the memory used (physical) tile, one point per line; In Use, Modified, Standby and Free are sensor names and stay English</comment>
+  </data>
+  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
+    <value>The commit charge: all memory processes and Windows have reserved, whether touched yet or not
+RAM or the page file must be able to hold it
+Limit - RAM plus page file; once reached, programs get no more memory, even with RAM still in Standby or Free
+Task Manager calls it Committed</value>
+    <comment>info of the memory used (virtual) tile, one point per line</comment>
   </data>
 </root>

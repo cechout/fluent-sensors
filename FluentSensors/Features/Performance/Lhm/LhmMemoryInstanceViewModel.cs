@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
@@ -26,6 +28,7 @@ namespace FluentSensors.Features.Performance.Lhm
             HardwareName = hardwareName;
 
             ModuleTemperatureOptions = new ObservableCollection<SensorSwitchCandidate>();
+            ModuleTemperatures = new ObservableCollection<SensorGraphViewModel>();
             MemoryModules = WinStaticInfoService.Instance.Memory.Modules
                 .Select(module => new LhmMemoryModuleViewModel(module))
                 .ToList();
@@ -48,6 +51,33 @@ namespace FluentSensors.Features.Performance.Lhm
         {
             get => _available;
             set { _available = value; OnPropertyChanged(); }
+        }
+
+        // --- composition ---
+        // the memory as the Task Manager splits it (WinMemorySensorSource); one bar, in use filled, modified and standby
+        // marked by their lines, free the empty rest
+
+        private SensorGraphViewModel _inUse, _modified, _standby, _free;
+        public SensorGraphViewModel InUse { get => _inUse; set { _inUse = value; OnCompositionChanged(); } }
+        public SensorGraphViewModel Modified { get => _modified; set { _modified = value; OnCompositionChanged(); } }
+        public SensorGraphViewModel Standby { get => _standby; set { _standby = value; OnCompositionChanged(); } }
+        public SensorGraphViewModel Free { get => _free; set { _free = value; OnCompositionChanged(); } }
+
+        public IReadOnlyList<CompositionSegment> CompositionSegments => _inUse == null
+            ? Array.Empty<CompositionSegment>()
+            : new[]
+            {
+                new CompositionSegment(_inUse.SensorName, _inUse, IsFilled: true),
+                new CompositionSegment(_modified?.SensorName ?? "Modified", _modified, IsFilled: false),
+                new CompositionSegment(_standby?.SensorName ?? "Standby", _standby, IsFilled: false),
+                new CompositionSegment(_free?.SensorName ?? "Free", _free, IsFilled: false, HasLine: false)
+            };
+        public bool HasComposition => _inUse != null;
+
+        private void OnCompositionChanged()
+        {
+            OnPropertyChanged(nameof(CompositionSegments));
+            OnPropertyChanged(nameof(HasComposition));
         }
 
         // Used + Available rounded up to 4 GB, the Used graph y-max; a readable total instead of "31.7"
@@ -102,6 +132,31 @@ namespace FluentSensors.Features.Performance.Lhm
         // the third graph and its tile only take room once a module reports a temperature; many do not (DDR4 without a
         // sensor, soldered memory, no PawnIO)
         public bool HasModuleTemperature => _moduleTemperature != null;
+
+        // every module temperature, one graph each in the extended view
+        public ObservableCollection<SensorGraphViewModel> ModuleTemperatures { get; }
+
+        // --- overall and extended ---
+
+        private bool _isShowingExtended;
+        public bool IsShowingExtended
+        {
+            get => _isShowingExtended;
+            set
+            {
+                if (_isShowingExtended == value) return;
+                _isShowingExtended = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ExtendedOpacity));
+                OnPropertyChanged(nameof(ExtendedIsHitTestVisible));
+            }
+        }
+
+        // --- workaround: SensorGraphControl permanently blank after Collapsed + Unload/Reload ---
+        // problem and fix: see GpuDetailView.SetLayoutActive; the Overall/Extended switch hides by Opacity and
+        // IsHitTestVisible too
+        public double ExtendedOpacity => IsShowingExtended ? 1 : 0;
+        public bool ExtendedIsHitTestVisible => IsShowingExtended;
 
 
         // === static info properties ===

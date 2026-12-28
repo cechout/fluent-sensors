@@ -1,8 +1,10 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
 using System.ComponentModel;
+using Windows.Foundation;
 
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
@@ -26,20 +28,39 @@ namespace FluentSensors.Controls.SensorBar
     // the page, the same as between its graphs
     public sealed partial class SensorBarControl : UserControl
     {
-        // first cut
-        private const double CardBarHeight = 32;
-        private const double TitleInset = 7.4; // exactly like in the sensor graph control
-        private const double ValueInset = 7.4;
-        private const double TrackCornerRadius = 4;
-        private const byte AreaAlpha = 35;
-        private const byte EdgeAlpha = 204;
-        private const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
+        // first cut; internal, CompositionBarControl draws with the same measures
+        internal const double CardBarHeight = 40;
+        internal const double TitleInset = 7.4; // exactly like in the sensor graph control
+        internal const double ValueInset = 7.4;
+        internal const double TrackCornerRadius = 4;
+        internal const byte AreaAlpha = 35;
+        internal const byte EdgeAlpha = 204;
+        internal const double TextGap = 4; // the text box above and below the bar, as from a graph card title to its graph
+
+        // the end of a bar as a graph card writes its y-max beside the value: scaled to its unit, whole when it is, in
+        // the decimals of the graphs page otherwise; empty for a percentage, whose 100 % says nothing
+        internal static string FormatMaximum(double maximum, string sensorType)
+        {
+            if (maximum <= 0 || double.IsNaN(maximum) || sensorType == null) return "";
+            if (SensorUnitFormatter.GetUnit(sensorType) == "%") return "";
+
+            var (scaled, unit) = SensorUnitFormatter.Scale(maximum, sensorType);
+            int? decimals = SettingsService.Instance.GetDecimalPlaces(SensorGraphScope.Performance);
+            string number = decimals.HasValue ? SensorUnitFormatter.FormatNumber(scaled, decimals)
+                : Math.Abs(scaled - Math.Round(scaled)) < 0.05 ? scaled.ToString("0")
+                : scaled.ToString("0.0");
+            return $"{number} {unit}";
+        }
 
         private SensorGraphViewModel _subscribedViewModel;
+
+        private readonly BarHoverLabel _hoverLabel;
+        private Point? _hoverPosition; // the pointer over the track, null while it is elsewhere
 
         public SensorBarControl()
         {
             InitializeComponent();
+            _hoverLabel = new BarHoverLabel(HoverCanvas);
 
             Loaded += OnLoaded;
             Unloaded += OnUnloaded;
@@ -144,6 +165,15 @@ namespace FluentSensors.Controls.SensorBar
         public static readonly DependencyProperty FractionProperty =
             DependencyProperty.Register(nameof(Fraction), typeof(double), typeof(SensorBarControl),
                 new PropertyMetadata(0.0, (d, _) => ((SensorBarControl)d).UpdateFill()));
+
+        // the end of the bar, gray left of the value in the content area, like the y-max of a graph card
+        public string MaximumText
+        {
+            get => (string)GetValue(MaximumTextProperty);
+            private set => SetValue(MaximumTextProperty, value);
+        }
+        public static readonly DependencyProperty MaximumTextProperty =
+            DependencyProperty.Register(nameof(MaximumText), typeof(string), typeof(SensorBarControl), new PropertyMetadata(""));
 
         public string DisplayedValueText
         {
@@ -252,6 +282,31 @@ namespace FluentSensors.Controls.SensorBar
 
         private void Track_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateFill();
 
+        private void Track_PointerMoved(object sender, PointerRoutedEventArgs e)
+        {
+            _hoverPosition = e.GetCurrentPoint(HoverCanvas).Position;
+            UpdateHover();
+        }
+
+        private void Track_PointerExited(object sender, PointerRoutedEventArgs e)
+        {
+            _hoverPosition = null;
+            UpdateHover();
+        }
+
+        // the value beside the pointer, only while it is inside the level (the 1 px frame before it)
+        private void UpdateHover()
+        {
+            if (_hoverPosition is not { } position || Fill.Width <= 0 || position.X < 1 || position.X > 1 + Fill.Width
+                || BarBrush is not SolidColorBrush brush)
+            {
+                _hoverLabel.Hide();
+                return;
+            }
+
+            _hoverLabel.Show(position, DisplayedValueText, brush.Color);
+        }
+
         // the level keeps a straight end, closed off by its line, inside the frame of the track; only on its last pixels
         // does the end round off with the inner corner, so it never stands over it
         private void UpdateFill()
@@ -266,6 +321,7 @@ namespace FluentSensors.Controls.SensorBar
             Fill.Width = width;
             Fill.CornerRadius = new CornerRadius(radius, endRadius, endRadius, radius);
             Fill.Visibility = width >= 1 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateHover();
         }
 
 
@@ -282,6 +338,8 @@ namespace FluentSensors.Controls.SensorBar
 
             Fraction = hasValue && Maximum > 0 ? Math.Clamp(value / Maximum, 0, 1) : 0;
             DisplayedValueText = hasValue ? text : "-";
+            MaximumText = FormatMaximum(Maximum, viewModel?.SensorType ?? SensorType);
+            UpdateHover();
 
             ValueBrush = viewModel?.CurrentValueColor ?? DefaultTextColor.ForTheme(isDark);
 

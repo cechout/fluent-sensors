@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Net.NetworkInformation;
 
+using FluentSensors.Common.Sensors;
 using FluentSensors.Core.Fps;
 using FluentSensors.Core.Lhm;
 
@@ -546,7 +547,7 @@ namespace FluentSensors.Core
 
                             payload.Add(new SensorData(
                                 Id: id,
-                                Name: sensor.Name,
+                                Name: GetSensorName(sensor),
                                 HardwareName: hardwareName,
                                 HardwareType: sensor.Hardware.HardwareType.ToString(),
                                 SensorType: sensor.SensorType.ToString(),
@@ -607,7 +608,8 @@ namespace FluentSensors.Core
             }
         }
 
-        // merges the Windows source and the frame rate sensors (FpsSensorSource) into the payload, under _sensorLock:
+        // merges the Windows source, the memory composition (WinMemorySensorSource) and the frame rate sensors
+        // (FpsSensorSource) into the payload, under _sensorLock:
         // - adds the Windows readings whose hardware is in the payload and takes out the LHM sensors they replace
         // - an id that left since the last tick (a switch turned off, Wi-Fi disconnected, an LHM sensor newly
         //   replaced) is queued in _removedSensorIds like a sensor LHM deactivated
@@ -617,6 +619,8 @@ namespace FluentSensors.Core
             var readings = _windowsSource.Readings;
             var fpsReadings = FpsSensorSource.Instance.GetReadings(UpdateIntervalMs);
             if (fpsReadings.Count > 0) readings = readings.Concat(fpsReadings).ToList();
+            var memoryReadings = WinMemorySensorSource.Instance.GetReadings();
+            if (memoryReadings.Count > 0) readings = readings.Concat(memoryReadings).ToList();
             if (readings.Count == 0 && _lastWindowsSensorIds.Count == 0 && _lastReplacedSensorIds.Count == 0) return;
 
             var windowsSensorIds = new HashSet<string>();
@@ -932,6 +936,23 @@ namespace FluentSensors.Core
             {
                 CollectHardwareNames(subHardware, target);
             }
+        }
+
+        // the name a sensor goes by in the payload: the LHM name, except where two memory groups of LHM use the same
+        // names for different things (the physical and the virtual memory), which every surface shows side by side
+        private static string GetSensorName(ISensor sensor)
+        {
+            if (sensor.Hardware.HardwareType != HardwareType.Memory || sensor.Name is not ("Memory Used" or "Memory Available" or "Memory"))
+            {
+                return sensor.Name;
+            }
+
+            return sensor.Hardware.Name switch
+            {
+                MemorySensorNames.PhysicalHardware => sensor.Name + MemorySensorNames.PhysicalSuffix,
+                MemorySensorNames.VirtualHardware => sensor.Name + MemorySensorNames.VirtualSuffix,
+                _ => sensor.Name
+            };
         }
 
         // the name a piece of hardware goes by in the payload

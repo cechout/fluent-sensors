@@ -9,129 +9,133 @@
     x:Name="Root"
     mc:Ignorable="d">
 
-    <Border
-        x:Name="CardBorder"
-        Padding="0,0,0,0"
-        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-        BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
-        BorderThickness="1"
-        CornerRadius="4">
-        <Grid CornerRadius="3.3">
-            <!--  the margin follows the display scale, see ApplyChartBleed  -->
-            <lvc:CartesianChart
-                x:Name="Chart"
-                Margin="0,0,0,-2"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                AnimationsSpeed="00:00:00"
-                Background="Transparent"
-                CornerRadius="20"
-                DrawMargin="{Binding ChartMargin, ElementName=Root}"
-                Sections="{Binding Sections, ElementName=Root}"
-                Series="{Binding Series, ElementName=Root}"
-                TooltipPosition="Hidden"
-                XAxes="{Binding XAxes, ElementName=Root}"
-                YAxes="{Binding YAxes, ElementName=Root}" />
+    <Grid>
+        <Border
+            x:Name="CardBorder"
+            Padding="0,0,0,0"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource ControlStrokeColorSecondaryBrush}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <Grid CornerRadius="3.3">
+                <!--  the margin follows the display scale, see ApplyChartBleed  -->
+                <lvc:CartesianChart
+                    x:Name="Chart"
+                    Margin="0,0,0,-2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    AnimationsSpeed="00:00:00"
+                    Background="Transparent"
+                    CornerRadius="20"
+                    DrawMargin="{Binding ChartMargin, ElementName=Root}"
+                    Sections="{Binding Sections, ElementName=Root}"
+                    Series="{Binding Series, ElementName=Root}"
+                    TooltipPosition="Hidden"
+                    XAxes="{Binding XAxes, ElementName=Root}"
+                    YAxes="{Binding YAxes, ElementName=Root}" />
 
-            <!--  level bar:  -->
-            <!--  the current value against the y range, in place of the chart (IsCompact, see ApplyLevelBarLayout)  -->
-            <Grid
-                x:Name="LevelBar"
-                CornerRadius="1.5"
-                IsHitTestVisible="False"
+                <!--  level bar:  -->
+                <!--  the current value against the y range, in place of the chart (IsCompact, see ApplyLevelBarLayout)  -->
+                <Grid
+                    x:Name="LevelBar"
+                    CornerRadius="1.5"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed">
+                    <Border x:Name="LevelBarTrack" />
+                    <Border x:Name="LevelBarFill" RenderTransformOrigin="0,1">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="LevelBarScale" />
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
+
+                <!--  title and value overlay  -->
+                <!--  (with IsLabelVisible; one row or stacked, at the top, the middle or the bottom, see ApplyLabelLayout)  -->
+                <Grid
+                    x:Name="LabelOverlay"
+                    Margin="4,1,4,0"
+                    VerticalAlignment="Top"
+                    IsHitTestVisible="False"
+                    SizeChanged="LabelOverlay_SizeChanged">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!--  name and unit  -->
+                    <TextBlock
+                        x:Name="GraphLabelText"
+                        Grid.Column="0"
+                        Margin="0,0,4,0"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"
+                        Visibility="Collapsed" />
+
+                    <!--  current value  -->
+                    <TextBlock
+                        x:Name="GraphCurrentValueText"
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        FontSize="10"
+                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"
+                        Typography.NumeralAlignment="Tabular"
+                        Visibility="Collapsed" />
+                </Grid>
+
+                <Canvas
+                    x:Name="HoverCanvas"
+                    Margin="0,0,0,-2"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    IsHitTestVisible="False">
+
+                    <Ellipse
+                        x:Name="HoverCircle"
+                        Width="8"
+                        Height="8"
+                        StrokeThickness="1"
+                        Visibility="Collapsed" />
+
+                    <Border
+                        x:Name="ThresholdValueLabelBorder"
+                        Padding="4,2"
+                        CornerRadius="3"
+                        Visibility="Collapsed">
+                        <TextBlock
+                            x:Name="ThresholdValueLabelText"
+                            HorizontalAlignment="Center"
+                            FontSize="10"
+                            TextAlignment="Center" />
+                    </Border>
+                </Canvas>
+            </Grid>
+        </Border>
+
+        <!--  the hover label, outside the card so it may stand above it at the top edge (the card clips its content)  -->
+        <Canvas x:Name="HoverLabelCanvas" IsHitTestVisible="False">
+            <Border
+                x:Name="CurrentValueLabelBorder"
+                Padding="4,2"
+                CornerRadius="3"
                 Visibility="Collapsed">
-                <Border x:Name="LevelBarTrack" />
-                <Border x:Name="LevelBarFill" RenderTransformOrigin="0,1">
-                    <Border.RenderTransform>
-                        <ScaleTransform x:Name="LevelBarScale" />
-                    </Border.RenderTransform>
-                </Border>
-            </Grid>
-
-            <!--  title and value overlay  -->
-            <!--  (with IsLabelVisible; one row or stacked, at the top, the middle or the bottom, see ApplyLabelLayout)  -->
-            <Grid
-                x:Name="LabelOverlay"
-                Margin="4,1,4,0"
-                VerticalAlignment="Top"
-                IsHitTestVisible="False"
-                SizeChanged="LabelOverlay_SizeChanged">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <!--  name and unit  -->
                 <TextBlock
-                    x:Name="GraphLabelText"
-                    Grid.Column="0"
-                    Margin="0,0,4,0"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
+                    x:Name="CurrentValueLabelText"
+                    HorizontalAlignment="Center"
                     FontSize="10"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    TextTrimming="CharacterEllipsis"
-                    TextWrapping="NoWrap"
-                    Visibility="Collapsed" />
-
-                <!--  current value  -->
-                <TextBlock
-                    x:Name="GraphCurrentValueText"
-                    Grid.Column="1"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    FontSize="10"
-                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                    TextTrimming="CharacterEllipsis"
-                    TextWrapping="NoWrap"
-                    Typography.NumeralAlignment="Tabular"
-                    Visibility="Collapsed" />
-            </Grid>
-
-            <Canvas
-                x:Name="HoverCanvas"
-                Margin="0,0,0,-2"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch"
-                IsHitTestVisible="False">
-
-                <Ellipse
-                    x:Name="HoverCircle"
-                    Width="8"
-                    Height="8"
-                    StrokeThickness="1"
-                    Visibility="Collapsed" />
-
-                <Border
-                    x:Name="CurrentValueLabelBorder"
-                    Padding="4,2"
-                    CornerRadius="3"
-                    Visibility="Collapsed">
-                    <TextBlock
-                        x:Name="CurrentValueLabelText"
-                        HorizontalAlignment="Center"
-                        FontSize="10"
-                        TextAlignment="Center" />
-                </Border>
-
-                <Border
-                    x:Name="ThresholdValueLabelBorder"
-                    Padding="4,2"
-                    CornerRadius="3"
-                    Visibility="Collapsed">
-                    <TextBlock
-                        x:Name="ThresholdValueLabelText"
-                        HorizontalAlignment="Center"
-                        FontSize="10"
-                        TextAlignment="Center" />
-                </Border>
-            </Canvas>
-        </Grid>
-
+                    TextAlignment="Center" />
+            </Border>
+        </Canvas>
 
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="CardBackgroundStates">
@@ -143,5 +147,5 @@
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
-    </Border>
+    </Grid>
 </UserControl>

@@ -1442,9 +1442,6 @@ ID zařízení PnP - identifikátor instance tohoto zařízení ve Windows</valu
   <data name="Gpu_ResizeHardwareInfoSplitter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Změnit velikost informací o hardwaru</value>
   </data>
-  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
-    <value>Odpovídá hodnotě "Potvrzeno" ve Správci úloh; obvykle přesně, ale občas se může lišit.</value>
-  </data>
   <data name="Memory_RamInfoPopup.Description" xml:space="preserve">
     <value>Typ - generace DDR (DDR4, DDR5, ...)
 Provedení - DIMM (stolní PC) nebo SO-DIMM (notebook)
@@ -2157,9 +2154,6 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   <data name="SensorBar_FreeOfTotal" xml:space="preserve">
     <value>{0} volných z {1}</value>
   </data>
-  <data name="SensorBar_OfTotal" xml:space="preserve">
-    <value>z {0}</value>
-  </data>
   <data name="SensorBar_PciBandwidth" xml:space="preserve">
     <value>{0} z {1} GB/s</value>
   </data>
@@ -2174,5 +2168,33 @@ Počet cyklů - plné nabíjecí cykly počítané elektronikou baterie</value>
   </data>
   <data name="SensorBar_OfInstalledRam" xml:space="preserve">
     <value>z {0} osazené RAM</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Header" xml:space="preserve">
+    <value>Paměť</value>
+  </data>
+  <data name="Settings_WinMemorySensorsCard.Description" xml:space="preserve">
+    <value>Doplní rozdělení paměti ze Správce úloh</value>
+  </data>
+  <data name="Memory_ShowOverallButton.Label" xml:space="preserve">
+    <value>Celkově</value>
+  </data>
+  <data name="Memory_ShowExtendedButton.Label" xml:space="preserve">
+    <value>Rozšířené</value>
+  </data>
+  <data name="Memory_CompositionBar.Title" xml:space="preserve">
+    <value>Složení paměti</value>
+  </data>
+  <data name="Memory_MemoryUsedPhysicalTile.InfoMessage" xml:space="preserve">
+    <value>Tato hodnota počítá In Use a Modified; všechny čtyři části leží v RAM
+In Use - drží ho procesy, ovladače a Windows
+Modified - změněné stránky, které čekají na zápis do stránkovacího souboru, než lze jejich RAM znovu použít
+Standby - mezipaměť dat, která se už nepoužívají, uvolněná okamžitě, když je paměť potřeba
+Free - nevyužitá; se Standby tvoří dostupnou paměť</value>
+  </data>
+  <data name="Memory_MemoryUsedVirtualTile.InfoMessage" xml:space="preserve">
+    <value>Potvrzená paměť: veškerá paměť, kterou si procesy a Windows vyhradily, ať už se používá, nebo ne
+RAM nebo stránkovací soubor ji musí pojmout
+Limit - RAM plus stránkovací soubor; po jeho dosažení programy nedostanou další paměť, i když je v RAM ještě Standby nebo Free
+Správce úloh ji nazývá „Potvrzeno“</value>
   </data>
 </root>

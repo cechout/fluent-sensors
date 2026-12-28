@@ -517,6 +517,14 @@
                             Toggled="WinStorageSensorsToggle_Toggled" />
                     </controls:SettingsCard>
 
+                    <!--  the memory composition of the Task Manager on the LHM memory hardware  -->
+                    <controls:SettingsCard x:Uid="Settings_WinMemorySensorsCard">
+                        <ToggleSwitch
+                            x:Name="WinMemorySensorsToggle"
+                            x:Uid="Common_ToggleSwitch"
+                            Toggled="WinMemorySensorsToggle_Toggled" />
+                    </controls:SettingsCard>
+
                     <!--  (the popup says that Windows wants location access for it)  -->
                     <controls:SettingsCard x:Uid="Settings_WinWlanSensorsCard">
                         <StackPanel Orientation="Horizontal" Spacing="8">
