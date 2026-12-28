@@ -68,6 +68,9 @@ namespace FluentSensors.Core
         // once per tick on the UI thread (see Tick)
         public event Action<AppStatusData> StatusUpdated;
 
+        // the last snapshot, null before the first tick; a view that starts listening shows it at once
+        public AppStatusData? Latest { get; private set; }
+
         // set by the title bar readout while its Windows group shows; off closes the counters
         public bool IsGpuUsageWanted
         {
@@ -156,6 +159,7 @@ namespace FluentSensors.Core
                     ReadDurationMs: HardwareMonitorService.Instance.LastReadDurationMs
                 );
 
+                Latest = data;
                 StatusUpdated?.Invoke(data);
             });
 

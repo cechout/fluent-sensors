@@ -36,5 +36,4 @@
     <!--  app resources drawer; (its height is measured, not a resource)  -->
     <Thickness x:Key="FlyoutResourcesPanelMargin">14,8,14,12</Thickness>
     <x:Double x:Key="FlyoutShelfRowHeight">32</x:Double>
-    <x:Double x:Key="FlyoutShelfSliderWidth">170</x:Double>
 </ResourceDictionary>
