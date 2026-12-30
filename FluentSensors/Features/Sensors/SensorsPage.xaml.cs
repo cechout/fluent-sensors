@@ -39,9 +39,8 @@ namespace FluentSensors.Features.Sensors
         private ICommandBarElement[] _commandBarPriorityOrder;
         private readonly Dictionary<ICommandBarElement, double> _commandBarButtonWidths = new();
         private HashSet<ICommandBarElement> _forcedOverflowElements;
+        private readonly AppBarSeparator _overflowSectionSeparator = new();
 
-        // an icon only toggle in the bar, the width of the one on the graphs page
-        private const double IconOnlyButtonWidth = 42;
         private bool _commandBarWidthsCached = false;
         private const double OverflowButtonReservedWidth = 48;
         private const double TitlePanelGap = 20; // at least between the last element right of the title and the bar
@@ -535,8 +534,11 @@ namespace FluentSensors.Features.Sensors
         {
             _forcedOverflowElements = new HashSet<ICommandBarElement>
             {
+                SensorTypeColorsButton,
+                SensorTypeColorsSeparator,
                 CurrentDisplayButton,
                 DecimalPlacesButton,
+                ShowHiddenSensorsSeparator,
                 ShowHiddenSensorsButton
             };
 
@@ -690,10 +692,8 @@ namespace FluentSensors.Features.Sensors
             order.Add(SensorTypeColorsSeparator);
             order.Add(CurrentDisplayButton);
             order.Add(DecimalPlacesButton);
+            order.Add(ShowHiddenSensorsSeparator);
             order.Add(ShowHiddenSensorsButton);
-
-            // every element starts in the bar, so its width is cached icon only
-            ApplySensorTypeColorsButtonPlacement(isInBar: true);
 
             return order.ToArray();
         }
@@ -781,7 +781,11 @@ namespace FluentSensors.Features.Sensors
                 }
             }
 
-            // forced elements always at the end of the overflow menu
+            // forced elements always at the end of the overflow menu, set apart from bar commands that overflowed
+            if (SensorListCommandBar.SecondaryCommands.Count > 0)
+            {
+                SensorListCommandBar.SecondaryCommands.Add(_overflowSectionSeparator);
+            }
             foreach (var element in _commandBarPriorityOrder)
             {
                 if (_forcedOverflowElements.Contains(element))
@@ -790,24 +794,6 @@ namespace FluentSensors.Features.Sensors
                 }
             }
 
-            ApplySensorTypeColorsButtonPlacement(SensorListCommandBar.PrimaryCommands.Contains(SensorTypeColorsButton));
-        }
-
-        // in the bar only its icon, like on the graphs page; in the menu an entry with its label
-        private void ApplySensorTypeColorsButtonPlacement(bool isInBar)
-        {
-            SensorTypeColorsButton.LabelPosition = isInBar ? CommandBarLabelPosition.Collapsed : CommandBarLabelPosition.Default;
-            SensorTypeColorsButton.Width = isInBar ? IconOnlyButtonWidth : double.NaN;
-
-            // --- workaround: checked toggle border in the overflow menu ---
-            // problem: the OverflowChecked state of the stock AppBarToggleButton template draws
-            // AppBarToggleButtonBorderBrushChecked, the accent elevation border (light top, dark bottom), around a menu item
-            // fix: transparent while in the overflow, the check mark shows the state; the bar keeps the stock border
-            foreach (var key in new[] { "AppBarToggleButtonBorderBrushChecked", "AppBarToggleButtonBorderBrushCheckedPointerOver" })
-            {
-                if (isInBar) SensorTypeColorsButton.Resources.Remove(key);
-                else SensorTypeColorsButton.Resources[key] = new SolidColorBrush(Colors.Transparent);
-            }
         }
 
         // the decimal places submenu, refilled on every open so its mark follows the saved value
