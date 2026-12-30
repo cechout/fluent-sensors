@@ -21,7 +21,9 @@ namespace FluentSensors.Controls.SensorRow
 
         // the level bar of the current column; first cut
         internal const double LevelBarWidth = 80;
-        internal const double LevelBarGap = 12; // between the current value and the bar beside it
+        internal const double LevelBarGap = 12; // before the bar: to the current value, or to the threshold badge when alone
+        internal const double LevelBarEndGap = 6; // after the bar, to the next column; numbers keep their own room
+        internal const double LevelBarSpan = LevelBarGap + LevelBarWidth + LevelBarEndGap; // the bar with its gaps
         internal const double CurrentColumnMinWidth = 60; // the MinWidth of CurrentColumn in the XAML
 
 
@@ -366,12 +368,14 @@ namespace FluentSensors.Controls.SensorRow
             CurrentValueText.Visibility = isBarOnly ? Visibility.Collapsed : Visibility.Visible;
             CurrentLevelBar.Visibility = showsBar ? Visibility.Visible : Visibility.Collapsed;
 
-            // bar only: the bar in the current column, on the right like the number; both: the bar in a column of its own
+            // bar only: the bar in the current column, on the right like the number; both: the bar in a column of its own;
+            // either way with its gaps on both sides, so it never touches a neighbour at the narrowest width
             Grid.SetColumn(CurrentLevelBar, isBarOnly ? 2 : 3);
             CurrentLevelBar.Width = LevelBarWidth;
             CurrentLevelBar.HorizontalAlignment = HorizontalAlignment.Right;
-            LevelColumn.Width = new GridLength(display == SensorListCurrentDisplay.ValueAndBar ? LevelBarGap + LevelBarWidth : 0);
-            if (!IsCompact) CurrentColumn.MinWidth = isBarOnly ? Math.Max(CurrentColumnMinWidth, LevelBarWidth) : CurrentColumnMinWidth;
+            CurrentLevelBar.Margin = new Thickness(0, 0, LevelBarEndGap, 0);
+            LevelColumn.Width = new GridLength(display == SensorListCurrentDisplay.ValueAndBar ? LevelBarSpan : 0);
+            if (!IsCompact) CurrentColumn.MinWidth = isBarOnly ? Math.Max(CurrentColumnMinWidth, LevelBarSpan) : CurrentColumnMinWidth;
 
             ApplyLevel();
         }

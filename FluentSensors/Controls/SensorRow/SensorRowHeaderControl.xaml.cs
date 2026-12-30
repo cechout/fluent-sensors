@@ -103,10 +103,13 @@ namespace FluentSensors.Controls.SensorRow
 
             var display = SettingsService.Instance.SensorListCurrentDisplay;
             LevelColumn.Width = new GridLength(display == SensorListCurrentDisplay.ValueAndBar
-                ? SensorRowControl.LevelBarGap + SensorRowControl.LevelBarWidth : 0);
+                ? SensorRowControl.LevelBarSpan : 0);
             CurrentColumn.MinWidth = display == SensorListCurrentDisplay.Bar
-                ? Math.Max(SensorRowControl.CurrentColumnMinWidth, SensorRowControl.LevelBarWidth)
+                ? Math.Max(SensorRowControl.CurrentColumnMinWidth, SensorRowControl.LevelBarSpan)
                 : SensorRowControl.CurrentColumnMinWidth;
+
+            // bar only: the label ends over the end of the bar
+            CurrentLabel.Margin = new Thickness(0, 0, display == SensorListCurrentDisplay.Bar ? SensorRowControl.LevelBarEndGap : 0, 0);
         }
 
         // the name-only collapse of SensorRowControl.UpdateDisplayState, label for column
