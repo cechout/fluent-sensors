@@ -73,10 +73,11 @@
                     x:Name="NameColumn"
                     Width="5*"
                     MinWidth="70" />
+                <!--  the badge 36 wide, plus 4 on its right before the current column  -->
                 <ColumnDefinition
                     x:Name="ThresholdColumn"
-                    Width="36"
-                    MinWidth="36" />
+                    Width="40"
+                    MinWidth="40" />
                 <ColumnDefinition
                     x:Name="CurrentColumn"
                     Width="2*"
@@ -166,6 +167,7 @@
             <fhThreshold:ThresholdFlyoutControl
                 x:Name="ThresholdIndicator"
                 Grid.Column="1"
+                Margin="0,0,4,0"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 IsTabStop="True"
