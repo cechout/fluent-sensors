@@ -6,7 +6,7 @@ namespace FluentSensors.Common.UI
 {
     // the color picker flyout:
     // set on a button whose Flyout holds a community toolkit ColorPicker (the threshold colors)
-    // - the picker shows the panels its properties ask for (see ReapplyPanels)
+    // - the picker shows the panels its properties ask for (see Picker_Loaded)
     // - the button gets a fresh Flyout after every closing, so it keeps taking clicks (see Flyout_Closed)
     public static class ColorPickerFlyout
     {
