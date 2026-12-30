@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 
+using FluentTaskbarKit;
 using FluentTaskbarKit.Taskbar;
 using FluentSensors.Controls;
 using FluentSensors.Controls.SensorGraph;
