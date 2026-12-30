@@ -317,7 +317,7 @@
                                             HorizontalAlignment="Stretch"
                                             HorizontalContentAlignment="Stretch"
                                             Click="SensorCount_Click"
-                                            CornerRadius="0,0,4,4"
+                                            CornerRadius="0"
                                             IsEnabled="{x:Bind HasSensors, Mode=OneWay}"
                                             Style="{StaticResource SubtleBarButtonStyle}">
                                             <Grid>
@@ -338,6 +338,44 @@
                                                     VerticalAlignment="Center"
                                                     Style="{ThemeResource CaptionTextBlockStyle}"
                                                     Text="{x:Bind SensorCountText, Mode=OneWay}" />
+                                                <FontIcon
+                                                    Grid.Column="2"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="11"
+                                                    Glyph="&#xE76C;" />
+                                            </Grid>
+                                        </Button>
+
+                                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                                        <!--  graphs button  -->
+                                        <!--  (opens the view of the hardware on the graphs page; disabled like the sensor count button)  -->
+                                        <Button
+                                            Padding="16,10"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch"
+                                            Click="GraphsLink_Click"
+                                            CornerRadius="0,0,4,4"
+                                            IsEnabled="{x:Bind HasSensors, Mode=OneWay}"
+                                            Style="{StaticResource SubtleBarButtonStyle}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <FontIcon
+                                                    Grid.Column="0"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="12"
+                                                    Glyph="&#xE9D9;" />
+                                                <TextBlock
+                                                    x:Uid="Start_GraphsLinkText"
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    Style="{ThemeResource CaptionTextBlockStyle}" />
                                                 <FontIcon
                                                     Grid.Column="2"
                                                     VerticalAlignment="Center"

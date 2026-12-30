@@ -317,6 +317,23 @@ namespace FluentSensors.Features.Performance
         }
 
         // re-resolves the sidebar icon brushes; public, since the page owns the applied theme
+        // the sidebar item of the first of these LHM hardware names, for the start page tiles; null when none is there
+        public PerformanceNavItemViewModel FindNavItem(System.Collections.Generic.IReadOnlyList<string> hardwareNames) =>
+            NavItems.FirstOrDefault(item => GetHardwareName(item.Target) is string name && hardwareNames.Contains(name));
+
+        private static string GetHardwareName(object target) => target switch
+        {
+            LhmCpuInstanceViewModel cpu => cpu.HardwareName,
+            LhmGpuInstanceViewModel gpu => gpu.HardwareName,
+            LhmMemoryInstanceViewModel memory => memory.HardwareName,
+            LhmStorageInstanceViewModel drive => drive.HardwareName,
+            LhmNetworkInstanceViewModel adapter => adapter.HardwareName,
+            LhmBatteryInstanceViewModel battery => battery.HardwareName,
+            WinDisplayInstanceViewModel display => display.HardwareName,
+            WinFrameRateInstanceViewModel frameRate => frameRate.HardwareName,
+            _ => null
+        };
+
         public void RefreshNavItemIconBrushes()
         {
             foreach (var item in NavItems)

@@ -1303,6 +1303,10 @@ Choose Power saving for FluentSensors in the Windows graphics settings and resta
     <value>{0}d {1}</value>
     <comment>elapsed time over a day; {0} number of days, {1} the rest as h:mm:ss; d is the short form of days</comment>
   </data>
+  <data name="Start_GraphsLinkText.Text" xml:space="preserve">
+    <value>Graphs</value>
+    <comment>link on a hardware tile of the start page, below the sensor count; opens the graphs page of that hardware</comment>
+  </data>
   <data name="Start_SensorCountNone" xml:space="preserve">
     <value>No sensors</value>
   </data>
