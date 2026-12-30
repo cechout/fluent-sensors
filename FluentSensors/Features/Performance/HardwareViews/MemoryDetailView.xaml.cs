@@ -16,7 +16,7 @@ namespace FluentSensors.Features.Performance.HardwareViews
 {
     // the RAM detail view:
     // - overview: the composition of the physical memory and the virtual memory as bars, the physical memory in use as
-    //   a graph against Memory.RoundedTotalMemory
+    //   a graph against the rounded memory total (SensorScales)
     // - extended: the four parts of the composition as graphs, then one temperature graph per module
     public sealed partial class MemoryDetailView : UserControl
     {

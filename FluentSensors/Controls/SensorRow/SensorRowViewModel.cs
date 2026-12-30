@@ -216,9 +216,10 @@ namespace FluentSensors.Controls.SensorRow
 
         // --- level bar ---
 
-        // the LHM hardware of the row, whose sensors give the whole of a used amount (SensorLogicalMax.FindWhole)
-        public string LhmHardwareName { get; set; } = "";
-        private Func<double?> _levelWhole;
+        // the end of the bar from SensorScales, looked up once; the end shared with the rows of its group
+        private SensorScale _scale;
+        private bool _isScaleResolved;
+        private SharedScaleEnd _sharedEnd;
 
         // the current value as a share of that y-axis, for the level bar of the current column
         private SensorLevel _level;
@@ -277,6 +278,7 @@ namespace FluentSensors.Controls.SensorRow
             MaximumValueColor = DefaultTextColor.Resolve();
             AverageValueColor = DefaultTextColor.Resolve();
 
+            _sharedEnd?.Leave(this); // back with the next value
             RecalculateLevel();
         }
 
@@ -292,6 +294,11 @@ namespace FluentSensors.Controls.SensorRow
             SettingsService.Instance.DecimalPlacesChanged -= OnFormatChanged;
             if (_entry != null) _entry.PropertyChanged -= OnEntryPropertyChanged;
             SensorStateService.Instance.StateChanged -= OnSensorStateChanged;
+            if (_sharedEnd != null)
+            {
+                _sharedEnd.EndChanged -= OnSharedEndChanged;
+                _sharedEnd.Leave(this);
+            }
             Threshold?.Cleanup();
             if (Threshold != null) Threshold.PropertyChanged -= OnThresholdPropertyChanged;
         }
@@ -362,6 +369,9 @@ namespace FluentSensors.Controls.SensorRow
 
             FormatValues();
             RecalculateColors();
+
+            // the data counters share a round end above their current values, the link rates their peaks
+            if (ResolveScale() is { Kind: SensorScaleKind.Shared } scale) _sharedEnd.Report(this, scale.IsRoundedUp ? _currentRaw : _max);
             RecalculateLevel();
         }
 
@@ -392,7 +402,9 @@ namespace FluentSensors.Controls.SensorRow
         }
 
         // the end of the level bar, as the graphs page ends its graphs:
-        // - the logical end where the data gives one: 100 for a percentage, the whole of a used amount
+        // the end of the bar:
+        // - where SensorScales gives one: 100 for a percentage, the whole of a part, the end shared with the rows of its
+        //   group; the graphs page can scale a percentage by hand, this bar stays on its end
         // - else the y-axis of the graphs page: the manual limit (or the type default while never scaled, 100 degrees),
         //   or when auto-scaled the session extent of the Max column (a hanging range by the Min column)
         private void RecalculateLevel()
@@ -403,13 +415,10 @@ namespace FluentSensors.Controls.SensorRow
                 return;
             }
 
-            // looked up until found, LHM can add the total after the used sensor
-            _levelWhole ??= SensorLogicalMax.FindWhole(_entry, LhmHardwareTreeService.Instance.HardwareGroups
-                .FirstOrDefault(g => g.HardwareName == LhmHardwareName)?.Sensors ?? Enumerable.Empty<LhmSensorEntry>());
-
+            var scale = ResolveScale();
             double extent;
-            if (SensorLogicalMax.IsPercentage(SensorType)) extent = 100;
-            else if (_levelWhole?.Invoke() is double whole) extent = whole;
+            if (scale?.End?.Invoke() is double end) extent = end;
+            else if (_sharedEnd != null && !double.IsNaN(_sharedEnd.End)) extent = _sharedEnd.End;
             else
             {
                 var axis = SensorStateService.Instance.GetState(_entry.Id).PerformanceYAxis;
@@ -426,6 +435,23 @@ namespace FluentSensors.Controls.SensorRow
             double thresholdShare = Threshold?.EffectiveValue is double limit && extent != 0 ? limit / extent : double.NaN;
             Level = new SensorLevel(true, share, thresholdShare, Threshold?.IsBreached(_currentRaw) == true);
         }
+
+        private SensorScale ResolveScale()
+        {
+            if (_isScaleResolved || _entry == null) return _scale;
+            _isScaleResolved = true;
+
+            _scale = SensorScales.Find(_entry.Id);
+            if (_scale?.Kind == SensorScaleKind.Shared)
+            {
+                _sharedEnd = SharedScaleEnd.For("rows", _scale);
+                _sharedEnd.EndChanged += OnSharedEndChanged;
+            }
+            return _scale;
+        }
+
+        // another row of the group moved the end
+        private void OnSharedEndChanged(object sender, EventArgs e) => RecalculateLevel();
 
         private Brush EvaluateColor(double value)
         {

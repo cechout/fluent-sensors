@@ -80,7 +80,7 @@ namespace FluentSensors.Features.Performance.Lhm
             OnPropertyChanged(nameof(HasComposition));
         }
 
-        // Used + Available rounded up to 4 GB, the Used graph y-max; a readable total instead of "31.7"
+        // Used + Available rounded up to 4 GB, a readable total instead of "31.7"; the graphs end there too (SensorScales)
         private double _roundedTotalMemory;
         public double RoundedTotalMemory
         {

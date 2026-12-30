@@ -17,7 +17,7 @@ namespace FluentSensors.Features.Performance.Lhm
     // memory discovery:
     // the physical and the "Virtual Memory" instance merged into one LhmMemoryInstanceViewModel,
     // without a nav entry of its own
-    // derives the y-max helpers RoundedTotalMemory and VirtualMemoryTotal, LHM has no total sensor
+    // derives RoundedTotalMemory (the page name) and VirtualMemoryTotal (the end of its bar), LHM has no total sensor
     // the module instances (one per DIMM whose SPD chip answers) give the temperature graph and the SPD facts of the
     // module cards
     public class LhmMemoryPerformanceViewModel

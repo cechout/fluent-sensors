@@ -76,6 +76,7 @@ namespace FluentSensors.Controls.SensorGraph
         // - positive values: 0 at the bottom, the limit or the highest point at the top
         // - a series below zero (eg. a signal in dBm): 0 at the top, the negative limit or the lowest point at the bottom,
         //   so it hangs from the base line
+        // - auto scaled below the top of the graphs it shares its axis with: that top
         // - every value 0 while auto scaled: an open range has no extent to scale to and the line leaves the bottom
         //   edge, so the top is fixed until the first value above 0 opens the range again
         private void ApplyYRange()
@@ -98,8 +99,13 @@ namespace FluentSensors.Controls.SensorGraph
             else
             {
                 var (lowest, highest) = ComputeValueExtent();
+                double floor = AutoScaleFloor > 0 ? AutoScaleFloor : 0; // NaN for none
 
-                if (highest > 0)
+                if (floor > highest)
+                {
+                    top = floor;
+                }
+                else if (highest > 0)
                 {
                     top = null;
                 }
@@ -393,7 +399,9 @@ namespace FluentSensors.Controls.SensorGraph
             if (!IsAutoScaled) return ManualYMax < 0 ? (ManualYMax, 0.0) : (0.0, ManualYMax);
 
             var (lowest, highest) = ComputeValueExtent();
+            double floor = AutoScaleFloor > 0 ? AutoScaleFloor : 0;
 
+            if (floor > highest) return (0, floor);
             if (highest > 0) return (0, highest);
             if (lowest < 0) return (lowest, 0);
             return (0, FlatZeroYMax); // all zero

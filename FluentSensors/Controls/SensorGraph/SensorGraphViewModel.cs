@@ -41,6 +41,12 @@ namespace FluentSensors.Controls.SensorGraph
         private bool _isFrozen;
         private readonly Queue<double> _pendingValues = new();
 
+        // the end of the range from SensorScales, on the graphs page only (see ApplyScale)
+        private SensorScale _scale;
+        private bool _isScaleResolved;
+        private SharedScaleEnd _sharedEnd;
+        private double _appliedScaleEnd = double.NaN;
+
 
         // === constructor ===
 
@@ -138,6 +144,7 @@ namespace FluentSensors.Controls.SensorGraph
             var yAxisState = SensorStateService.Instance.GetState(SensorId).GetYAxis(Scope);
             (_isAutoScaled, _manualYMax) = ResolveYAxis(yAxisState);
 
+            ApplyScale();
             UpdateYMaxDisplay();
         }
 
@@ -145,6 +152,21 @@ namespace FluentSensors.Controls.SensorGraph
         // === bindable properties ===
 
         public SensorGraphScope Scope { get; }
+
+        // the auto-scaled top shared with the other graphs of its group (the two link rates), NaN for none; the graph
+        // reaches at least this high while auto-scaled
+        private double _sharedAutoMax = double.NaN;
+        public double SharedAutoMax
+        {
+            get => _sharedAutoMax;
+            private set
+            {
+                if (_sharedAutoMax.Equals(value)) return;
+                _sharedAutoMax = value;
+                OnPropertyChanged();
+                UpdateYMaxDisplay();
+            }
+        }
 
         // the taskbar widget or its flyout; both follow the taskbar graph settings
         private bool IsTaskbarScope => Scope is SensorGraphScope.Taskbar or SensorGraphScope.TaskbarFlyout;
@@ -589,6 +611,12 @@ namespace FluentSensors.Controls.SensorGraph
             SettingsService.Instance.YMaxPositionChanged -= OnYMaxPositionChanged;
             Threshold.PropertyChanged -= OnThresholdPropertyChanged;
             Threshold.Cleanup();
+
+            if (_sharedEnd != null)
+            {
+                _sharedEnd.EndChanged -= OnSharedEndChanged;
+                _sharedEnd.Leave(this);
+            }
         }
 
         // one tick; the value text in the decimals of this scope
@@ -610,6 +638,7 @@ namespace FluentSensors.Controls.SensorGraph
             SensorData.RemoveAt(0);
             SensorData.Add(newValue);
 
+            ApplyScale();
             UpdateYMaxDisplay();
             RecalculateColor();
         }
@@ -656,6 +685,7 @@ namespace FluentSensors.Controls.SensorGraph
             CurrentValueText = FormatValue(_currentRaw);
             _pendingValues.Clear();
 
+            ApplyScale();
             UpdateYMaxDisplay();
             RecalculateColor();
         }
@@ -663,8 +693,16 @@ namespace FluentSensors.Controls.SensorGraph
         // view-specific time span and Y-axis, never persisted (the performance page sets them per view):
         // - a computed y-max (the total memory) is forced and locks the y-axis buttons
         // - any other y-axis override is only the default; once the user scaled this graph, the saved state wins
+        // - the end SensorScales gives the sensor takes the place of the y-axis override, a whole as a computed one
         public void ApplyViewOverrides(double? graphTimeSpanSecondsOverride, bool? isAutoScaled, double? manualYMax, bool isYMaxComputed = false)
         {
+            if (ResolveScale() is { Kind: SensorScaleKind.Fixed or SensorScaleKind.Whole } scale && scale.End() is double end)
+            {
+                isAutoScaled = false;
+                manualYMax = end;
+                isYMaxComputed = scale.Kind == SensorScaleKind.Whole;
+            }
+
             if (graphTimeSpanSecondsOverride.HasValue && graphTimeSpanSecondsOverride.Value != _timeSpanOverrideSeconds)
             {
                 _timeSpanOverrideSeconds = graphTimeSpanSecondsOverride; // the setting no longer resizes it
@@ -813,6 +851,47 @@ namespace FluentSensors.Controls.SensorGraph
                 : DefaultTextColor.Resolve();
         }
 
+        // the end SensorScales gives a graph of the graphs page, looked up once
+        private SensorScale ResolveScale()
+        {
+            if (_isScaleResolved || Scope != SensorGraphScope.Performance) return _scale;
+            _isScaleResolved = true;
+
+            _scale = SensorScales.Find(SensorId);
+            if (_scale is { Kind: SensorScaleKind.Shared, IsRoundedUp: false })
+            {
+                _sharedEnd = SharedScaleEnd.For("graphs", _scale);
+                _sharedEnd.EndChanged += OnSharedEndChanged;
+            }
+            return _scale;
+        }
+
+        // on every value:
+        // - a fixed end or a whole goes in as the y-axis override once it is known, again when the whole moves (the
+        //   memory total)
+        // - a shared one takes the highest point of this graph into its group
+        // (the data counters are bars on one SharedBarMaximum, not graphs)
+        private void ApplyScale()
+        {
+            var scale = ResolveScale();
+            if (scale == null) return;
+
+            if (_sharedEnd != null)
+            {
+                _sharedEnd.Report(this, SensorData.Max() ?? 0);
+                SharedAutoMax = _sharedEnd.End; // also when joining a group whose end stays where it is
+                return;
+            }
+
+            if (scale.End?.Invoke() is double end && !end.Equals(_appliedScaleEnd))
+            {
+                _appliedScaleEnd = end;
+                ApplyViewOverrides(null, null, null);
+            }
+        }
+
+        private void OnSharedEndChanged(object sender, EventArgs e) => SharedAutoMax = _sharedEnd.End;
+
         // the y-axis maximum as the text of the max label: the highest point while auto scaled, the manual limit
         // otherwise, in the scaled unit
         private void UpdateYMaxDisplay()
@@ -821,6 +900,7 @@ namespace FluentSensors.Controls.SensorGraph
             {
                 // the highest point, 0 while empty; the lowest for a series below zero, the end of its range
                 double currentHighestPoint = SensorData.Max() ?? 0;
+                if (_sharedAutoMax > currentHighestPoint) currentHighestPoint = _sharedAutoMax;
                 if (currentHighestPoint <= 0) currentHighestPoint = Math.Min(SensorData.Min() ?? 0, 0);
                 var (scaledValue, unit) = SensorUnitFormatter.Scale(currentHighestPoint, SensorType);
                 ActualYMaxText = Decimals.HasValue ? SensorUnitFormatter.FormatNumber(scaledValue, Decimals) : $"{scaledValue:0.0}";

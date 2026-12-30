@@ -394,7 +394,22 @@ namespace FluentSensors.Controls.SensorGraph
                 typeof(SensorGraphControl),
                 new PropertyMetadata(100.0, OnScaleChanged));
 
-        // IsAutoScaled and ManualYMax both set the y range
+        // DependencyProperty: AutoScaleFloor
+        // the least top while auto-scaled, NaN for none: the highest point of the graphs it shares its axis with
+        public double AutoScaleFloor
+        {
+            get => (double)GetValue(AutoScaleFloorProperty);
+            set => SetValue(AutoScaleFloorProperty, value);
+        }
+
+        public static readonly DependencyProperty AutoScaleFloorProperty =
+            DependencyProperty.Register(
+                nameof(AutoScaleFloor),
+                typeof(double),
+                typeof(SensorGraphControl),
+                new PropertyMetadata(double.NaN, OnScaleChanged));
+
+        // IsAutoScaled, ManualYMax and AutoScaleFloor all set the y range
         private static void OnScaleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             if (d is SensorGraphControl g)

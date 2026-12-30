@@ -245,8 +245,7 @@ namespace FluentSensors.Features.Performance.Lhm
             Func<LhmCpuInstanceViewModel, SensorGraphViewModel> getActive,
             Action<LhmCpuInstanceViewModel, SensorGraphViewModel> setActiveWithoutPersisting,
             ObservableCollection<SensorSwitchCandidate> options,
-            bool isDefault = false,
-            Func<double?> yMaxOverride = null)
+            bool isDefault = false)
         {
             SensorGraphViewModel cached = null;
             SensorGraphViewModel Resolve()
@@ -258,7 +257,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 return cached;
             }
 
-            options.Add(new SensorSwitchCandidate(entry.Id, entry.Name, Resolve, isDefault, yMaxOverride));
+            options.Add(new SensorSwitchCandidate(entry.Id, entry.Name, Resolve, isDefault));
 
             if (getActive(cpu) != null) return;
 

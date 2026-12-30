@@ -132,9 +132,6 @@
                             Grid.Row="1"
                             MinHeight="200"
                             GraphHardwareKind="Ram"
-                            IsAutoScaledOverride="False"
-                            IsYMaxComputed="True"
-                            ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
                             PlaceholderSensorName="Memory Used (Physical)"
                             PlaceholderUnit="GB"
                             ShowStatusRow="True"
@@ -206,9 +203,6 @@
                                 Spacing="12">
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Ram"
-                                    IsAutoScaledOverride="False"
-                                    IsYMaxComputed="True"
-                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
                                     PlaceholderSensorName="In Use"
                                     PlaceholderUnit="GB"
                                     ShowStatusRow="True"
@@ -218,9 +212,6 @@
                                     ViewModel="{x:Bind Memory.InUse, Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Ram"
-                                    IsAutoScaledOverride="False"
-                                    IsYMaxComputed="True"
-                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
                                     PlaceholderSensorName="Modified"
                                     PlaceholderUnit="GB"
                                     ShowStatusRow="True"
@@ -230,9 +221,6 @@
                                     ViewModel="{x:Bind Memory.Modified, Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Ram"
-                                    IsAutoScaledOverride="False"
-                                    IsYMaxComputed="True"
-                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
                                     PlaceholderSensorName="Standby"
                                     PlaceholderUnit="GB"
                                     ShowStatusRow="True"
@@ -242,9 +230,6 @@
                                     ViewModel="{x:Bind Memory.Standby, Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Ram"
-                                    IsAutoScaledOverride="False"
-                                    IsYMaxComputed="True"
-                                    ManualYMaxOverride="{x:Bind Memory.RoundedTotalMemory, Mode=OneWay}"
                                     PlaceholderSensorName="Free"
                                     PlaceholderUnit="GB"
                                     ShowStatusRow="True"

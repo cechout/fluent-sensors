@@ -28,36 +28,16 @@ namespace FluentSensors.Controls.SensorGraph
         // the default without a saved choice; set at registration, not by discovery order
         public bool IsDefault { get; }
 
-        // an own y-max, null leaves the panel its own; a Func, so a later source (the Total Space of a
-        // drive) is read live on activation
-        private readonly Func<double?> _yMaxOverride;
-        public double? YMaxOverride => _yMaxOverride?.Invoke();
-
-        // the own y-max is computed (the drive capacity), not a default the user may scale away from
-        public bool IsYMaxComputed { get; }
-
         private readonly Func<SensorGraphViewModel> _resolve;
 
-        public SensorSwitchCandidate(string sensorId, string displayName, Func<SensorGraphViewModel> resolve, bool isDefault = false, Func<double?> yMaxOverride = null, bool isYMaxComputed = false)
+        public SensorSwitchCandidate(string sensorId, string displayName, Func<SensorGraphViewModel> resolve, bool isDefault = false)
         {
             SensorId = sensorId;
             _displayName = displayName;
             _resolve = resolve;
             IsDefault = isDefault;
-            _yMaxOverride = yMaxOverride;
-            IsYMaxComputed = isYMaxComputed;
         }
 
-        // applies the own y-max here, so it lands on a user switch and on the startup default, which
-        // never touches SensorPanelControl
-        public SensorGraphViewModel Resolve()
-        {
-            var graph = _resolve();
-
-            double? yMax = YMaxOverride;
-            if (yMax.HasValue) graph.ApplyViewOverrides(null, false, yMax.Value, IsYMaxComputed);
-
-            return graph;
-        }
+        public SensorGraphViewModel Resolve() => _resolve();
     }
 }

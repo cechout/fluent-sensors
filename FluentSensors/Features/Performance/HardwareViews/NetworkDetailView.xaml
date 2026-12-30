@@ -129,7 +129,6 @@
                                     Grid.RowSpan="2"
                                     Grid.Column="0"
                                     GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="True"
                                     PlaceholderSensorName="Network Utilization"
                                     PlaceholderUnit="%"
                                     ShowStatusRow="True"
@@ -181,7 +180,6 @@
                                 <fhGraph:SensorPanelControl
                                     Grid.Row="0"
                                     GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="True"
                                     PlaceholderSensorName="Network Utilization"
                                     PlaceholderUnit="%"
                                     ShowStatusRow="True"
@@ -287,7 +285,6 @@
                                 Spacing="12">
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="True"
                                     PlaceholderSensorName="Network Utilization"
                                     PlaceholderUnit="%"
                                     ShowStatusRow="True"
@@ -359,8 +356,6 @@
                                     ViewModel="{x:Bind Network.ReceiveLinkRate, Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="Signal Strength"
                                     PlaceholderUnit="%"
                                     ShowStatusRow="True"
@@ -370,8 +365,6 @@
                                     ViewModel="{x:Bind Network.SignalStrength, Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="Network"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="-100"
                                     PlaceholderSensorName="RSSI"
                                     PlaceholderUnit="dBm"
                                     ShowStatusRow="True"

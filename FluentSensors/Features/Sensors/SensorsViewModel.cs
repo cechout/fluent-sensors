@@ -458,7 +458,6 @@ namespace FluentSensors.Features.Sensors
             {
                 SortOrder = sortOrder,
                 HardwareKind = group.Kind,
-                LhmHardwareName = group.LhmHardwareName,
                 IsHidden = isHidden,
                 Entry = entry,
                 IsSelected = !isHidden && SensorSelectionService.Instance.IsSelected(ActiveProfile, entry.Id, ActiveWidgetIndex),
