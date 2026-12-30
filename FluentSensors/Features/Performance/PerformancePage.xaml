@@ -267,8 +267,6 @@
                             </AppBarToggleButton.Icon>
                         </AppBarToggleButton>
 
-                        <AppBarSeparator />
-
                         <AppBarButton x:Uid="Performance_DecimalPlacesButton" Icon="{icons:AppIcon Kind=DecimalPlaces}">
                             <AppBarButton.Resources>
                                 <Visibility x:Key="AppBarButtonHasFlyoutChevronVisibility">Visible</Visibility>

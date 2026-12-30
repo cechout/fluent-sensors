@@ -535,7 +535,6 @@ namespace FluentSensors.Features.Sensors
             _forcedOverflowElements = new HashSet<ICommandBarElement>
             {
                 SensorTypeColorsButton,
-                SensorTypeColorsSeparator,
                 CurrentDisplayButton,
                 DecimalPlacesButton,
                 ShowHiddenSensorsSeparator,
@@ -689,7 +688,6 @@ namespace FluentSensors.Features.Sensors
             order.Add(ButtonSeparator);
             order.Add(ResetValuesButton);
             order.Add(SensorTypeColorsButton);
-            order.Add(SensorTypeColorsSeparator);
             order.Add(CurrentDisplayButton);
             order.Add(DecimalPlacesButton);
             order.Add(ShowHiddenSensorsSeparator);

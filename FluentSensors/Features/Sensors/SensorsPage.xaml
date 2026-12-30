@@ -313,9 +313,6 @@
                                 </AppBarToggleButton.Icon>
                             </AppBarToggleButton>
 
-                            <!--  sets the colors apart from the view options under them  -->
-                            <AppBarSeparator x:Name="SensorTypeColorsSeparator" />
-
                             <!--  the current column as the value, the level bar or both; a submenu of radio items (ViewOptionsMenu)  -->
                             <AppBarButton x:Name="CurrentDisplayButton" x:Uid="Sensors_CurrentDisplayButton">
                                 <AppBarButton.Icon>
