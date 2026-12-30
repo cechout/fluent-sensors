@@ -21,8 +21,8 @@ namespace FluentSensors.Controls.SensorRow
 
         // the level bar of the current column; first cut
         internal const double LevelBarWidth = 80;
-        internal const double LevelBarGap = 12; // before the bar: to the current value, or to the threshold badge when alone
-        internal const double LevelBarEndGap = 6; // after the bar, to the next column; numbers keep their own room
+        internal const double LevelBarGap = 6; // before the bar: to the current value, or to the threshold badge when alone
+        internal const double LevelBarEndGap = 12; // after the bar, to the next column; numbers keep their own room
         internal const double LevelBarSpan = LevelBarGap + LevelBarWidth + LevelBarEndGap; // the bar with its gaps
         internal const double CurrentColumnMinWidth = 60; // the MinWidth of CurrentColumn in the XAML
 
