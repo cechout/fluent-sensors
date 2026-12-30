@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Media;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
+using FluentSensors.Persistence.Models;
 using FluentSensors.Persistence.Services;
 using FluentSensors.Common.UI;
 using FluentSensors.Common.Sensors;
@@ -12,6 +13,10 @@ using FluentSensors.Controls.Threshold;
 
 namespace FluentSensors.Controls.SensorRow
 {
+    // the level bar of a row: whether there is a value, the fill and the threshold as shares of the bar (NaN for no
+    // threshold) and whether the value breaches
+    public readonly record struct SensorLevel(bool HasValue, double Share, double ThresholdShare, bool IsAlarm);
+
     public class SensorRowViewModel : INotifyPropertyChanged
     {
         // === fields ===
@@ -92,6 +97,7 @@ namespace FluentSensors.Controls.SensorRow
 
                 InitializeThreshold();
                 _entry.PropertyChanged += OnEntryPropertyChanged;
+                SensorStateService.Instance.StateChanged += OnSensorStateChanged;
 
                 // hidden and disabled sensors show no live values
                 if (!IsHidden)
@@ -206,6 +212,34 @@ namespace FluentSensors.Controls.SensorRow
             }
         }
 
+        // --- level bar ---
+
+        // the surface whose y-axis scales the level bar: the one the page selects sensors for (SensorsViewModel)
+        private SensorGraphScope _levelScope = SensorGraphScope.Widget;
+        public SensorGraphScope LevelScope
+        {
+            get => _levelScope;
+            set
+            {
+                if (_levelScope == value) return;
+                _levelScope = value;
+                RecalculateLevel();
+            }
+        }
+
+        // the current value as a share of that y-axis, for the level bar of the current column
+        private SensorLevel _level;
+        public SensorLevel Level
+        {
+            get => _level;
+            private set
+            {
+                if (_level == value) return;
+                _level = value;
+                OnPropertyChanged();
+            }
+        }
+
         // --- text colors ---
         private Brush _currentValueColor = DefaultTextColor.Resolve();
         public Brush CurrentValueColor
@@ -249,6 +283,8 @@ namespace FluentSensors.Controls.SensorRow
             MinimumValueColor = DefaultTextColor.Resolve();
             MaximumValueColor = DefaultTextColor.Resolve();
             AverageValueColor = DefaultTextColor.Resolve();
+
+            RecalculateLevel();
         }
 
         // the unit column of a row without a sensor
@@ -262,6 +298,7 @@ namespace FluentSensors.Controls.SensorRow
             SettingsService.Instance.UnitPrefixChanged -= OnFormatChanged;
             SettingsService.Instance.DecimalPlacesChanged -= OnFormatChanged;
             if (_entry != null) _entry.PropertyChanged -= OnEntryPropertyChanged;
+            SensorStateService.Instance.StateChanged -= OnSensorStateChanged;
             Threshold?.Cleanup();
             if (Threshold != null) Threshold.PropertyChanged -= OnThresholdPropertyChanged;
         }
@@ -304,7 +341,17 @@ namespace FluentSensors.Controls.SensorRow
                 e.PropertyName == nameof(ThresholdEditorViewModel.Color))
             {
                 RecalculateColors();
+                RecalculateLevel();
             }
+        }
+
+        // a y-axis changed in a graph of this sensor; from any thread
+        private void OnSensorStateChanged(string sensorId, SensorState state)
+        {
+            if (sensorId != Id) return;
+
+            if (_dispatcherQueue != null) _dispatcherQueue.TryEnqueue(RecalculateLevel);
+            else RecalculateLevel();
         }
 
         // one tick:
@@ -322,6 +369,7 @@ namespace FluentSensors.Controls.SensorRow
 
             FormatValues();
             RecalculateColors();
+            RecalculateLevel();
         }
 
         private void FormatValues()
@@ -348,6 +396,31 @@ namespace FluentSensors.Controls.SensorRow
             MinimumValueColor = EvaluateColor(_min);
             MaximumValueColor = EvaluateColor(_max);
             AverageValueColor = EvaluateColor(_avg);
+        }
+
+        // the y range of LevelScope the way its graph resolves it: the manual limit (or the type default while never
+        // scaled), or when auto-scaled the session extent of the Max column (a hanging range by the Min column)
+        private void RecalculateLevel()
+        {
+            if (_entry == null || _count == 0)
+            {
+                Level = default;
+                return;
+            }
+
+            var axis = SensorStateService.Instance.GetState(_entry.Id).GetYAxis(LevelScope);
+            var profile = SensorTypeProfiles.GetProfile(SensorType);
+            bool isAutoScaled = axis.ManualYMax.HasValue ? axis.IsAutoScaled : axis.IsAutoScaled && !profile.IsFixedByDefault;
+
+            double extent;
+            if (!isAutoScaled) extent = axis.ManualYMax ?? SensorUnitFormatter.ToRawValue(profile.YMaxDefault, SensorType);
+            else if (_max > 0) extent = _max;
+            else if (_min < 0) extent = _min;
+            else extent = 0; // all zero
+
+            double share = extent != 0 ? _currentRaw / extent : 0;
+            double thresholdShare = Threshold?.EffectiveValue is double limit && extent != 0 ? limit / extent : double.NaN;
+            Level = new SensorLevel(true, share, thresholdShare, Threshold?.IsBreached(_currentRaw) == true);
         }
 
         private Brush EvaluateColor(double value)

@@ -486,6 +486,22 @@ namespace FluentSensors.Persistence.Services
             }
         }
 
+        // the current column of the sensors page as a number, a level bar or both
+        private SensorListCurrentDisplay _sensorListCurrentDisplay = Defaults.SensorListCurrentDisplay;
+        public SensorListCurrentDisplay SensorListCurrentDisplay
+        {
+            get => _sensorListCurrentDisplay;
+            set
+            {
+                if (_sensorListCurrentDisplay != value)
+                {
+                    _sensorListCurrentDisplay = value;
+                    SensorListCurrentDisplayChanged?.Invoke();
+                    SaveDebounced();
+                }
+            }
+        }
+
         // decimals per surface, null for automatic (SensorUnitFormatter.DefaultDecimals)
         private int? _sensorListDecimalPlaces = Defaults.SensorListDecimalPlaces;
         public int? SensorListDecimalPlaces
@@ -1872,6 +1888,7 @@ namespace FluentSensors.Persistence.Services
             _currentUnitPrefix = data.CurrentUnitPrefix;
             SensorUnitFormatter.CurrentPrefix = _currentUnitPrefix;
             _sensorListDecimalPlaces = data.SensorListDecimalPlaces;
+            _sensorListCurrentDisplay = data.SensorListCurrentDisplay;
             _performanceDecimalPlaces = data.PerformanceDecimalPlaces;
             _taskbarFlyoutDecimalPlaces = data.TaskbarFlyoutDecimalPlaces;
             _widgetDecimalPlaces = data.WidgetDecimalPlaces;
@@ -1987,6 +2004,7 @@ namespace FluentSensors.Persistence.Services
                 PowerUnitPrefix = _powerUnitPrefix,
                 CurrentUnitPrefix = _currentUnitPrefix,
                 SensorListDecimalPlaces = _sensorListDecimalPlaces,
+                SensorListCurrentDisplay = _sensorListCurrentDisplay,
                 PerformanceDecimalPlaces = _performanceDecimalPlaces,
                 TaskbarFlyoutDecimalPlaces = _taskbarFlyoutDecimalPlaces,
                 WidgetDecimalPlaces = _widgetDecimalPlaces,
@@ -2093,6 +2111,9 @@ namespace FluentSensors.Persistence.Services
 
         // no value; every per surface decimal setting raises it, consumers re-read through GetDecimalPlaces
         public event Action DecimalPlacesChanged;
+
+        // no value; consumers re-read SensorListCurrentDisplay
+        public event Action SensorListCurrentDisplayChanged;
 
         // no value; both performance time spans raise it
         public event Action PerformanceGraphTimeSpanChanged;

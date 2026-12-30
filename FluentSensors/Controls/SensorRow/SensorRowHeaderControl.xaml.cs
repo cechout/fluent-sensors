@@ -1,5 +1,9 @@
+using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+
+using FluentSensors.Common.Sensors;
+using FluentSensors.Persistence.Services;
 
 
 namespace FluentSensors.Controls.SensorRow
@@ -17,6 +21,14 @@ namespace FluentSensors.Controls.SensorRow
 
             // after the x:Bind labels are set, which would overwrite an earlier override
             this.Loaded += (s, e) => ApplyHeaderTexts();
+
+            this.Loaded += (s, e) =>
+            {
+                SettingsService.Instance.SensorListCurrentDisplayChanged -= UpdateCurrentDisplay;
+                SettingsService.Instance.SensorListCurrentDisplayChanged += UpdateCurrentDisplay;
+                UpdateCurrentDisplay();
+            };
+            this.Unloaded += (s, e) => SettingsService.Instance.SensorListCurrentDisplayChanged -= UpdateCurrentDisplay;
         }
 
 
@@ -82,6 +94,19 @@ namespace FluentSensors.Controls.SensorRow
         {
             if (NameHeaderText != null) NameLabel.Text = NameHeaderText;
             if (UnitHeaderText != null) UnitLabel.Text = UnitHeaderText;
+        }
+
+        // the columns of SensorRowControl.UpdateCurrentDisplay; the current label stays over the bar
+        private void UpdateCurrentDisplay()
+        {
+            if (IsCompact) return;
+
+            var display = SettingsService.Instance.SensorListCurrentDisplay;
+            LevelColumn.Width = new GridLength(display == SensorListCurrentDisplay.ValueAndBar
+                ? SensorRowControl.LevelBarGap + SensorRowControl.LevelBarWidth : 0);
+            CurrentColumn.MinWidth = display == SensorListCurrentDisplay.Bar
+                ? Math.Max(SensorRowControl.CurrentColumnMinWidth, SensorRowControl.LevelBarWidth)
+                : SensorRowControl.CurrentColumnMinWidth;
         }
 
         // the name-only collapse of SensorRowControl.UpdateDisplayState, label for column

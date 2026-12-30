@@ -15,6 +15,7 @@ using System.Collections.ObjectModel;
 
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
+using FluentSensors.Controls.LevelBar;
 using FluentSensors.Diagnostics;
 
 
@@ -43,16 +44,13 @@ namespace FluentSensors.Controls.SensorGraph
         internal const double CenteredTextLift = 1;
 
         // level bar of a compact card (IsCompact), in DIP
-        internal const double LevelBarThickness = 3;
+        internal const double LevelBarThickness = LevelBarControl.BarThickness;
         private const double LevelBarInset = 3; // from the top or bottom card edge, and the ends of a bar beside stacked text
         private const double LevelBarSideInset = 3; // a bar across the card, from its sides
         private const double LevelBarStackedSideGap = 0; // a bar beside stacked text, further in from the side than LevelBarInset
         private const double LevelBarTextGap = 6; // between stacked text and the bar beside it
         internal const double LevelBarCenterGap = 6; // between centered text and the bar below it
         internal const double LevelBarFootInset = 3; // a bar alone at the foot (the side taskbar slot), from the foot
-        private const byte LevelBarTrackAlpha = 70;
-        private const double LevelBarThresholdMarkLength = LevelBarThickness; // along the bar, a square of the bar
-        private const double LevelBarThresholdGap = 1; // cut out of the bar on each side of the mark, a native divider
 
         private readonly Axis _yAxis;
         private readonly Axis _xAxis;
@@ -89,9 +87,6 @@ namespace FluentSensors.Controls.SensorGraph
         // the root the chart bleed follows for its scale, see ApplyChartBleed
         private XamlRoot _bleedRoot;
 
-        private readonly SolidColorBrush _levelBarFillBrush = new();
-        private readonly SolidColorBrush _levelBarTrackBrush = new();
-        private readonly SolidColorBrush _levelBarThresholdMarkBrush = new();
         private bool _isLevelBarVertical;
 
         // rendering graphs across every window, for the title bar status readout; (written on the UI thread, read from
@@ -162,12 +157,6 @@ namespace FluentSensors.Controls.SensorGraph
             Chart.UpdateStarted += Chart_UpdateStarted;
             Loaded += OnControlLoaded;
             Unloaded += OnControlUnloaded;
-
-            LevelBarFill.Background = _levelBarFillBrush;
-            LevelBarTrack.Background = _levelBarTrackBrush;
-            LevelBarFarFill.Background = _levelBarFillBrush;
-            LevelBarFarTrack.Background = _levelBarTrackBrush;
-            LevelBarThresholdMark.Background = _levelBarThresholdMarkBrush;
 
             // initial visuals and threshold state
             ApplyStroke();
@@ -805,71 +794,10 @@ namespace FluentSensors.Controls.SensorGraph
                 && (ThresholdDirection == ThresholdDirection.Above ? current > threshold : current < threshold);
             var color = isAlarm ? ThresholdColor : AccentColor;
 
-            _levelBarFillBrush.Color = color;
-            _levelBarTrackBrush.Color = Windows.UI.Color.FromArgb(LevelBarTrackAlpha, color.R, color.G, color.B);
-            foreach (var scale in new[] { LevelBarScale, LevelBarFarScale })
-            {
-                scale.ScaleX = _isLevelBarVertical ? 1 : share;
-                scale.ScaleY = _isLevelBarVertical ? share : 1;
-            }
-
-            ApplyLevelBarThresholdMark(extent);
+            double thresholdShare = ThresholdValue is double limit && extent != 0 ? limit / extent : double.NaN;
+            LevelBar.IsVertical = _isLevelBarVertical;
+            LevelBar.SetLevel(share, thresholdShare, color, ThresholdColor);
         }
-
-        // the threshold as a square of the level bar at its share of the y range, like the fill, with a gap cut out
-        // of the bar on each side; hidden while the threshold lies outside the range, as the threshold line of the
-        // chart is then outside the chart
-        private void ApplyLevelBarThresholdMark(double extent)
-        {
-            double length = _isLevelBarVertical ? LevelBar.ActualHeight : LevelBar.ActualWidth;
-            double across = _isLevelBarVertical ? LevelBar.ActualWidth : LevelBar.ActualHeight;
-            double share = ThresholdValue is double threshold && extent != 0 ? threshold / extent : double.NaN;
-            // too short for the mark and its gaps: also for one pass after a switch between across and upright, while
-            // the bar still has the size of the other orientation
-            bool fits = length >= LevelBarThresholdMarkLength + (2 * LevelBarThresholdGap) && across > 0;
-            if (!fits || !(share >= 0 && share <= 1))
-            {
-                LevelBarThresholdMark.Visibility = Visibility.Collapsed;
-                LevelBarFarPart.Visibility = Visibility.Collapsed;
-                LevelBarNearPart.Clip = null;
-                return;
-            }
-
-            _levelBarThresholdMarkBrush.Color = ThresholdColor;
-
-            // along the bar from its near end (the left, or the top of a vertical bar, where the fill ends), snapped
-            // to device pixels so the gaps stay sharp
-            double scale = XamlRoot?.RasterizationScale ?? 1;
-            double Snap(double v) => Math.Round(v * scale) / scale;
-            double position = _isLevelBarVertical ? (1 - share) * length : share * length;
-            double markStart = Snap(Math.Clamp(position - (LevelBarThresholdMarkLength / 2), 0, length - LevelBarThresholdMarkLength));
-            double markEnd = markStart + Snap(LevelBarThresholdMarkLength);
-            double nearEnd = Math.Max(0, markStart - Snap(LevelBarThresholdGap));
-            double farStart = Math.Min(length, markEnd + Snap(LevelBarThresholdGap));
-
-            LevelBarNearPart.Clip = new RectangleGeometry { Rect = BarRect(0, nearEnd) };
-            LevelBarFarPart.Clip = new RectangleGeometry { Rect = BarRect(farStart, length) };
-            LevelBarFarPart.Visibility = Visibility.Visible;
-
-            LevelBarThresholdMark.HorizontalAlignment = _isLevelBarVertical ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
-            LevelBarThresholdMark.VerticalAlignment = _isLevelBarVertical ? VerticalAlignment.Top : VerticalAlignment.Stretch;
-            LevelBarThresholdMark.Width = _isLevelBarVertical ? double.NaN : markEnd - markStart;
-            LevelBarThresholdMark.Height = _isLevelBarVertical ? markEnd - markStart : double.NaN;
-            LevelBarThresholdMark.Margin = _isLevelBarVertical ? new Thickness(0, markStart, 0, 0) : new Thickness(markStart, 0, 0, 0);
-            LevelBarThresholdMark.Visibility = Visibility.Visible;
-
-            // a stretch along the bar, in the coordinates of the bar
-            Windows.Foundation.Rect BarRect(double from, double to) => _isLevelBarVertical
-                ? new Windows.Foundation.Rect(0, from, across, Math.Max(0, to - from))
-                : new Windows.Foundation.Rect(from, 0, Math.Max(0, to - from), across);
-        }
-
-        // the mark is placed by the length of the bar, known after layout
-        private void LevelBar_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            if (IsCompact) ApplyLevelBar();
-        }
-
 
         // DependencyProperty: IsCompact
         // a compact card: the level bar of ApplyLevelBar in place of the chart, which then gets no live values

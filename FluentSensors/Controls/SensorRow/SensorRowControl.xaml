@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:fhControls="using:FluentSensors.Controls"
+    xmlns:fhLevelBar="using:FluentSensors.Controls.LevelBar"
     xmlns:fhThreshold="using:FluentSensors.Controls.Threshold"
     xmlns:fhUi="using:FluentSensors.Common.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -81,6 +82,8 @@
                     Width="2*"
                     MinWidth="60"
                     MaxWidth="10000" />
+                <!--  the level bar beside the current value, sized in code (UpdateCurrentDisplay)  -->
+                <ColumnDefinition x:Name="LevelColumn" Width="0" />
                 <ColumnDefinition
                     x:Name="MinimumColumn"
                     Width="2*"
@@ -183,10 +186,17 @@
                 TextWrapping="NoWrap"
                 Typography.NumeralAlignment="Tabular" />
 
+            <!--  current value as the level bar of the taskbar cards, beside or in place of the number (UpdateCurrentDisplay)  -->
+            <fhLevelBar:LevelBarControl
+                x:Name="CurrentLevelBar"
+                Grid.Column="3"
+                VerticalAlignment="Center"
+                Visibility="Collapsed" />
+
             <!--  minimum value  -->
             <TextBlock
                 x:Name="MinimumValueText"
-                Grid.Column="3"
+                Grid.Column="4"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 FontWeight="Normal"
@@ -200,7 +210,7 @@
             <!--  maximum value  -->
             <TextBlock
                 x:Name="MaximumValueText"
-                Grid.Column="4"
+                Grid.Column="5"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 FontWeight="Normal"
@@ -214,7 +224,7 @@
             <!--  average value  -->
             <TextBlock
                 x:Name="AverageValueText"
-                Grid.Column="5"
+                Grid.Column="6"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 FontWeight="Normal"
@@ -229,7 +239,7 @@
             <!--  (compact mode only; tells apart sensors with the same name)  -->
             <TextBlock
                 x:Name="UnitText"
-                Grid.Column="6"
+                Grid.Column="7"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"

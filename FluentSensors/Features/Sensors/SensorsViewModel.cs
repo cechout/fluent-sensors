@@ -116,8 +116,21 @@ namespace FluentSensors.Features.Sensors
                 OnPropertyChanged(nameof(IsTaskbarProfileActive));
                 OnPropertyChanged(nameof(IsPinnedAvailable));
                 ResyncCheckboxesForActiveProfile();
+
+                foreach (var row in AllRows()) row.LevelScope = LevelScope;
             }
         }
+
+        // the y-axis the level bars of the current column follow: the one of the surface the page selects for; the
+        // csv log has no graph and takes the graphs page
+        public SensorGraphScope LevelScope => ActiveProfile switch
+        {
+            SensorSelectionProfile.Taskbar => SensorGraphScope.Taskbar,
+            SensorSelectionProfile.WidgetBoard => SensorGraphScope.WidgetBoard,
+            SensorSelectionProfile.Csv => SensorGraphScope.Performance,
+            _ => SensorGraphScope.Widget
+        };
+
         public bool IsWidgetProfileActive => ActiveProfile == SensorSelectionProfile.WidgetWindow;
 
         // the widget window (0 based) the widget profile reflects; the other profiles ignore it
@@ -457,6 +470,7 @@ namespace FluentSensors.Features.Sensors
             {
                 SortOrder = sortOrder,
                 HardwareKind = group.Kind,
+                LevelScope = LevelScope,
                 IsHidden = isHidden,
                 Entry = entry,
                 IsSelected = !isHidden && SensorSelectionService.Instance.IsSelected(ActiveProfile, entry.Id, ActiveWidgetIndex),

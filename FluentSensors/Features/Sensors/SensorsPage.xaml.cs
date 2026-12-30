@@ -535,6 +535,7 @@ namespace FluentSensors.Features.Sensors
         {
             _forcedOverflowElements = new HashSet<ICommandBarElement>
             {
+                CurrentDisplayButton,
                 DecimalPlacesButton,
                 ShowHiddenSensorsButton
             };
@@ -687,6 +688,7 @@ namespace FluentSensors.Features.Sensors
             order.Add(ResetValuesButton);
             order.Add(SensorTypeColorsButton);
             order.Add(SensorTypeColorsSeparator);
+            order.Add(CurrentDisplayButton);
             order.Add(DecimalPlacesButton);
             order.Add(ShowHiddenSensorsButton);
 
@@ -809,6 +811,14 @@ namespace FluentSensors.Features.Sensors
         }
 
         // the decimal places submenu, refilled on every open so its mark follows the saved value
+        private void CurrentDisplayFlyout_Opening(object sender, object e)
+        {
+            if (sender is not MenuFlyout flyout) return;
+
+            ViewOptionsMenu.FillCurrentDisplay(flyout, SettingsService.Instance.SensorListCurrentDisplay,
+                display => SettingsService.Instance.SensorListCurrentDisplay = display);
+        }
+
         private void DecimalPlacesFlyout_Opening(object sender, object e)
         {
             if (sender is not MenuFlyout flyout) return;

@@ -46,6 +46,9 @@ namespace FluentSensors.Persistence.Models
         public int? TaskbarFlyoutDecimalPlaces { get; set; }
         public int? WidgetDecimalPlaces { get; set; }
 
+        // the current column of the sensors page as a number, a level bar or both
+        public SensorListCurrentDisplay SensorListCurrentDisplay { get; set; } = SensorListCurrentDisplay.Value;
+
         // the y-axis maximum in the status row of a graph, beside the title (false) or beside the value; per surface,
         // the widgets board has no status row
         public bool PerformanceYMaxBesideValue { get; set; } = false;
