@@ -387,32 +387,6 @@ namespace FluentSensors.Controls.SensorGraph
                 typeof(SensorPanelControl),
                 new PropertyMetadata(BoolOverride.Inherit, OnOverrideChanged));
 
-        // NaN = no override
-        public double ManualYMaxOverride
-        {
-            get => (double)GetValue(ManualYMaxOverrideProperty);
-            set => SetValue(ManualYMaxOverrideProperty, value);
-        }
-        public static readonly DependencyProperty ManualYMaxOverrideProperty =
-            DependencyProperty.Register(
-                nameof(ManualYMaxOverride),
-                typeof(double),
-                typeof(SensorPanelControl),
-                new PropertyMetadata(double.NaN, OnOverrideChanged));
-
-        // ManualYMaxOverride is computed (the total memory), not a default: forced, and the y-axis buttons greyed out
-        public bool IsYMaxComputed
-        {
-            get => (bool)GetValue(IsYMaxComputedProperty);
-            set => SetValue(IsYMaxComputedProperty, value);
-        }
-        public static readonly DependencyProperty IsYMaxComputedProperty =
-            DependencyProperty.Register(
-                nameof(IsYMaxComputed),
-                typeof(bool),
-                typeof(SensorPanelControl),
-                new PropertyMetadata(false, OnOverrideChanged));
-
         // pass-through to SensorGraphControl.ThresholdLabelAlwaysVisible; visual only, never persisted
         public bool ThresholdLabelAlwaysVisible
         {
@@ -522,7 +496,7 @@ namespace FluentSensors.Controls.SensorGraph
         // the overrides of this panel, handed to the ViewModel as view overrides:
         // - time range
         // - auto scale
-        // - y-axis max
+        // (the end of the y-axis comes from SensorScales, the ViewModel applies it)
         private void ApplyOverridesToViewModel()
         {
             double? graphTimeSpanSeconds = double.IsNaN(GraphTimeSpanOverrideSeconds) ? (double?)null : GraphTimeSpanOverrideSeconds;
@@ -534,24 +508,7 @@ namespace FluentSensors.Controls.SensorGraph
                 _ => null
             };
 
-            double? panelYMax = double.IsNaN(ManualYMaxOverride) ? (double?)null : ManualYMaxOverride;
-
-            // a switch candidate can carry its own Y-axis max (Free Space scaling to the drive Total Space); for the
-            // active sensor that wins and turns manual scaling on
-            var candidate = GetActiveCandidate();
-            double? candidateYMax = candidate?.YMaxOverride;
-            double? manualYMax = candidateYMax ?? panelYMax;
-            bool isYMaxComputed = candidateYMax.HasValue ? candidate.IsYMaxComputed : IsYMaxComputed && panelYMax.HasValue;
-            if (candidateYMax.HasValue) isAutoScaled = false;
-
-            ViewModel?.ApplyViewOverrides(graphTimeSpanSeconds, isAutoScaled, manualYMax, isYMaxComputed);
-        }
-
-        // the candidate matching the active ViewModel, if there is one
-        private SensorSwitchCandidate GetActiveCandidate()
-        {
-            if (ViewModel == null || SwitchCandidates == null) return null;
-            return SwitchCandidates.FirstOrDefault(c => c.SensorId == ViewModel.SensorId);
+            ViewModel?.ApplyViewOverrides(graphTimeSpanSeconds, isAutoScaled, null);
         }
 
 

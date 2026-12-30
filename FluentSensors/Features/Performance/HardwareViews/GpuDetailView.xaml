@@ -143,8 +143,6 @@
                                     Grid.RowSpan="2"
                                     Grid.Column="0"
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Core"
                                     PlaceholderUnit="%"
                                     ShowStatusRow="True"
@@ -158,8 +156,6 @@
                                     Grid.Row="0"
                                     Grid.Column="1"
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Temperature"
                                     PlaceholderUnit="°C"
                                     ShowStatusRow="True"
@@ -200,8 +196,6 @@
                                 <fhGraph:SensorPanelControl
                                     Grid.Row="0"
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Core"
                                     PlaceholderUnit="%"
                                     ShowStatusRow="True"
@@ -214,8 +208,6 @@
                                 <fhGraph:SensorPanelControl
                                     Grid.Row="1"
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Temperature"
                                     PlaceholderUnit="°C"
                                     ShowStatusRow="True"
@@ -310,8 +302,6 @@
                                 Spacing="12">
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Core"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -323,8 +313,6 @@
                                     Visibility="{x:Bind BoolToVisibility(Gpu.IsDiscrete), Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Temperature"
                                     PlaceholderUnit="°C"
                                     SensorTypeColor="Always"
@@ -381,9 +369,6 @@
                                 Spacing="12">
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    IsYMaxComputed="True"
-                                    ManualYMaxOverride="{x:Bind Gpu.MemoryTotal, Mode=OneWay}"
                                     PlaceholderSensorName="GPU Memory Used"
                                     PlaceholderUnit="MB"
                                     SensorTypeColor="Always"
@@ -408,8 +393,6 @@
                                     Visibility="{x:Bind BoolToVisibility(Gpu.IsDiscrete), Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Memory Controller"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -421,8 +404,6 @@
                                     Visibility="{x:Bind BoolToVisibility(Gpu.IsDiscrete), Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Memory"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -434,9 +415,6 @@
                                     Visibility="{x:Bind BoolToVisibility(Gpu.IsDiscrete), Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    IsYMaxComputed="True"
-                                    ManualYMaxOverride="{x:Bind Gpu.SharedMemoryTotal, Mode=OneWay}"
                                     PlaceholderSensorName="D3D Shared Memory Used"
                                     PlaceholderUnit="MB"
                                     SensorTypeColor="Always"
@@ -492,8 +470,6 @@
                                     ViewModel="{x:Bind Gpu.PcieTx, Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Bus"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -526,8 +502,6 @@
                                 Spacing="12">
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="GPU Video Engine"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -539,8 +513,6 @@
                                     Visibility="{x:Bind BoolToVisibility(Gpu.IsDiscrete), Mode=OneWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="D3D Engine"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -552,8 +524,6 @@
                                     ViewModel="{x:Bind Gpu.D3dEngineSlot1, Mode=TwoWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="D3D Engine"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -565,8 +535,6 @@
                                     ViewModel="{x:Bind Gpu.D3dEngineSlot2, Mode=TwoWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="D3D Engine"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"
@@ -578,8 +546,6 @@
                                     ViewModel="{x:Bind Gpu.D3dEngineSlot3, Mode=TwoWay}" />
                                 <fhGraph:SensorPanelControl
                                     GraphHardwareKind="{x:Bind Gpu.Kind, Mode=OneWay}"
-                                    IsAutoScaledOverride="False"
-                                    ManualYMaxOverride="100"
                                     PlaceholderSensorName="D3D Engine"
                                     PlaceholderUnit="%"
                                     SensorTypeColor="Always"

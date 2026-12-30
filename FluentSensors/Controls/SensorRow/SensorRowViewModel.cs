@@ -1,6 +1,8 @@
 ﻿using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
+using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Persistence.Models;
@@ -214,18 +216,10 @@ namespace FluentSensors.Controls.SensorRow
 
         // --- level bar ---
 
-        // the surface whose y-axis scales the level bar: the one the page selects sensors for (SensorsViewModel)
-        private SensorGraphScope _levelScope = SensorGraphScope.Widget;
-        public SensorGraphScope LevelScope
-        {
-            get => _levelScope;
-            set
-            {
-                if (_levelScope == value) return;
-                _levelScope = value;
-                RecalculateLevel();
-            }
-        }
+        // the end of the bar from SensorScales, looked up once; the end shared with the rows of its group
+        private SensorScale _scale;
+        private bool _isScaleResolved;
+        private SharedScaleEnd _sharedEnd;
 
         // the current value as a share of that y-axis, for the level bar of the current column
         private SensorLevel _level;
@@ -284,6 +278,7 @@ namespace FluentSensors.Controls.SensorRow
             MaximumValueColor = DefaultTextColor.Resolve();
             AverageValueColor = DefaultTextColor.Resolve();
 
+            _sharedEnd?.Leave(this); // back with the next value
             RecalculateLevel();
         }
 
@@ -299,6 +294,11 @@ namespace FluentSensors.Controls.SensorRow
             SettingsService.Instance.DecimalPlacesChanged -= OnFormatChanged;
             if (_entry != null) _entry.PropertyChanged -= OnEntryPropertyChanged;
             SensorStateService.Instance.StateChanged -= OnSensorStateChanged;
+            if (_sharedEnd != null)
+            {
+                _sharedEnd.EndChanged -= OnSharedEndChanged;
+                _sharedEnd.Leave(this);
+            }
             Threshold?.Cleanup();
             if (Threshold != null) Threshold.PropertyChanged -= OnThresholdPropertyChanged;
         }
@@ -369,6 +369,9 @@ namespace FluentSensors.Controls.SensorRow
 
             FormatValues();
             RecalculateColors();
+
+            // the data counters share a round end above their current values, the link rates their peaks
+            if (ResolveScale() is { Kind: SensorScaleKind.Shared } scale) _sharedEnd.Report(this, scale.IsRoundedUp ? _currentRaw : _max);
             RecalculateLevel();
         }
 
@@ -398,8 +401,12 @@ namespace FluentSensors.Controls.SensorRow
             AverageValueColor = EvaluateColor(_avg);
         }
 
-        // the y range of LevelScope the way its graph resolves it: the manual limit (or the type default while never
-        // scaled), or when auto-scaled the session extent of the Max column (a hanging range by the Min column)
+        // the end of the level bar, as the graphs page ends its graphs:
+        // the end of the bar:
+        // - where SensorScales gives one: 100 for a percentage, the whole of a part, the end shared with the rows of its
+        //   group; the graphs page can scale a percentage by hand, this bar stays on its end
+        // - else the y-axis of the graphs page: the manual limit (or the type default while never scaled, 100 degrees),
+        //   or when auto-scaled the session extent of the Max column (a hanging range by the Min column)
         private void RecalculateLevel()
         {
             if (_entry == null || _count == 0)
@@ -408,20 +415,43 @@ namespace FluentSensors.Controls.SensorRow
                 return;
             }
 
-            var axis = SensorStateService.Instance.GetState(_entry.Id).GetYAxis(LevelScope);
-            var profile = SensorTypeProfiles.GetProfile(SensorType);
-            bool isAutoScaled = axis.ManualYMax.HasValue ? axis.IsAutoScaled : axis.IsAutoScaled && !profile.IsFixedByDefault;
-
+            var scale = ResolveScale();
             double extent;
-            if (!isAutoScaled) extent = axis.ManualYMax ?? SensorUnitFormatter.ToRawValue(profile.YMaxDefault, SensorType);
-            else if (_max > 0) extent = _max;
-            else if (_min < 0) extent = _min;
-            else extent = 0; // all zero
+            if (scale?.End?.Invoke() is double end) extent = end;
+            else if (_sharedEnd != null && !double.IsNaN(_sharedEnd.End)) extent = _sharedEnd.End;
+            else
+            {
+                var axis = SensorStateService.Instance.GetState(_entry.Id).PerformanceYAxis;
+                var profile = SensorTypeProfiles.GetProfile(SensorType);
+                bool isAutoScaled = axis.ManualYMax.HasValue ? axis.IsAutoScaled : axis.IsAutoScaled && !profile.IsFixedByDefault;
+
+                if (!isAutoScaled) extent = axis.ManualYMax ?? SensorUnitFormatter.ToRawValue(profile.YMaxDefault, SensorType);
+                else if (_max > 0) extent = _max;
+                else if (_min < 0) extent = _min;
+                else extent = 0; // all zero
+            }
 
             double share = extent != 0 ? _currentRaw / extent : 0;
             double thresholdShare = Threshold?.EffectiveValue is double limit && extent != 0 ? limit / extent : double.NaN;
             Level = new SensorLevel(true, share, thresholdShare, Threshold?.IsBreached(_currentRaw) == true);
         }
+
+        private SensorScale ResolveScale()
+        {
+            if (_isScaleResolved || _entry == null) return _scale;
+            _isScaleResolved = true;
+
+            _scale = SensorScales.Find(_entry.Id);
+            if (_scale?.Kind == SensorScaleKind.Shared)
+            {
+                _sharedEnd = SharedScaleEnd.For("rows", _scale);
+                _sharedEnd.EndChanged += OnSharedEndChanged;
+            }
+            return _scale;
+        }
+
+        // another row of the group moved the end
+        private void OnSharedEndChanged(object sender, EventArgs e) => RecalculateLevel();
 
         private Brush EvaluateColor(double value)
         {

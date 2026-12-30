@@ -174,7 +174,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
                 case "Write Activity":
                     RegisterCategoryCandidate(drive, "Write", entry,
-                        d => d.WriteRate, (d, v) => d.SetWriteRateWithoutPersisting(v), drive.WriteRateOptions, yMaxOverride: () => 100);
+                        d => d.WriteRate, (d, v) => d.SetWriteRateWithoutPersisting(v), drive.WriteRateOptions);
                     break;
 
                 case "Read Rate":
@@ -184,7 +184,7 @@ namespace FluentSensors.Features.Performance.Lhm
 
                 case "Read Activity":
                     RegisterCategoryCandidate(drive, "Read", entry,
-                        d => d.ReadRate, (d, v) => d.SetReadRateWithoutPersisting(v), drive.ReadRateOptions, yMaxOverride: () => 100);
+                        d => d.ReadRate, (d, v) => d.SetReadRateWithoutPersisting(v), drive.ReadRateOptions);
                     break;
 
                 // the LHM percentage (Load) and the bytes of the Windows source (Data), one switch; the percentage is
@@ -194,14 +194,11 @@ namespace FluentSensors.Features.Performance.Lhm
                 case "Used Space":
                 case "Used Space (Bytes)":
                     bool isPercent = entry.SensorType == "Load";
-                    Func<double?> usedSpaceYMax = isPercent ? () => 100 : () => drive.TotalSpace > 0 ? drive.TotalSpace : (double?)null;
                     string usedSpaceName = isPercent ? $"{entry.Name} ({SensorUnitFormatter.GetUnit(entry.SensorType)})" : entry.Name;
 
                     RegisterCategoryCandidate(drive, "UsedSpace", entry,
                         d => d.UsedSpace, (d, v) => d.SetUsedSpaceWithoutPersisting(v), drive.UsedSpaceOptions,
                         isDefault: !isPercent,
-                        yMaxOverride: usedSpaceYMax,
-                        isYMaxComputed: !isPercent,
                         displayName: usedSpaceName,
                         followsActiveState: true);
                     break;
@@ -250,8 +247,6 @@ namespace FluentSensors.Features.Performance.Lhm
             Action<LhmStorageInstanceViewModel, SensorGraphViewModel> setActiveWithoutPersisting,
             ObservableCollection<SensorSwitchCandidate> options,
             bool isDefault = false,
-            Func<double?> yMaxOverride = null,
-            bool isYMaxComputed = false,
             string displayName = null,
             bool followsActiveState = false)
         {
@@ -267,7 +262,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 return cached;
             }
 
-            var candidate = new SensorSwitchCandidate(entry.Id, displayName ?? entry.Name, Resolve, isDefault, yMaxOverride, isYMaxComputed);
+            var candidate = new SensorSwitchCandidate(entry.Id, displayName ?? entry.Name, Resolve, isDefault);
             if (entry.IsActive || !followsActiveState) options.Add(candidate);
 
             // a Windows sensor leaves the switch while its engine switch is off, and the slot falls back to what is left

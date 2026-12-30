@@ -77,10 +77,20 @@ namespace FluentSensors.Controls.LevelBar
 
         private void Apply()
         {
-            foreach (var scale in new[] { NearScale, FarScale })
+            // the fill in whole device pixels, none below one: a scale of a few thousandths inside the rounded clip of
+            // the bar is drawn as a hairline across the whole row (seen with a utilization of 0.003 %)
+            double length = _isVertical ? Bar.ActualHeight : Bar.ActualWidth;
+            double scale = XamlRoot?.RasterizationScale ?? 1;
+            double pixels = Math.Round(_share * length * scale);
+            double share = pixels > 0 ? pixels / (length * scale) : 0;
+            var fillVisibility = share > 0 ? Visibility.Visible : Visibility.Collapsed;
+            NearFill.Visibility = fillVisibility;
+            FarFill.Visibility = fillVisibility;
+
+            foreach (var transform in new[] { NearScale, FarScale })
             {
-                scale.ScaleX = _isVertical ? 1 : _share;
-                scale.ScaleY = _isVertical ? _share : 1;
+                transform.ScaleX = _isVertical || share == 0 ? 1 : share;
+                transform.ScaleY = !_isVertical || share == 0 ? 1 : share;
             }
 
             ApplyThresholdMark();
@@ -131,7 +141,7 @@ namespace FluentSensors.Controls.LevelBar
                 : new Windows.Foundation.Rect(from, 0, Math.Max(0, to - from), across);
         }
 
-        // the mark is placed by the length of the bar, known after layout
-        private void Bar_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyThresholdMark();
+        // the fill and the mark are placed by the length of the bar, known after layout
+        private void Bar_SizeChanged(object sender, SizeChangedEventArgs e) => Apply();
     }
 }

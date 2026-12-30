@@ -487,6 +487,7 @@
                 <fhGraph:SensorGraphControl
                     x:Name="GraphControl"
                     AccentColor="{x:Bind GetEffectiveGraphColor(GraphHardwareKind, SensorTypeColor, ViewModel.GraphColor), Mode=OneWay}"
+                    AutoScaleFloor="{x:Bind ViewModel.SharedAutoMax, Mode=OneWay}"
                     CardBackgroundOverride="{x:Bind GetEffectiveCardBackground(ShowGraphCardBackground, UseGraphColorCardBackground, GraphHardwareKind, SensorTypeColor, ViewModel.GraphColor), Mode=OneWay}"
                     CardBorderOverride="{x:Bind BoolToCardBorderOverride(ShowGraphCardBorder), Mode=OneWay}"
                     CurrentValueText="{x:Bind ViewModel.CurrentValueText, Mode=OneWay}"

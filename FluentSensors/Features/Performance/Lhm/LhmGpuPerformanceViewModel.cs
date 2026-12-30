@@ -224,7 +224,7 @@ namespace FluentSensors.Features.Performance.Lhm
                         g => g.MemoryUsed, (g, v) => g.SetMemoryUsedWithoutPersisting(v), gpu.MemoryUsedOptions);
                     break;
 
-                // not charted; the y-axis maximum of the MemoryUsed slot
+                // not charted; the end of the memory bar (the graphs read it through SensorScales)
                 case ("GPU Memory Total", "SmallData" or "Data") when gpu.IsDiscrete:
                     gpu.HasDriverMemoryTotal = true;
                     gpu.MemoryTotal = entry.Value;
@@ -252,7 +252,7 @@ namespace FluentSensors.Features.Performance.Lhm
                         g => g.SharedMemory, (g, v) => g.SetSharedMemoryWithoutPersisting(v), gpu.SharedMemoryOptions);
                     break;
 
-                // not charted; the y-axis maximum of the SharedMemory slot (NVIDIA reports none, see SharedMemoryTotal)
+                // not charted; the end of the shared memory bar (NVIDIA reports none, see SharedMemoryTotal)
                 case ("D3D Shared Memory Total", "SmallData" or "Data"):
                     gpu.ReportedSharedMemoryTotal = entry.Value;
                     entry.PropertyChanged += (s, e) =>
@@ -342,8 +342,7 @@ namespace FluentSensors.Features.Performance.Lhm
             Func<LhmGpuInstanceViewModel, SensorGraphViewModel> getActive,
             Action<LhmGpuInstanceViewModel, SensorGraphViewModel> setActiveWithoutPersisting,
             ObservableCollection<SensorSwitchCandidate> options,
-            bool isDefault = false,
-            Func<double?> yMaxOverride = null)
+            bool isDefault = false)
         {
             SensorGraphViewModel cached = null;
             SensorGraphViewModel Resolve()
@@ -355,7 +354,7 @@ namespace FluentSensors.Features.Performance.Lhm
                 return cached;
             }
 
-            AddCategoryCandidate(gpu, category, new SensorSwitchCandidate(entry.Id, entry.Name, Resolve, isDefault, yMaxOverride),
+            AddCategoryCandidate(gpu, category, new SensorSwitchCandidate(entry.Id, entry.Name, Resolve, isDefault),
                 getActive, setActiveWithoutPersisting, options);
         }
 

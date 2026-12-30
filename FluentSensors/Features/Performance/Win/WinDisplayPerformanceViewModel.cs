@@ -99,13 +99,9 @@ namespace FluentSensors.Features.Performance.Win
         {
             switch (entry.Name)
             {
-                // a bar in the view; the sidebar graph keeps its fixed 0 to 100 %, which no panel sets any more
+                // a bar in the view (0 to 100 %, see SensorScales)
                 case "Brightness":
-                    AttachGraph(entry, graph =>
-                    {
-                        graph?.ApplyViewOverrides(null, false, 100);
-                        display.Brightness = graph;
-                    });
+                    AttachGraph(entry, graph => display.Brightness = graph);
                     break;
 
                 case "Refresh Rate":

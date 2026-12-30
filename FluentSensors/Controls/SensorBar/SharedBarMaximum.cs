@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
+using FluentSensors.Common.Sensors;
 using FluentSensors.Controls.SensorGraph;
 
 
@@ -12,8 +13,6 @@ namespace FluentSensors.Controls.SensorBar
     // round number
     public sealed class SharedBarMaximum : INotifyPropertyChanged
     {
-        private const double Floor = 1;
-
         private readonly SensorGraphViewModel[] _sources;
 
         public SharedBarMaximum(int count)
@@ -21,7 +20,7 @@ namespace FluentSensors.Controls.SensorBar
             _sources = new SensorGraphViewModel[count];
         }
 
-        private double _maximum = Floor;
+        private double _maximum = 1;
         public double Maximum
         {
             get => _maximum;
@@ -54,7 +53,7 @@ namespace FluentSensors.Controls.SensorBar
                 if (source != null && !double.IsNaN(source.CurrentRaw)) largest = Math.Max(largest, source.CurrentRaw);
             }
 
-            Maximum = largest <= Floor ? Floor : Math.Pow(2, Math.Ceiling(Math.Log2(largest)));
+            Maximum = SensorScales.RoundUpToPowerOfTwo(largest);
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
