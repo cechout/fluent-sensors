@@ -35,18 +35,34 @@
                     YAxes="{Binding YAxes, ElementName=Root}" />
 
                 <!--  level bar:  -->
-                <!--  the current value against the y range, in place of the chart (IsCompact, see ApplyLevelBarLayout)  -->
+                <!--
+                    the current value against the y range, in place of the chart (IsCompact, see ApplyLevelBarLayout);
+                    in two parts, each clipped to its side of the threshold mark, so the gaps beside the mark show
+                    through (see ApplyLevelBarThresholdMark)
+                -->
                 <Grid
                     x:Name="LevelBar"
                     CornerRadius="1.5"
                     IsHitTestVisible="False"
+                    SizeChanged="LevelBar_SizeChanged"
                     Visibility="Collapsed">
-                    <Border x:Name="LevelBarTrack" />
-                    <Border x:Name="LevelBarFill" RenderTransformOrigin="0,1">
-                        <Border.RenderTransform>
-                            <ScaleTransform x:Name="LevelBarScale" />
-                        </Border.RenderTransform>
-                    </Border>
+                    <Grid x:Name="LevelBarNearPart">
+                        <Border x:Name="LevelBarTrack" />
+                        <Border x:Name="LevelBarFill" RenderTransformOrigin="0,1">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="LevelBarScale" />
+                            </Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <Grid x:Name="LevelBarFarPart" Visibility="Collapsed">
+                        <Border x:Name="LevelBarFarTrack" />
+                        <Border x:Name="LevelBarFarFill" RenderTransformOrigin="0,1">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="LevelBarFarScale" />
+                            </Border.RenderTransform>
+                        </Border>
+                    </Grid>
+                    <Border x:Name="LevelBarThresholdMark" Visibility="Collapsed" />
                 </Grid>
 
                 <!--  title and value overlay  -->
