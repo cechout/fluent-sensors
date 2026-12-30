@@ -51,6 +51,9 @@ namespace FluentSensors.Controls.SensorGraph
         internal const double LevelBarCenterGap = 6; // between centered text and the bar below it
         internal const double LevelBarFootInset = 3; // a bar alone at the foot (the side taskbar slot), from the foot
         private const byte LevelBarTrackAlpha = 70;
+        private const double LevelBarThresholdMarkThickness = 1; // along the bar
+        private const double LevelBarThresholdMarkOverhang = 2; // past each side of the bar
+        private const byte LevelBarThresholdMarkAlpha = 180; // as the threshold line of the chart
 
         private readonly Axis _yAxis;
         private readonly Axis _xAxis;
@@ -89,6 +92,7 @@ namespace FluentSensors.Controls.SensorGraph
 
         private readonly SolidColorBrush _levelBarFillBrush = new();
         private readonly SolidColorBrush _levelBarTrackBrush = new();
+        private readonly SolidColorBrush _levelBarThresholdMarkBrush = new();
         private bool _isLevelBarVertical;
 
         // rendering graphs across every window, for the title bar status readout; (written on the UI thread, read from
@@ -162,6 +166,7 @@ namespace FluentSensors.Controls.SensorGraph
 
             LevelBarFill.Background = _levelBarFillBrush;
             LevelBarTrack.Background = _levelBarTrackBrush;
+            LevelBarThresholdMark.Background = _levelBarThresholdMarkBrush;
 
             // initial visuals and threshold state
             ApplyStroke();
@@ -731,7 +736,11 @@ namespace FluentSensors.Controls.SensorGraph
         private void ApplyLevelBarLayout(GraphLabelLayout layout)
         {
             LevelBar.Visibility = IsCompact ? Visibility.Visible : Visibility.Collapsed;
-            if (!IsCompact) return;
+            if (!IsCompact)
+            {
+                LevelBarThresholdMark.Visibility = Visibility.Collapsed;
+                return;
+            }
 
             _isLevelBarVertical = IsLabelVisible && layout.IsStacked;
             if (_isLevelBarVertical)
@@ -803,6 +812,62 @@ namespace FluentSensors.Controls.SensorGraph
             _levelBarTrackBrush.Color = Windows.UI.Color.FromArgb(LevelBarTrackAlpha, color.R, color.G, color.B);
             LevelBarScale.ScaleX = _isLevelBarVertical ? 1 : share;
             LevelBarScale.ScaleY = _isLevelBarVertical ? share : 1;
+
+            ApplyLevelBarThresholdMark(extent);
+        }
+
+        // the threshold as a short line across the level bar, at its share of the y range like the fill; hidden while
+        // the threshold lies outside the range, as the threshold line of the chart is then outside the chart
+        private void ApplyLevelBarThresholdMark(double extent)
+        {
+            double length = _isLevelBarVertical ? LevelBar.ActualHeight : LevelBar.ActualWidth;
+            double share = ThresholdValue is double threshold && extent != 0 ? threshold / extent : double.NaN;
+            if (length <= 0 || !(share >= 0 && share <= 1))
+            {
+                LevelBarThresholdMark.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var color = ThresholdColor;
+            _levelBarThresholdMarkBrush.Color = Windows.UI.Color.FromArgb(LevelBarThresholdMarkAlpha, color.R, color.G, color.B);
+
+            // the bar box, grown by the overhang across it and cut to the line along it
+            var bar = LevelBar.Margin;
+            double across = LevelBarThickness + (2 * LevelBarThresholdMarkOverhang);
+            double half = LevelBarThresholdMarkThickness / 2;
+            if (_isLevelBarVertical)
+            {
+                // the fill grows from the foot, so the share counts from there
+                LevelBarThresholdMark.Width = across;
+                LevelBarThresholdMark.Height = LevelBarThresholdMarkThickness;
+                LevelBarThresholdMark.HorizontalAlignment = LevelBar.HorizontalAlignment;
+                LevelBarThresholdMark.VerticalAlignment = VerticalAlignment.Top;
+                LevelBarThresholdMark.Margin = new Thickness(
+                    bar.Left - LevelBarThresholdMarkOverhang,
+                    bar.Top + ((1 - share) * length) - half,
+                    bar.Right - LevelBarThresholdMarkOverhang,
+                    0);
+            }
+            else
+            {
+                LevelBarThresholdMark.Width = LevelBarThresholdMarkThickness;
+                LevelBarThresholdMark.Height = across;
+                LevelBarThresholdMark.HorizontalAlignment = HorizontalAlignment.Left;
+                LevelBarThresholdMark.VerticalAlignment = LevelBar.VerticalAlignment;
+                LevelBarThresholdMark.Margin = new Thickness(
+                    bar.Left + (share * length) - half,
+                    bar.Top - LevelBarThresholdMarkOverhang,
+                    0,
+                    bar.Bottom - LevelBarThresholdMarkOverhang);
+            }
+
+            LevelBarThresholdMark.Visibility = Visibility.Visible;
+        }
+
+        // the mark is placed by the length of the bar, known after layout
+        private void LevelBar_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (IsCompact) ApplyLevelBar();
         }
 
 
