@@ -6,6 +6,7 @@ using Windows.Foundation;
 
 using FluentSensors.Common.UI;
 using FluentSensors.Controls.SensorGraph;
+using FluentTaskbarKit;
 using FluentTaskbarKit.Taskbar;
 
 

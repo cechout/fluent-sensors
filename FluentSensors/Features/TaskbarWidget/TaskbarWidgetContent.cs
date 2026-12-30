@@ -5,6 +5,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+using FluentTaskbarKit;
 using FluentTaskbarKit.Taskbar;
 using FluentSensors.Common.Localization;
 using FluentSensors.Common.Sensors;
@@ -130,8 +131,8 @@ namespace FluentSensors.Features.TaskbarWidget
                 settings.TaskbarGraphWidthChanged += _ => Enqueue(() => _host.Relayout());
                 settings.TaskbarSideGraphDirectionChanged += _ => Enqueue(RefreshSideSlots);
                 settings.TaskbarSideTitleLinesChanged += _ => Enqueue(RefreshSideSlots);
-                settings.TaskbarWidgetBeforeTrayChanged += _ => _host.OnBeforeTrayChanged();
-                settings.TaskbarWidgetMonitorsChanged += () => _host.OnMonitorsChanged();
+                settings.TaskbarWidgetBeforeTrayChanged += _ => _host.ApplyBeforeTray();
+                settings.TaskbarWidgetMonitorsChanged += () => _host.ApplyMonitors();
 
                 // a switch of the sensor order setting: the taskbar graphs slide into the saved or the hardware order
                 // like after a sort; the flyout picks up its sort toggle when it opens next

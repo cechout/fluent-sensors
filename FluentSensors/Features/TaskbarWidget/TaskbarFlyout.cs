@@ -255,13 +255,7 @@ namespace FluentSensors.Features.TaskbarWidget
             var taskbar = taskbars.FirstOrDefault(t => t.Hwnd == widgetWindow.TaskbarHwnd) ?? taskbars.FirstOrDefault();
             double scale = taskbar != null ? taskbar.Dpi / 96.0 : _window.Content.XamlRoot?.RasterizationScale ?? 1.0;
 
-            var edge = (taskbar?.Edge ?? ScreenEdge.Bottom) switch
-            {
-                ScreenEdge.Top => FlyoutEdge.Top,
-                ScreenEdge.Left => FlyoutEdge.Left,
-                ScreenEdge.Right => FlyoutEdge.Right,
-                _ => FlyoutEdge.Bottom
-            };
+            var edge = taskbar?.Edge ?? ScreenEdge.Bottom;
 
             return new FlyoutAnchor(widgetWindow.TaskbarHwnd, taskbar?.Rect ?? widget, edge, widget, scale);
         }
