@@ -908,6 +908,26 @@ namespace FluentSensors
             }
         }
 
+        // the graphs page on the view of one hardware, for the start page snapshot tiles; its start view when the page
+        // has no view of it
+        public void OpenGraphsForHardware(IReadOnlyList<string> lhmHardwareNames)
+        {
+            if (lhmHardwareNames == null || lhmHardwareNames.Count == 0) return;
+
+            OpenDashboard();
+
+            // set before the page opens, which builds the selected view first
+            if (PerformanceViewModel.Instance.FindNavItem(lhmHardwareNames) is PerformanceNavItemViewModel item)
+            {
+                PerformanceViewModel.Instance.SelectedItem = item;
+            }
+
+            if (!ReferenceEquals(MainNavigationView.SelectedItem, PerformanceNavItem))
+            {
+                MainNavigationView.SelectedItem = PerformanceNavItem;
+            }
+        }
+
         // the settings page on its taskbar section, for the gear button of the taskbar flyout
         public void OpenTaskbarSettings()
         {
