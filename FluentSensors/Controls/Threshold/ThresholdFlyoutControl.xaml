@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:fhUi="using:FluentSensors.Common.UI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     x:Name="Root"
     FocusVisualMargin="-3"
@@ -171,6 +172,7 @@
                             <Button
                                 x:Uid="Threshold_ThresholdColorButton"
                                 Grid.Row="1"
+                                fhUi:ColorPickerFlyout.IsEnabled="True"
                                 HorizontalAlignment="Stretch"
                                 VerticalAlignment="Stretch"
                                 Background="{x:Bind Threshold.ColorBrush, Mode=OneWay}"
@@ -184,10 +186,10 @@
                                             IsAlphaEnabled="False"
                                             IsAlphaSliderVisible="False"
                                             IsAlphaTextInputVisible="False"
-                                            IsColorChannelTextInputVisible="True"
+                                            IsColorChannelTextInputVisible="False"
                                             IsColorPaletteVisible="True"
-                                            IsColorSliderVisible="True"
-                                            IsColorSpectrumVisible="True"
+                                            IsColorSliderVisible="False"
+                                            IsColorSpectrumVisible="False"
                                             Color="{x:Bind Threshold.Color, Mode=TwoWay}" />
                                     </Flyout>
                                 </Button.Flyout>

@@ -439,6 +439,7 @@
                         <Button
                             x:Uid="SensorPanel_ThresholdColorButton"
                             Grid.Row="1"
+                            fhUi:ColorPickerFlyout.IsEnabled="True"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             Background="{x:Bind ViewModel.Threshold.ColorBrush, Mode=OneWay}"
@@ -452,10 +453,10 @@
                                         IsAlphaEnabled="False"
                                         IsAlphaSliderVisible="False"
                                         IsAlphaTextInputVisible="False"
-                                        IsColorChannelTextInputVisible="True"
+                                        IsColorChannelTextInputVisible="False"
                                         IsColorPaletteVisible="True"
                                         IsColorSliderVisible="False"
-                                        IsColorSpectrumVisible="True"
+                                        IsColorSpectrumVisible="False"
                                         Color="{x:Bind ViewModel.Threshold.Color, Mode=TwoWay}" />
                                 </Flyout>
                             </Button.Flyout>
