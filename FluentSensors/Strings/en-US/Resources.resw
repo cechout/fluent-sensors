@@ -317,6 +317,22 @@ GPU Usage - the busiest GPU engine this app runs on, like Task Manager</value>
     <value>Automatic</value>
     <comment>one decimal, the y-axis picks its own</comment>
   </data>
+  <data name="Sensors_CurrentDisplayButton.Label" xml:space="preserve">
+    <value>Current</value>
+    <comment>the current value column of the sensors list; opens a submenu: value, bar or both</comment>
+  </data>
+  <data name="ViewMenu_CurrentValue" xml:space="preserve">
+    <value>Value</value>
+    <comment>the current column shows the number</comment>
+  </data>
+  <data name="ViewMenu_CurrentBar" xml:space="preserve">
+    <value>Bar</value>
+    <comment>the current column shows a level bar like the compact taskbar graphs</comment>
+  </data>
+  <data name="ViewMenu_CurrentValueAndBar" xml:space="preserve">
+    <value>Value and Bar</value>
+    <comment>the current column shows the number with the level bar beside it</comment>
+  </data>
   <data name="Performance_YMaxPositionButton.Label" xml:space="preserve">
     <value>Y-Axis Maximum</value>
   </data>

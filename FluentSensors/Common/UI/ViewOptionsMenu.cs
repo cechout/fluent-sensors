@@ -2,6 +2,7 @@ using System;
 using Microsoft.UI.Xaml.Controls;
 
 using FluentSensors.Common.Localization;
+using FluentSensors.Common.Sensors;
 
 namespace FluentSensors.Common.UI
 {
@@ -21,6 +22,23 @@ namespace FluentSensors.Common.UI
             {
                 int value = places;
                 flyout.Items.Add(CreateRadioItem(value.ToString(), group, current == value, () => apply(value)));
+            }
+        }
+
+        // the current column of the sensors page as the value, the level bar or both
+        public static void FillCurrentDisplay(MenuFlyout flyout, SensorListCurrentDisplay current, Action<SensorListCurrentDisplay> apply)
+        {
+            const string group = "CurrentDisplay";
+
+            flyout.Items.Clear();
+            foreach (var (display, key) in new[]
+            {
+                (SensorListCurrentDisplay.Value, "ViewMenu_CurrentValue"),
+                (SensorListCurrentDisplay.Bar, "ViewMenu_CurrentBar"),
+                (SensorListCurrentDisplay.ValueAndBar, "ViewMenu_CurrentValueAndBar")
+            })
+            {
+                flyout.Items.Add(CreateRadioItem(AppStrings.Get(key), group, current == display, () => apply(display)));
             }
         }
 

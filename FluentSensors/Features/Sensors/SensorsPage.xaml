@@ -306,6 +306,19 @@
                         </CommandBar.PrimaryCommands>
 
                         <CommandBar.SecondaryCommands>
+                            <!--  the current column as the value, the level bar or both; a submenu of radio items (ViewOptionsMenu)  -->
+                            <AppBarButton x:Name="CurrentDisplayButton" x:Uid="Sensors_CurrentDisplayButton">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="&#xEC4A;" />
+                                </AppBarButton.Icon>
+                                <AppBarButton.Resources>
+                                    <Visibility x:Key="AppBarButtonHasFlyoutChevronVisibility">Visible</Visibility>
+                                </AppBarButton.Resources>
+                                <AppBarButton.Flyout>
+                                    <MenuFlyout Opening="CurrentDisplayFlyout_Opening" />
+                                </AppBarButton.Flyout>
+                            </AppBarButton>
+
                             <!--  decimal places of the list; a submenu of radio items (ViewOptionsMenu)  -->
                             <!--  (the CommandBar template collapses AppBarButtonHasFlyoutChevronVisibility; set back here, the button finds it first)  -->
                             <AppBarButton

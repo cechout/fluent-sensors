@@ -31,6 +31,8 @@
                 Width="2*"
                 MinWidth="60"
                 MaxWidth="10000" />
+            <!--  the level bar beside the current value, sized in code (UpdateCurrentDisplay)  -->
+            <ColumnDefinition x:Name="LevelColumn" Width="0" />
             <ColumnDefinition
                 x:Name="MinimumColumn"
                 Width="2*"
@@ -88,7 +90,7 @@
             TextWrapping="NoWrap" />
         <TextBlock
             x:Name="MinimumLabel"
-            Grid.Column="3"
+            Grid.Column="4"
             HorizontalAlignment="Right"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -97,7 +99,7 @@
             TextWrapping="NoWrap" />
         <TextBlock
             x:Name="MaximumLabel"
-            Grid.Column="4"
+            Grid.Column="5"
             HorizontalAlignment="Right"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -106,7 +108,7 @@
             TextWrapping="NoWrap" />
         <TextBlock
             x:Name="AverageLabel"
-            Grid.Column="5"
+            Grid.Column="6"
             HorizontalAlignment="Right"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Style="{ThemeResource CaptionTextBlockStyle}"
@@ -115,7 +117,7 @@
             TextWrapping="NoWrap" />
         <TextBlock
             x:Name="UnitLabel"
-            Grid.Column="6"
+            Grid.Column="7"
             HorizontalAlignment="Right"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Style="{ThemeResource CaptionTextBlockStyle}"

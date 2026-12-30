@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -8,6 +9,7 @@ using Windows.System;
 
 using FluentSensors.Common.Sensors;
 using FluentSensors.Common.UI;
+using FluentSensors.Controls.LevelBar;
 using FluentSensors.Persistence.Services;
 
 
@@ -15,6 +17,14 @@ namespace FluentSensors.Controls.SensorRow
 {
     public sealed partial class SensorRowControl : UserControl
     {
+        // === constants ===
+
+        // the level bar of the current column; first cut
+        internal const double LevelBarWidth = 80;
+        internal const double LevelBarGap = 12; // between the current value and the bar beside it
+        internal const double CurrentColumnMinWidth = 60; // the MinWidth of CurrentColumn in the XAML
+
+
         // === fields ===
 
         private bool _isHovered = false;
@@ -25,6 +35,9 @@ namespace FluentSensors.Controls.SensorRow
         private readonly SolidColorBrush _typeColorDarkBrush = new();
         private readonly SolidColorBrush _typeColorLightBrush = new();
 
+        // the sensor type colour of the checkbox while it shows one, for the level bar
+        private ThemeColorPair? _typeColors;
+
 
         // === constructor ===
 
@@ -34,8 +47,11 @@ namespace FluentSensors.Controls.SensorRow
 
             TypeColorCheckBox.Resources = BuildTypeColorResources();
 
+            CurrentLevelBar.Height = LevelBarControl.BarThickness;
+
             this.Loaded += OnLoaded;
             this.Unloaded += OnUnloaded;
+            this.ActualThemeChanged += (s, e) => ApplyLevel();
         }
 
 
@@ -83,6 +99,7 @@ namespace FluentSensors.Controls.SensorRow
                 card.UpdateVisualState(useTransitions: false);
                 card.UpdateDisplayState();
                 card.UpdateCheckBoxColor();
+                card.ApplyLevel();
             }
         }
 
@@ -91,6 +108,10 @@ namespace FluentSensors.Controls.SensorRow
             if (e.PropertyName == nameof(SensorRowViewModel.IsDisabled))
             {
                 UpdateDisplayState();
+            }
+            else if (e.PropertyName == nameof(SensorRowViewModel.Level))
+            {
+                ApplyLevel();
             }
             // selection changes from outside (SelectPinnedSensors, DeselectAllSensors) bypass RootGrid_Tapped, so the
             // visual state and the screen reader follow here
@@ -151,6 +172,10 @@ namespace FluentSensors.Controls.SensorRow
             SettingsService.Instance.SensorsSensorTypeColorsChanged -= UpdateCheckBoxColor;
             SettingsService.Instance.SensorsSensorTypeColorsChanged += UpdateCheckBoxColor;
             UpdateCheckBoxColor();
+
+            SettingsService.Instance.SensorListCurrentDisplayChanged -= UpdateCurrentDisplay;
+            SettingsService.Instance.SensorListCurrentDisplayChanged += UpdateCurrentDisplay;
+            UpdateCurrentDisplay();
         }
 
         // pulled out by the ItemsRepeater; a pointer still over it never fires PointerExited, so the flags are
@@ -170,6 +195,7 @@ namespace FluentSensors.Controls.SensorRow
             this.Bindings.StopTracking();
 
             SettingsService.Instance.SensorsSensorTypeColorsChanged -= UpdateCheckBoxColor;
+            SettingsService.Instance.SensorListCurrentDisplayChanged -= UpdateCurrentDisplay;
         }
 
 
@@ -324,7 +350,54 @@ namespace FluentSensors.Controls.SensorRow
 
             TypeColorCheckBox.Visibility = hasTypeColor ? Visibility.Visible : Visibility.Collapsed;
             SelectionCheckBox.Visibility = hasTypeColor ? Visibility.Collapsed : Visibility.Visible;
+
+            _typeColors = hasTypeColor ? colors : null;
+            ApplyLevel();
         }
+
+        // the current column as the number, the level bar or both (SensorListCurrentDisplay); always the number in
+        // compact mode; (SensorRowHeaderControl.UpdateCurrentDisplay sizes the columns above the rows the same way)
+        private void UpdateCurrentDisplay()
+        {
+            var display = IsCompact ? SensorListCurrentDisplay.Value : SettingsService.Instance.SensorListCurrentDisplay;
+            bool showsBar = display != SensorListCurrentDisplay.Value;
+            bool isBarOnly = display == SensorListCurrentDisplay.Bar;
+
+            CurrentValueText.Visibility = isBarOnly ? Visibility.Collapsed : Visibility.Visible;
+            CurrentLevelBar.Visibility = showsBar ? Visibility.Visible : Visibility.Collapsed;
+
+            // bar only: the bar in the current column, on the right like the number; both: the bar in a column of its own
+            Grid.SetColumn(CurrentLevelBar, isBarOnly ? 2 : 3);
+            CurrentLevelBar.Width = LevelBarWidth;
+            CurrentLevelBar.HorizontalAlignment = HorizontalAlignment.Right;
+            LevelColumn.Width = new GridLength(display == SensorListCurrentDisplay.ValueAndBar ? LevelBarGap + LevelBarWidth : 0);
+            if (!IsCompact) CurrentColumn.MinWidth = isBarOnly ? Math.Max(CurrentColumnMinWidth, LevelBarWidth) : CurrentColumnMinWidth;
+
+            ApplyLevel();
+        }
+
+        // the level of the view model in the colour of the checkbox, the threshold colour while it breaches; no bar
+        // while there is no value (the number then reads "-")
+        private void ApplyLevel()
+        {
+            if (ViewModel == null || CurrentLevelBar.Visibility != Visibility.Visible) return;
+
+            var level = ViewModel.Level;
+            CurrentLevelBar.Opacity = level.HasValue ? 1 : 0;
+            if (!level.HasValue) return;
+
+            bool isDark = ActualTheme == ElementTheme.Dark;
+            var thresholdColor = ViewModel.Threshold?.Color ?? default;
+            var color = level.IsAlarm ? thresholdColor
+                : _typeColors is ThemeColorPair colors ? colors.ForTheme(isDark)
+                : ResolveAccentFill(isDark);
+
+            CurrentLevelBar.SetLevel(level.Share, level.ThresholdShare, color, thresholdColor);
+        }
+
+        // the checked fill of the standard checkbox (AccentFillColorDefaultBrush)
+        private static Windows.UI.Color ResolveAccentFill(bool isDark) =>
+            (Windows.UI.Color)Application.Current.Resources[isDark ? "SystemAccentColorLight2" : "SystemAccentColorDark1"];
 
         // the three box brushes of the CheckBox template, replaced per theme; (no Default dictionary, so high
         // contrast keeps the system colours)
@@ -349,6 +422,8 @@ namespace FluentSensors.Controls.SensorRow
         {
             // a disabled row ignores clicks and leaves the tab order
             IsTabStop = ViewModel?.IsDisabled != true;
+
+            UpdateCurrentDisplay();
 
             if (IsCompact)
             {
