@@ -10,15 +10,17 @@
     <!--
         graph list; (a margin, not padding on the surface, so the scrollbar rides the window edge; the scroll
         region runs from the title row down to the time range separator, and the margin keeps room in it for
-        the sort surface, which reaches 4 px past the first and last graph)
+        the sort surface, which reaches 4 px past the first and last graph; the sides follow the compact quick
+        settings pages, where boxes sit 4 in from the card and content 16: they put the graph status row, its
+        toggle glyph left and its value right, on the 16 DIP content line)
     -->
-    <Thickness x:Key="FlyoutGraphsMargin">4,5,4,8</Thickness>
+    <Thickness x:Key="FlyoutGraphsMargin">7.4,5,8.6,8</Thickness>
     <!--
         while the graphs scroll: the title row keeps its full padding above the separator under it, and the
         first graph starts as far below that line as the last one ends above the time range separator
         (switched in ApplyGraphsScrollMode)
     -->
-    <Thickness x:Key="FlyoutGraphsScrollingMargin">4,9,4,8</Thickness>
+    <Thickness x:Key="FlyoutGraphsScrollingMargin">7.4,9,8.6,8</Thickness>
     <Thickness x:Key="FlyoutTitleRowScrollingPadding">4,4,4,4</Thickness>
     <x:Double x:Key="FlyoutGraphSpacing">8</x:Double>
 
@@ -34,6 +36,7 @@
     <x:Double x:Key="FlyoutTimeRangePickerHeight">22</x:Double>
 
     <!--  app resources drawer; (its height is measured, not a resource)  -->
-    <Thickness x:Key="FlyoutResourcesPanelMargin">14,8,14,12</Thickness>
+    <!--  (left on the content line; right 14, so the slider thumb ends 13 in like the native mixer thumb)  -->
+    <Thickness x:Key="FlyoutResourcesPanelMargin">16,8,14,12</Thickness>
     <x:Double x:Key="FlyoutShelfRowHeight">32</x:Double>
 </ResourceDictionary>
