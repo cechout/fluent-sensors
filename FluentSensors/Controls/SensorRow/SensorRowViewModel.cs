@@ -1,6 +1,8 @@
 ﻿using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
+using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 using FluentSensors.Persistence.Models;
@@ -214,18 +216,9 @@ namespace FluentSensors.Controls.SensorRow
 
         // --- level bar ---
 
-        // the surface whose y-axis scales the level bar: the one the page selects sensors for (SensorsViewModel)
-        private SensorGraphScope _levelScope = SensorGraphScope.Widget;
-        public SensorGraphScope LevelScope
-        {
-            get => _levelScope;
-            set
-            {
-                if (_levelScope == value) return;
-                _levelScope = value;
-                RecalculateLevel();
-            }
-        }
+        // the LHM hardware of the row, whose sensors give the whole of a used amount (SensorLogicalMax.FindWhole)
+        public string LhmHardwareName { get; set; } = "";
+        private Func<double?> _levelWhole;
 
         // the current value as a share of that y-axis, for the level bar of the current column
         private SensorLevel _level;
@@ -398,8 +391,10 @@ namespace FluentSensors.Controls.SensorRow
             AverageValueColor = EvaluateColor(_avg);
         }
 
-        // the y range of LevelScope the way its graph resolves it: the manual limit (or the type default while never
-        // scaled), or when auto-scaled the session extent of the Max column (a hanging range by the Min column)
+        // the end of the level bar, as the graphs page ends its graphs:
+        // - the logical end where the data gives one: 100 for a percentage, the whole of a used amount
+        // - else the y-axis of the graphs page: the manual limit (or the type default while never scaled, 100 degrees),
+        //   or when auto-scaled the session extent of the Max column (a hanging range by the Min column)
         private void RecalculateLevel()
         {
             if (_entry == null || _count == 0)
@@ -408,15 +403,24 @@ namespace FluentSensors.Controls.SensorRow
                 return;
             }
 
-            var axis = SensorStateService.Instance.GetState(_entry.Id).GetYAxis(LevelScope);
-            var profile = SensorTypeProfiles.GetProfile(SensorType);
-            bool isAutoScaled = axis.ManualYMax.HasValue ? axis.IsAutoScaled : axis.IsAutoScaled && !profile.IsFixedByDefault;
+            // looked up until found, LHM can add the total after the used sensor
+            _levelWhole ??= SensorLogicalMax.FindWhole(_entry, LhmHardwareTreeService.Instance.HardwareGroups
+                .FirstOrDefault(g => g.HardwareName == LhmHardwareName)?.Sensors ?? Enumerable.Empty<LhmSensorEntry>());
 
             double extent;
-            if (!isAutoScaled) extent = axis.ManualYMax ?? SensorUnitFormatter.ToRawValue(profile.YMaxDefault, SensorType);
-            else if (_max > 0) extent = _max;
-            else if (_min < 0) extent = _min;
-            else extent = 0; // all zero
+            if (SensorLogicalMax.IsPercentage(SensorType)) extent = 100;
+            else if (_levelWhole?.Invoke() is double whole) extent = whole;
+            else
+            {
+                var axis = SensorStateService.Instance.GetState(_entry.Id).PerformanceYAxis;
+                var profile = SensorTypeProfiles.GetProfile(SensorType);
+                bool isAutoScaled = axis.ManualYMax.HasValue ? axis.IsAutoScaled : axis.IsAutoScaled && !profile.IsFixedByDefault;
+
+                if (!isAutoScaled) extent = axis.ManualYMax ?? SensorUnitFormatter.ToRawValue(profile.YMaxDefault, SensorType);
+                else if (_max > 0) extent = _max;
+                else if (_min < 0) extent = _min;
+                else extent = 0; // all zero
+            }
 
             double share = extent != 0 ? _currentRaw / extent : 0;
             double thresholdShare = Threshold?.EffectiveValue is double limit && extent != 0 ? limit / extent : double.NaN;
