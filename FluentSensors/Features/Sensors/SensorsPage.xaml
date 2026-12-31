@@ -291,21 +291,28 @@
                                 </AppBarButton.Icon>
                             </AppBarButton>
 
-                            <!--  check boxes by sensor type instead of by hardware; in the bar only its icon, like on the graphs page  -->
+                        </CommandBar.PrimaryCommands>
+
+                        <CommandBar.SecondaryCommands>
+                            <!--  check boxes by sensor type instead of by hardware; always in the menu, like on the graphs page  -->
+                            <!--
+                                workaround: checked toggle border in the overflow menu
+                                the stock OverflowChecked state draws the accent elevation border (light top, dark bottom) around
+                                the item; AppBarToggleButtonBorderBrushChecked set transparent, the check mark shows the state
+                            -->
                             <AppBarToggleButton
                                 x:Name="SensorTypeColorsButton"
                                 x:Uid="Sensors_SensorTypeColorsButton"
                                 IsChecked="{x:Bind ViewModel.UseSensorTypeColors, Mode=TwoWay}">
+                                <AppBarToggleButton.Resources>
+                                    <SolidColorBrush x:Key="AppBarToggleButtonBorderBrushChecked" Color="Transparent" />
+                                    <SolidColorBrush x:Key="AppBarToggleButtonBorderBrushCheckedPointerOver" Color="Transparent" />
+                                </AppBarToggleButton.Resources>
                                 <AppBarToggleButton.Icon>
                                     <FontIcon Glyph="&#xE790;" />
                                 </AppBarToggleButton.Icon>
                             </AppBarToggleButton>
 
-                            <!--  sets the toggle apart from the overflow button; leaves with it  -->
-                            <AppBarSeparator x:Name="SensorTypeColorsSeparator" />
-                        </CommandBar.PrimaryCommands>
-
-                        <CommandBar.SecondaryCommands>
                             <!--  the current column as the value, the level bar or both; a submenu of radio items (ViewOptionsMenu)  -->
                             <AppBarButton x:Name="CurrentDisplayButton" x:Uid="Sensors_CurrentDisplayButton">
                                 <AppBarButton.Icon>
@@ -332,6 +339,9 @@
                                     <MenuFlyout Opening="DecimalPlacesFlyout_Opening" />
                                 </AppBarButton.Flyout>
                             </AppBarButton>
+
+                            <!--  sets the filter apart from the view options  -->
+                            <AppBarSeparator x:Name="ShowHiddenSensorsSeparator" />
 
                             <!--  show hidden sensors button  -->
                             <AppBarButton
