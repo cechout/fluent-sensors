@@ -65,7 +65,9 @@ namespace FluentSensors.Common.Sensors
                 case "D3D Shared Memory Free":
                     return Whole(() => Read(hardware, "D3D Shared Memory Total") ?? ReadDxgiSharedMemory(hardware, entry.SensorType));
 
+                // the whole physical drive, not the volumes it was summed over (Daniel)
                 case "Used Space (Bytes)":
+                case "Free Space":
                     return Whole(() => Read(hardware, "Total Space"));
 
                 // the remaining charge against the full charge, and that against what the battery was built for
@@ -82,6 +84,11 @@ namespace FluentSensors.Common.Sensors
                 case "Receive Link Rate":
                 case "Transmit Link Rate":
                     return Shared(hardware.HardwareName + "/link rate", isRoundedUp: false);
+
+                // what goes through it, both ways on one end too
+                case "Upload Speed":
+                case "Download Speed":
+                    return Shared(hardware.HardwareName + "/speed", isRoundedUp: false);
 
                 case "Data Uploaded":
                 case "Data Downloaded":

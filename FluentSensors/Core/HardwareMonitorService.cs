@@ -68,6 +68,9 @@ namespace FluentSensors.Core
         // the network adapter snapshot is rebuilt at least this often, even without an address change event
         private const double NetworkAdapterSnapshotMaxAgeMs = 10000;
 
+        // a GB of 10^9 bytes in GiB
+        private const double DecimalGigabytesToGibibytes = 1e9 / (1024.0 * 1024 * 1024);
+
         // ring buffer of the last read durations, polling loop only; (the schedule takes the
         // slowest, see PredictReadDurationMs)
         private readonly double[] _readDurationSamples = new double[ReadDurationSampleCount];
@@ -543,6 +546,14 @@ namespace FluentSensors.Core
                             if (sensor.SensorType == SensorType.Throughput)
                             {
                                 value /= 1_048_576.0;
+                            }
+
+                            // LHM reports the size of a drive in GB of 10^9 bytes; GiB like every other GB of the app
+                            // (the start tile, the used space of the Windows source)
+                            if (sensor.Hardware.HardwareType == HardwareType.Storage && sensor.SensorType == SensorType.Data
+                                && sensor.Name is "Total Space" or "Free Space")
+                            {
+                                value *= DecimalGigabytesToGibibytes;
                             }
 
                             payload.Add(new SensorData(
